@@ -168,11 +168,15 @@ class CatchScheduler(PeriodicScheduler):
         return wrapped_action
 
     def _get_recursive_wrapper(self, scheduler: SchedulerBase) -> "CatchScheduler":
-        if self._recursive_wrapper is None or self._recursive_original != scheduler:
-            self._recursive_original = scheduler
-            wrapper = self._clone(scheduler)
-            wrapper._recursive_original = scheduler
-            wrapper._recursive_wrapper = wrapper
-            self._recursive_wrapper = wrapper
+        if (
+            self._recursive_wrapper is not None
+            and self._recursive_original == scheduler
+        ):
+            return self._recursive_wrapper
 
-        return self._recursive_wrapper
+        self._recursive_original = scheduler
+        wrapper = self._clone(scheduler)
+        wrapper._recursive_original = scheduler
+        wrapper._recursive_wrapper = wrapper
+        self._recursive_wrapper = wrapper
+        return wrapper

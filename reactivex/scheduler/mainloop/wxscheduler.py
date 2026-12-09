@@ -12,6 +12,8 @@ from ..periodicscheduler import PeriodicScheduler
 
 _TState = TypeVar("_TState")
 
+MILLISECONDS_PER_SECOND = 1000.0
+
 log = logging.getLogger("Rx")
 
 
@@ -70,7 +72,9 @@ class WxScheduler(PeriodicScheduler):
                     scheduler, state
                 )
 
-        msecs = max(1, int(self.to_seconds(time) * 1000.0))  # Must be non-zero
+        msecs = max(
+            1, int(self.to_seconds(time) * MILLISECONDS_PER_SECOND)
+        )  # Must be non-zero
 
         log.debug("timeout wx: %s", msecs)
 

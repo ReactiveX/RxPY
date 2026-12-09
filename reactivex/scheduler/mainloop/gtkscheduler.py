@@ -11,6 +11,8 @@ from ..periodicscheduler import PeriodicScheduler
 
 _TState = TypeVar("_TState")
 
+MILLISECONDS_PER_SECOND = 1000.0
+
 
 class GtkScheduler(PeriodicScheduler):
     """A scheduler that schedules work via the GLib main loop
@@ -39,7 +41,7 @@ class GtkScheduler(PeriodicScheduler):
         state: _TState | None = None,
         periodic: bool = False,
     ) -> abc.DisposableBase:
-        msecs = max(0, int(self.to_seconds(time) * 1000.0))
+        msecs = max(0, int(self.to_seconds(time) * MILLISECONDS_PER_SECOND))
 
         sad = SingleAssignmentDisposable()
 
