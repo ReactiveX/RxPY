@@ -35,12 +35,10 @@ jobs:
 
       - name: Prepare energy state diff artifact
         env:
-          PR_NUMBER: ${{ github.event.number }}
           REPORT: ${{ steps.diff.outputs.report-path }}
         run: |
           artifact_dir="$RUNNER_TEMP/energy-state-diff"
           mkdir -p "$artifact_dir"
-          printf '%s\n' "$PR_NUMBER" > "$artifact_dir/pr-number"
           if [ -s "$REPORT" ]; then
             cp "$REPORT" "$artifact_dir/energy-diff.md"
           else
@@ -69,7 +67,10 @@ jobs:
       - name: Publish scan summary
         env:
           REPORT: ${{ steps.scan.outputs.report-path }}
-        run: cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          if [ -s "$REPORT" ]; then
+            cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Deferred so both reports are always produced and uploaded first.
       - name: Fail on blocking findings
