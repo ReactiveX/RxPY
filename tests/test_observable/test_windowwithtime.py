@@ -1,6 +1,7 @@
 import unittest
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -30,9 +31,9 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(490),
         )
 
-        def create():
-            def mapper(ys, i):
-                def proj(y):
+        def create() -> Observable[str]:
+            def mapper(ys: Observable[int], i: int) -> Observable[str]:
+                def proj(y: int) -> str:
                     return f"{i} {y}"
 
                 return ys.pipe(
@@ -78,9 +79,9 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(490),
         )
 
-        def create():
-            def mapper(ys, i):
-                def proj(y):
+        def create() -> Observable[str]:
+            def mapper(ys: Observable[int], i: int) -> Observable[str]:
+                def proj(y: int) -> str:
                     return f"{i} {y}"
 
                 return ys.pipe(
@@ -135,8 +136,8 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def mapper(w, i):
+        def create() -> Observable[str]:
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: f"{i} {x}"))
 
             return xs.pipe(
@@ -177,8 +178,8 @@ class TestWindowWithTime(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
-            def mapper(w, i):
+        def create() -> Observable[str]:
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: f"{i} {x}"))
 
             return xs.pipe(
@@ -218,8 +219,8 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def mapper(w, i):
+        def create() -> Observable[str]:
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: f"{i} {x}"))
 
             return xs.pipe(
@@ -253,8 +254,8 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def mapper(w, i):
+        def create() -> Observable[str]:
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: f"{i} {x}"))
 
             return xs.pipe(

@@ -2,6 +2,7 @@ import time
 import unittest
 from datetime import timedelta
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -31,9 +32,9 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def projection(w, i):
-                def inner_proj(x):
+        def create() -> Observable[str]:
+            def projection(w: Observable[int], i: int) -> Observable[str]:
+                def inner_proj(x: int) -> str:
                     return f"{i} {x}"
 
                 return w.pipe(ops.map(inner_proj))
@@ -75,9 +76,9 @@ class TestWindowWithTime(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
-            def projection(w, i):
-                def inner_proj(x):
+        def create() -> Observable[str]:
+            def projection(w: Observable[int], i: int) -> Observable[str]:
+                def inner_proj(x: int) -> str:
                     return f"{i} {x}"
 
                 return w.pipe(ops.map(inner_proj))
@@ -119,9 +120,9 @@ class TestWindowWithTime(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def projection(w, i):
-                def inner_proj(x):
+        def create() -> Observable[str]:
+            def projection(w: Observable[int], i: int) -> Observable[str]:
+                def inner_proj(x: int) -> str:
                     return f"{i} {x}"
 
                 return w.pipe(ops.map(inner_proj))
@@ -161,9 +162,12 @@ class TestWindowWithTime(unittest.TestCase):
         def slow(_: int) -> None:
             time.sleep(0.01)
 
+        def count_window(window: Observable[int]) -> Observable[int]:
+            return window.pipe(ops.count())
+
         subscription = source.pipe(
             ops.window_with_time_or_count(timedelta(milliseconds=50), 1_000),
-            ops.flat_map(lambda window: window.pipe(ops.count())),
+            ops.flat_map(count_window),
             ops.do_action(slow),
             ops.scan(lambda acc, x: acc + x, 0),
         ).subscribe(record)
