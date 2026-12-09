@@ -117,7 +117,7 @@ When labelling issues and PRs, use:
 `just analyze` scans `reactivex/` with [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer).
 CI posts its diff as a pull-request comment and fails when a changed file scores worse
 than on `master`. The full-library scan is report-only until the existing findings are
-resolved. Fix a valid finding without changing behavior, evaluation order, or public
+resolved. Test files are excluded via `.esaignore`. Fix a valid finding without changing behavior, evaluation order, or public
 signatures; add a reasoned `esa-ignore` only for a reviewed exception.
 
 ## Public API Stability
