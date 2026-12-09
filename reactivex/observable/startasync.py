@@ -10,7 +10,7 @@ _T = TypeVar("_T")
 def start_async_(function_async: Callable[[], "AnyFuture[_T]"]) -> Observable[_T]:
     try:
         future = function_async()
-    except Exception as ex:  # pylint: disable=broad-except
+    except Exception as ex:
         return throw(ex)
 
     return from_future(future)

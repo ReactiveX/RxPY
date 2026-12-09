@@ -1,5 +1,3 @@
-# pylint: disable=too-many-lines,redefined-outer-name,redefined-builtin
-
 from collections.abc import Callable, Iterable, Mapping
 from typing import (
     Any,

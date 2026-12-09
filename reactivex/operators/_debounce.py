@@ -141,7 +141,7 @@ def throttle_with_mapper_(
             throttle = None
             try:
                 throttle = throttle_duration_mapper(x)
-            except Exception as e:  # pylint: disable=broad-except
+            except Exception as e:
                 observer.on_error(e)
                 return
 

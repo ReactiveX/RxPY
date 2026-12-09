@@ -12,7 +12,7 @@ _T = TypeVar("_T")
 class Recorded(Generic[_T]):
     def __init__(
         self,
-        time: int,
+        time: float,
         value: Union[Notification[_T], "OnNextPredicate[_T]", "OnErrorPredicate[_T]"],
         # comparer: Optional[typing.Comparer[_T]] = None,
     ):

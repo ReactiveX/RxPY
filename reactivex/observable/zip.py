@@ -58,7 +58,7 @@ class _ZipSubscription:
                 return
             try:
                 res = tuple(x.pop(0) for x in self.queues)
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 self.observer.on_error(ex)
                 return
 

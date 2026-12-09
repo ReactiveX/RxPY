@@ -21,7 +21,7 @@ def _tap(
     def tapped(*args: Any) -> None:
         try:
             action(*args)
-        except Exception as e:  # pylint: disable=broad-except
+        except Exception as e:
             observer.on_error(e)
 
         forward(*args)
@@ -113,7 +113,7 @@ def do_after_next(
             try:
                 observer.on_next(value)
                 after_next(value)
-            except Exception as e:  # pylint: disable=broad-except
+            except Exception as e:
                 observer.on_error(e)
 
         return source.subscribe(on_next, observer.on_error, observer.on_completed)
@@ -191,7 +191,7 @@ def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
         def on_completed():
             try:
                 on_terminate()
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:
                 observer.on_error(err)
             else:
                 observer.on_completed()
@@ -199,7 +199,7 @@ def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
         def on_error(exception: Exception):
             try:
                 on_terminate()
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:
                 observer.on_error(err)
             else:
                 observer.on_error(exception)
@@ -227,14 +227,14 @@ def do_after_terminate(source: Observable[Any], after_terminate: typing.Action):
             observer.on_completed()
             try:
                 after_terminate()
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:
                 observer.on_error(err)
 
         def on_error(exception: Exception) -> None:
             observer.on_error(exception)
             try:
                 after_terminate()
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:
                 observer.on_error(err)
 
         return source.subscribe(
@@ -291,7 +291,7 @@ def do_finally(
                 if not was_invoked[0]:
                     finally_action()
                     was_invoked[0] = True
-            except Exception as err:  # pylint: disable=broad-except
+            except Exception as err:
                 observer.on_error(err)
 
         def on_completed():

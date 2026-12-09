@@ -25,7 +25,7 @@ def _delayed_on_next(
         try:
             assert mapper
             delay = mapper(x)
-        except Exception as error:  # pylint: disable=broad-except
+        except Exception as error:
             observer.on_error(error)
             return
 

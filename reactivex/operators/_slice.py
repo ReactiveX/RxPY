@@ -8,7 +8,6 @@ from reactivex.internal import curry_flip
 _T = TypeVar("_T")
 
 
-# pylint: disable=redefined-builtin
 @curry_flip
 def slice_(
     source: Observable[_T],

@@ -9,8 +9,6 @@ _T = TypeVar("_T")
 _TKey = TypeVar("_TKey")
 _TValue = TypeVar("_TValue")
 
-# pylint: disable=import-outside-toplevel
-
 
 @curry_flip
 def group_by_(

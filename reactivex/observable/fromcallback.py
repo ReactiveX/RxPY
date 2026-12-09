@@ -39,7 +39,7 @@ def from_callback_(
                 if mapper:
                     try:
                         results = mapper(args)
-                    except Exception as err:  # pylint: disable=broad-except
+                    except Exception as err:
                         observer.on_error(err)
                         return
 
