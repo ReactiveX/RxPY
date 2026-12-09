@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, Generic, NamedTuple, TypeVar, cast
 
 from reactivex import Observable, abc
 from reactivex.disposable import MultipleAssignmentDisposable
@@ -7,6 +7,14 @@ from reactivex.scheduler import TimeoutScheduler
 from reactivex.typing import Mapper, Predicate, RelativeTime
 
 _TState = TypeVar("_TState")
+
+
+class _Steps(NamedTuple, Generic[_TState]):
+    """The callbacks that drive one generated sequence."""
+
+    condition: Predicate[_TState]
+    iterate: Mapper[_TState, _TState]
+    time_mapper: Callable[[_TState], RelativeTime]
 
 
 def generate_with_relative_time_(
@@ -41,7 +49,8 @@ def generate_with_relative_time_(
         observer: abc.ObserverBase[_TState],
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        generator = _Generator(initial_state, condition, iterate, time_mapper, observer)
+        steps = _Steps(condition, iterate, time_mapper)
+        generator = _Generator(initial_state, steps, observer)
         return generator.start(scheduler or TimeoutScheduler.singleton())
 
     return Observable(subscribe)
@@ -53,14 +62,12 @@ class _Generator(Generic[_TState]):
     def __init__(
         self,
         initial_state: _TState,
-        condition: Predicate[_TState],
-        iterate: Mapper[_TState, _TState],
-        time_mapper: Callable[[_TState], RelativeTime],
+        steps: _Steps[_TState],
         observer: abc.ObserverBase[_TState],
     ) -> None:
-        self.condition = condition
-        self.iterate = iterate
-        self.time_mapper = time_mapper
+        self.condition = steps.condition
+        self.iterate = steps.iterate
+        self.time_mapper = steps.time_mapper
         self.observer = observer
         self.mad = MultipleAssignmentDisposable()
         self.state = initial_state
