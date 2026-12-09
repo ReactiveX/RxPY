@@ -1,5 +1,5 @@
 from collections.abc import Callable, Iterable
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import reactivex
 from reactivex import Observable, abc, typing
@@ -7,6 +7,50 @@ from reactivex.disposable import CompositeDisposable
 from reactivex.internal import default_comparer
 
 _T = TypeVar("_T")
+
+
+class _SequenceSide:
+    """Pending elements and completion state for one side of the comparison."""
+
+    def __init__(
+        self,
+        observer: abc.ObserverBase[bool],
+        compare: Callable[[Any, Any], bool],
+    ) -> None:
+        self.observer = observer
+        self.compare = compare
+        self.queue: list[Any] = []
+        self.done = False
+        self.other: _SequenceSide
+
+    def _emit(self, result: bool) -> None:
+        self.observer.on_next(result)
+        self.observer.on_completed()
+
+    def on_next(self, x: Any) -> None:
+        if self.other.queue:
+            v = self.other.queue.pop(0)
+            try:
+                equal = self.compare(x, v)
+            except Exception as e:
+                self.observer.on_error(e)
+                return
+
+            if not equal:
+                self._emit(False)
+        elif self.other.done:
+            self._emit(False)
+        else:
+            self.queue.append(x)
+
+    def on_completed(self) -> None:
+        self.done = True
+        if self.queue:
+            return
+        if self.other.queue:
+            self._emit(False)
+        elif self.other.done:
+            self._emit(True)
 
 
 def sequence_equal_(
@@ -46,74 +90,19 @@ def sequence_equal_(
             observer: abc.ObserverBase[bool],
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
-            donel = [False]
-            doner = [False]
-            ql: list[_T] = []
-            qr: list[_T] = []
-
-            def on_next1(x: _T) -> None:
-                if len(qr) > 0:
-                    v = qr.pop(0)
-                    try:
-                        equal = comparer_(x, v)
-                    except Exception as e:
-                        observer.on_error(e)
-                        return
-
-                    if not equal:
-                        observer.on_next(False)
-                        observer.on_completed()
-
-                elif doner[0]:
-                    observer.on_next(False)
-                    observer.on_completed()
-                else:
-                    ql.append(x)
-
-            def on_completed1() -> None:
-                donel[0] = True
-                if not ql:
-                    if qr:
-                        observer.on_next(False)
-                        observer.on_completed()
-                    elif doner[0]:
-                        observer.on_next(True)
-                        observer.on_completed()
-
-            def on_next2(x: _T):
-                if len(ql) > 0:
-                    v = ql.pop(0)
-                    try:
-                        equal = comparer_(v, x)
-                    except Exception as exception:
-                        observer.on_error(exception)
-                        return
-
-                    if not equal:
-                        observer.on_next(False)
-                        observer.on_completed()
-
-                elif donel[0]:
-                    observer.on_next(False)
-                    observer.on_completed()
-                else:
-                    qr.append(x)
-
-            def on_completed2():
-                doner[0] = True
-                if not qr:
-                    if len(ql) > 0:
-                        observer.on_next(False)
-                        observer.on_completed()
-                    elif donel[0]:
-                        observer.on_next(True)
-                        observer.on_completed()
+            left = _SequenceSide(observer, comparer_)
+            right = _SequenceSide(observer, lambda x, v: comparer_(v, x))
+            left.other = right
+            right.other = left
 
             subscription1 = first.subscribe(
-                on_next1, observer.on_error, on_completed1, scheduler=scheduler
+                left.on_next, observer.on_error, left.on_completed, scheduler=scheduler
             )
             subscription2 = second_.subscribe(
-                on_next2, observer.on_error, on_completed2, scheduler=scheduler
+                right.on_next,
+                observer.on_error,
+                right.on_completed,
+                scheduler=scheduler,
             )
             return CompositeDisposable(subscription1, subscription2)
 

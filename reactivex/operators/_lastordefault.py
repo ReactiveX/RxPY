@@ -61,7 +61,9 @@ def last_or_default(
                 ops.last_or_default(default_value),
             )
 
-        return last_or_default_async(source, True, default_value)
+        return last_or_default_async(
+            source, has_default=True, default_value=default_value
+        )
 
     return last_or_default
 

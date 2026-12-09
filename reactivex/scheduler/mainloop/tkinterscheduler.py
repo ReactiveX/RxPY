@@ -11,6 +11,8 @@ from ..periodicscheduler import PeriodicScheduler
 
 _TState = TypeVar("_TState")
 
+MILLISECONDS_PER_SECOND = 1000.0
+
 
 class TkinterScheduler(PeriodicScheduler):
     """A scheduler that schedules work via the Tkinter main event loop.
@@ -68,7 +70,7 @@ class TkinterScheduler(PeriodicScheduler):
         def invoke_action() -> None:
             sad.disposable = self.invoke_action(action, state=state)
 
-        msecs = max(0, int(self.to_seconds(duetime) * 1000.0))
+        msecs = max(0, int(self.to_seconds(duetime) * MILLISECONDS_PER_SECOND))
         timer = self._root.after(msecs, invoke_action)
 
         def dispose() -> None:

@@ -13,6 +13,8 @@ from ..periodicscheduler import PeriodicScheduler
 
 _TState = TypeVar("_TState")
 
+MILLISECONDS_PER_SECOND = 1000.0
+
 log = logging.getLogger(__name__)
 
 
@@ -62,7 +64,7 @@ class QtScheduler(PeriodicScheduler):
             The disposable object used to cancel the scheduled action
             (best effort).
         """
-        msecs = max(0, int(self.to_seconds(duetime) * 1000.0))
+        msecs = max(0, int(self.to_seconds(duetime) * MILLISECONDS_PER_SECOND))
         sad = SingleAssignmentDisposable()
         is_disposed = False
 
@@ -119,7 +121,7 @@ class QtScheduler(PeriodicScheduler):
              The disposable object used to cancel the scheduled action
              (best effort).
         """
-        msecs = max(0, int(self.to_seconds(period) * 1000.0))
+        msecs = max(0, int(self.to_seconds(period) * MILLISECONDS_PER_SECOND))
         sad = SingleAssignmentDisposable()
 
         def interval() -> None:

@@ -134,6 +134,65 @@ def from_marbles(
     return Observable(subscribe)
 
 
+# try to cast a string to an int, then to a float
+def _try_number(element: str) -> float | str:
+    try:
+        return int(element)
+    except ValueError:
+        try:
+            return float(element)
+        except ValueError:
+            return element
+
+
+def _map_element(
+    time: typing.RelativeTime,
+    element: str,
+    lookup: Mapping[str | float, Any],
+    error: Exception,
+) -> tuple[typing.RelativeTime, Notification[Any]]:
+    if element == "|":
+        return (time, notification.OnCompleted())
+    elif element == "#":
+        return (time, notification.OnError(error))
+    else:
+        value = _try_number(element)
+        value = lookup.get(value, value)
+        return (time, notification.OnNext(value))
+
+
+class _StopGuard:
+    """Rejects elements declared after a # or | symbol, when enabled."""
+
+    def __init__(self, enabled: bool) -> None:
+        self.enabled = enabled
+        self.is_stopped = False
+
+    def check(self, element: str) -> None:
+        if not self.enabled:
+            return
+        if self.is_stopped:
+            raise ValueError("Elements cannot be declared after a # or | symbol.")
+
+        if element in ("#", "|"):
+            self.is_stopped = True
+
+
+def _map_group(
+    group: str,
+    timestamp: typing.RelativeTime,
+    lookup: Mapping[str | float, Any],
+    error: Exception,
+    stop_guard: _StopGuard,
+) -> list[tuple[typing.RelativeTime, Notification[Any]]]:
+    elements = group[1:-1].split(",")
+    for elm in elements:
+        stop_guard.check(elm)
+    return [
+        _map_element(timestamp, elm, lookup, error) for elm in elements if elm != ""
+    ]
+
+
 def parse(
     string: str,
     timespan: typing.RelativeTime = 1.0,
@@ -209,39 +268,7 @@ def parse(
 
     string = string.replace(" ", "")
 
-    # try to cast a string to an int, then to a float
-    def try_number(element: str) -> float | str:
-        try:
-            return int(element)
-        except ValueError:
-            try:
-                return float(element)
-            except ValueError:
-                return element
-
-    def map_element(
-        time: typing.RelativeTime, element: str
-    ) -> tuple[typing.RelativeTime, Notification[Any]]:
-        if element == "|":
-            return (time, notification.OnCompleted())
-        elif element == "#":
-            return (time, notification.OnError(error_))
-        else:
-            value = try_number(element)
-            value = lookup_.get(value, value)
-            return (time, notification.OnNext(value))
-
-    is_stopped = False
-
-    def check_stopped(element: str) -> None:
-        nonlocal is_stopped
-        if raise_stopped:
-            if is_stopped:
-                raise ValueError("Elements cannot be declared after a # or | symbol.")
-
-            if element in ("#", "|"):
-                is_stopped = True
-
+    stop_guard = _StopGuard(raise_stopped)
     iframe = 0
     messages: list[tuple[typing.RelativeTime, Notification[Any]]] = []
 
@@ -250,13 +277,7 @@ def parse(
         group, ticks, comma_error, element = results
 
         if group:
-            elements = group[1:-1].split(",")
-            for elm in elements:
-                check_stopped(elm)
-            grp_messages = [
-                map_element(timestamp, elm) for elm in elements if elm != ""
-            ]
-            messages.extend(grp_messages)
+            messages.extend(_map_group(group, timestamp, lookup_, error_, stop_guard))
             iframe += len(group)
 
         if ticks:
@@ -266,9 +287,8 @@ def parse(
             raise ValueError("Comma is only allowed in group of elements.")
 
         if element:
-            check_stopped(element)
-            message = map_element(timestamp, element)
-            messages.append(message)
+            stop_guard.check(element)
+            messages.append(_map_element(timestamp, element, lookup_, error_))
             iframe += len(element)
 
     return messages

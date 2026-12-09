@@ -1,7 +1,7 @@
 import logging
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, Generic, NamedTuple, TypeVar
 
 from reactivex import Observable, abc
 from reactivex import operators as ops
@@ -17,6 +17,116 @@ _TLeft = TypeVar("_TLeft")
 _TRight = TypeVar("_TRight")
 
 log = logging.getLogger("Rx")
+
+
+class _Durations(NamedTuple, Generic[_TLeft, _TRight]):
+    """Duration mappers for the left and right sequences."""
+
+    left: Callable[[_TLeft], Observable[Any]]
+    right: Callable[[_TRight], Observable[Any]]
+
+
+class _GroupJoin(Generic[_TLeft, _TRight]):
+    """Per-subscription state and handlers for a group join."""
+
+    def __init__(
+        self,
+        left: Observable[_TLeft],
+        observer: abc.ObserverBase[tuple[_TLeft, Observable[_TRight]]],
+        scheduler: abc.SchedulerBase | None,
+        durations: _Durations[_TLeft, _TRight],
+    ) -> None:
+        self.lock = left.lock
+        self.observer = observer
+        self.scheduler = scheduler
+        self.durations = durations
+        self.group = CompositeDisposable()
+        self.rcd = RefCountDisposable(self.group)
+        self.left_map: OrderedDict[int, Subject[_TRight]] = OrderedDict()
+        self.right_map: OrderedDict[int, _TRight] = OrderedDict()
+        self.left_id = 0
+        self.right_id = 0
+
+    def fail(self, error: Exception) -> None:
+        for left_value in list(self.left_map.values()):
+            left_value.on_error(error)
+
+        self.observer.on_error(error)
+
+    def _fail_locked(self, error: Exception) -> None:
+        with self.lock:
+            self.fail(error)
+
+    def on_next_left(self, value: _TLeft) -> None:
+        subject: Subject[_TRight] = Subject()
+
+        with self.lock:
+            _id = self.left_id
+            self.left_id += 1
+            self.left_map[_id] = subject
+
+        try:
+            result = (value, add_ref(subject, self.rcd))
+        except Exception as e:
+            log.error(f"*** Exception: {e}")
+            self.fail(e)
+            return
+
+        self.observer.on_next(result)
+
+        for right_value in list(self.right_map.values()):
+            subject.on_next(right_value)
+
+        md = SingleAssignmentDisposable()
+        self.group.add(md)
+
+        def expire() -> None:
+            if _id in self.left_map:
+                del self.left_map[_id]
+                subject.on_completed()
+
+            self.group.remove(md)
+
+        try:
+            duration = self.durations.left(value)
+        except Exception as e:
+            self.fail(e)
+            return
+
+        md.disposable = duration.pipe(ops.take(1)).subscribe(
+            _nothing, self.fail, expire, scheduler=self.scheduler
+        )
+
+    def on_next_right(self, value: _TRight) -> None:
+        with self.lock:
+            _id = self.right_id
+            self.right_id += 1
+            self.right_map[_id] = value
+
+        md = SingleAssignmentDisposable()
+        self.group.add(md)
+
+        def expire() -> None:
+            del self.right_map[_id]
+            self.group.remove(md)
+
+        try:
+            duration = self.durations.right(value)
+        except Exception as e:
+            self.fail(e)
+            return
+
+        md.disposable = duration.pipe(ops.take(1)).subscribe(
+            _nothing, self._fail_locked, expire, scheduler=self.scheduler
+        )
+
+        with self.lock:
+            for left_value in list(self.left_map.values()):
+                left_value.on_next(value)
+
+
+def _nothing(_: Any) -> None:
+    return None
 
 
 def group_join_(
@@ -41,9 +151,6 @@ def group_join_(
     from source elements that have an overlapping duration.
     """
 
-    def nothing(_: Any) -> None:
-        return None
-
     def group_join(
         left: Observable[_TLeft],
     ) -> Observable[tuple[_TLeft, Observable[_TRight]]]:
@@ -51,125 +158,26 @@ def group_join_(
             observer: abc.ObserverBase[tuple[_TLeft, Observable[_TRight]]],
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
-            group = CompositeDisposable()
-            rcd = RefCountDisposable(group)
-            left_map: OrderedDict[int, Subject[_TRight]] = OrderedDict()
-            right_map: OrderedDict[int, _TRight] = OrderedDict()
-            left_id = [0]
-            right_id = [0]
-
-            def on_next_left(value: _TLeft) -> None:
-                subject: Subject[_TRight] = Subject()
-
-                with left.lock:
-                    _id = left_id[0]
-                    left_id[0] += 1
-                    left_map[_id] = subject
-
-                try:
-                    result = (value, add_ref(subject, rcd))
-                except Exception as e:
-                    log.error(f"*** Exception: {e}")
-                    for left_value in list(left_map.values()):
-                        left_value.on_error(e)
-
-                    observer.on_error(e)
-                    return
-
-                observer.on_next(result)
-
-                for right_value in list(right_map.values()):
-                    subject.on_next(right_value)
-
-                md = SingleAssignmentDisposable()
-                group.add(md)
-
-                def expire():
-                    if _id in left_map:
-                        del left_map[_id]
-                        subject.on_completed()
-
-                    group.remove(md)
-
-                try:
-                    duration = left_duration_mapper(value)
-                except Exception as e:
-                    for left_value in list(left_map.values()):
-                        left_value.on_error(e)
-
-                    observer.on_error(e)
-                    return
-
-                def on_error(error: Exception) -> Any:
-                    for left_value in list(left_map.values()):
-                        left_value.on_error(error)
-
-                    observer.on_error(error)
-
-                md.disposable = duration.pipe(ops.take(1)).subscribe(
-                    nothing, on_error, expire, scheduler=scheduler
-                )
-
-            def on_error_left(error: Exception) -> None:
-                for left_value in list(left_map.values()):
-                    left_value.on_error(error)
-
-                observer.on_error(error)
-
-            group.add(
+            state: _GroupJoin[_TLeft, _TRight] = _GroupJoin(
+                left,
+                observer,
+                scheduler,
+                _Durations[_TLeft, _TRight](
+                    left_duration_mapper, right_duration_mapper
+                ),
+            )
+            state.group.add(
                 left.subscribe(
-                    on_next_left,
-                    on_error_left,
+                    state.on_next_left,
+                    state.fail,
                     observer.on_completed,
                     scheduler=scheduler,
                 )
             )
-
-            def send_right(value: _TRight) -> None:
-                with left.lock:
-                    _id = right_id[0]
-                    right_id[0] += 1
-                    right_map[_id] = value
-
-                md = SingleAssignmentDisposable()
-                group.add(md)
-
-                def expire():
-                    del right_map[_id]
-                    group.remove(md)
-
-                try:
-                    duration = right_duration_mapper(value)
-                except Exception as e:
-                    for left_value in list(left_map.values()):
-                        left_value.on_error(e)
-
-                    observer.on_error(e)
-                    return
-
-                def on_error(error: Exception):
-                    with left.lock:
-                        for left_value in list(left_map.values()):
-                            left_value.on_error(error)
-
-                        observer.on_error(error)
-
-                md.disposable = duration.pipe(ops.take(1)).subscribe(
-                    nothing, on_error, expire, scheduler=scheduler
-                )
-
-                with left.lock:
-                    for left_value in list(left_map.values()):
-                        left_value.on_next(value)
-
-            def on_error_right(error: Exception) -> None:
-                for left_value in list(left_map.values()):
-                    left_value.on_error(error)
-
-                observer.on_error(error)
-
-            group.add(right.subscribe(send_right, on_error_right, scheduler=scheduler))
-            return rcd
+            state.group.add(
+                right.subscribe(state.on_next_right, state.fail, scheduler=scheduler)
+            )
+            return state.rcd
 
         return Observable(subscribe)
 

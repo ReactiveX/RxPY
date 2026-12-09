@@ -43,7 +43,7 @@ def last_(
 
     # last_or_default_async returns Observable[_T | None], but when
     # has_default=False it never emits None. Safe cast to Observable[_T].
-    return cast(Observable[_T], last_or_default_async(source, False))
+    return cast(Observable[_T], last_or_default_async(source, has_default=False))
 
 
 __all__ = ["last_"]

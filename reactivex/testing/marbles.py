@@ -16,6 +16,12 @@ from .testscheduler import TestScheduler
 
 new_thread_scheduler = NewThreadScheduler()
 
+_CREATED = 100.0
+_DISPOSED = 1000.0
+_SUBSCRIBED = 200.0
+_WARN_STACKLEVEL = 3
+MICROSECONDS_PER_MILLISECOND = 1000
+
 
 class MarblesContext(NamedTuple):
     start: Callable[
@@ -76,9 +82,9 @@ def marbles_testing(
     """
 
     scheduler = TestScheduler()
-    created = 100.0
-    disposed = 1000.0
-    subscribed = 200.0
+    created = _CREATED
+    disposed = _DISPOSED
+    subscribed = _SUBSCRIBED
     start_called = False
     outside_of_context = False
 
@@ -87,14 +93,14 @@ def marbles_testing(
             warn(
                 "context functions should not be called outside of with statement.",
                 UserWarning,
-                stacklevel=3,
+                stacklevel=_WARN_STACKLEVEL,
             )
 
         if start_called:
             warn(
                 "start() should only be called one time inside a with statement.",
                 UserWarning,
-                stacklevel=3,
+                stacklevel=_WARN_STACKLEVEL,
             )
 
     def test_start(
@@ -185,7 +191,7 @@ def messages_to_records(
         if isinstance(time, (int | float)):
             time_ = int(time)
         else:
-            time_ = time.microseconds // 1000
+            time_ = time.microseconds // MICROSECONDS_PER_MILLISECOND
 
         if isinstance(notification, OnNext):
             record = ReactiveTest.on_next(time_, notification.value)

@@ -60,30 +60,40 @@ def slice_(
         raise TypeError("Negative step not supported.")
 
     if _start < 0 and stop is not None and _stop > 0:
-        return _slice_mixed_bounds(source, _start, _stop, _step)
+        return _slice_mixed_bounds(source, slice(_start, _stop, _step))
 
+    return source.pipe(*_slice_pipeline(slice(_start, _stop, _step)))
+
+
+def _slice_pipeline(bounds: slice) -> list[Any]:
+    """Build the operators for a slice that has no mixed-sign bounds."""
+    start: int = bounds.start
+    stop: int = bounds.stop
+    step: int = bounds.step
     pipeline: list[Any] = []
 
-    if _stop >= 0:
-        pipeline.append(ops.take(_stop))
+    if stop >= 0:
+        pipeline.append(ops.take(stop))
 
-    if _start > 0:
-        pipeline.append(ops.skip(_start))
-    elif _start < 0:
-        pipeline.append(ops.take_last(-_start))
+    if start > 0:
+        pipeline.append(ops.skip(start))
+    elif start < 0:
+        pipeline.append(ops.take_last(-start))
 
-    if _stop < 0:
-        pipeline.append(ops.skip_last(-_stop))
+    if stop < 0:
+        pipeline.append(ops.skip_last(-stop))
 
-    if _step > 1:
-        pipeline.append(ops.filter_indexed(lambda x, i: i % _step == 0))
+    if step > 1:
+        pipeline.append(ops.filter_indexed(lambda x, i: i % step == 0))
 
-    return source.pipe(*pipeline)
+    return pipeline
 
 
-def _slice_mixed_bounds(
-    source: Observable[_T], start: int, stop: int, step: int
-) -> Observable[_T]:
+def _slice_mixed_bounds(source: Observable[_T], bounds: slice) -> Observable[_T]:
+    start: int = bounds.start
+    stop: int = bounds.stop
+    step: int = bounds.step
+
     def factory(_: abc.SchedulerBase) -> Observable[_T]:
         def before_stop(item: tuple[_T, int]) -> bool:
             return item[1] < stop

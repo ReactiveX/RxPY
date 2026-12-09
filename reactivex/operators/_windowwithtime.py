@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Any, TypeVar
+from typing import Any, NamedTuple, TypeVar
 
 from reactivex import Observable, abc, typing
 from reactivex.disposable import (
@@ -13,6 +13,52 @@ from reactivex.scheduler import TimeoutScheduler
 from reactivex.subject import Subject
 
 _T = TypeVar("_T")
+
+
+class _TimerPlan(NamedTuple):
+    """Delay until the next tick and which window boundaries it hits."""
+
+    delay: timedelta
+    ends_window: bool
+    opens_window: bool
+
+
+def _next_timer_plan(
+    next_span: list[timedelta],
+    next_shift: list[timedelta],
+    total_time: list[timedelta],
+    timeshift: timedelta,
+) -> _TimerPlan:
+    """Compute the next timer delay and whether it ends and/or opens a window."""
+    is_span = next_span[0] <= next_shift[0]
+    is_shift = next_span[0] >= next_shift[0]
+
+    new_total_time = next_span[0] if is_span else next_shift[0]
+
+    ts = new_total_time - total_time[0]
+    total_time[0] = new_total_time
+    if is_span:
+        next_span[0] += timeshift
+
+    if is_shift:
+        next_shift[0] += timeshift
+    return _TimerPlan(ts, is_span, is_shift)
+
+
+def _rotate_windows(
+    plan: _TimerPlan,
+    queue: list[Subject[_T]],
+    observer: abc.ObserverBase[Observable[_T]],
+    ref_count_disposable: RefCountDisposable,
+) -> None:
+    """Open a new window and/or close the oldest one."""
+    if plan.opens_window:
+        s: Subject[_T] = Subject()
+        queue.append(s)
+        observer.on_next(add_ref(s, ref_count_disposable))
+
+    if plan.ends_window:
+        queue.pop(0).on_completed()
 
 
 @curry_flip
@@ -65,43 +111,14 @@ def window_with_time_(
         def create_timer():
             m = SingleAssignmentDisposable()
             timer_d.disposable = m
-            is_span = False
-            is_shift = False
-
-            if next_span[0] == next_shift[0]:
-                is_span = True
-                is_shift = True
-            elif next_span[0] < next_shift[0]:
-                is_span = True
-            else:
-                is_shift = True
-
-            new_total_time = next_span[0] if is_span else next_shift[0]
-
-            ts = new_total_time - total_time[0]
-            total_time[0] = new_total_time
-            if is_span:
-                next_span[0] += timeshift
-
-            if is_shift:
-                next_shift[0] += timeshift
+            plan = _next_timer_plan(next_span, next_shift, total_time, timeshift)
 
             @synchronized(source.lock)
             def action(scheduler: abc.SchedulerBase, state: Any = None):
-                s: Subject[_T] | None = None
-
-                if is_shift:
-                    s = Subject()
-                    queue.append(s)
-                    observer.on_next(add_ref(s, ref_count_disposable))
-
-                if is_span:
-                    s = queue.pop(0)
-                    s.on_completed()
-
+                _rotate_windows(plan, queue, observer, ref_count_disposable)
                 create_timer()
 
-            m.disposable = _scheduler.schedule_relative(ts, action)
+            m.disposable = _scheduler.schedule_relative(plan.delay, action)
 
         queue.append(Subject())
         observer.on_next(add_ref(queue[0], ref_count_disposable))

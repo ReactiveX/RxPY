@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, TypeVar, Union
+from typing import Any, Generic, TypeVar, Union
 
 from reactivex import Observable, abc, from_future, throw, typing
 from reactivex.disposable import (
@@ -11,6 +11,66 @@ from reactivex.internal import curry_flip, is_future
 from reactivex.scheduler import TimeoutScheduler
 
 _T = TypeVar("_T")
+
+
+class _TimeoutState(Generic[_T]):
+    """State of one subscription guarded by a timeout."""
+
+    def __init__(
+        self,
+        observer: abc.ObserverBase[_T],
+        other: Observable[_T],
+        duetime: typing.AbsoluteOrRelativeTime,
+        scheduler: abc.SchedulerBase,
+    ) -> None:
+        self.observer = observer
+        self.other = other
+        self.duetime = duetime
+        self.scheduler = scheduler
+        self.switched = False
+        self.id = 0
+        self.original = SingleAssignmentDisposable()
+        self.subscription = SerialDisposable()
+        self.timer = SerialDisposable()
+        self.subscription.disposable = self.original
+
+    def create_timer(self) -> None:
+        my_id = self.id
+
+        def action(scheduler: abc.SchedulerBase, state: Any = None):
+            self.switched = self.id == my_id
+            if self.switched:
+                self.subscription.disposable = self.other.subscribe(
+                    self.observer, scheduler=scheduler
+                )
+
+        if isinstance(self.duetime, datetime):
+            self.timer.disposable = self.scheduler.schedule_absolute(
+                self.duetime, action
+            )
+        else:
+            self.timer.disposable = self.scheduler.schedule_relative(
+                self.duetime, action
+            )
+
+    def on_next(self, value: _T) -> None:
+        if self.switched:
+            return
+        self.id += 1
+        self.observer.on_next(value)
+        self.create_timer()
+
+    def on_error(self, error: Exception) -> None:
+        if self.switched:
+            return
+        self.id += 1
+        self.observer.on_error(error)
+
+    def on_completed(self) -> None:
+        if self.switched:
+            return
+        self.id += 1
+        self.observer.on_completed()
 
 
 @curry_flip
@@ -49,54 +109,11 @@ def timeout_(
     ) -> abc.DisposableBase:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
-        switched = [False]
-        _id = [0]
-
-        original = SingleAssignmentDisposable()
-        subscription = SerialDisposable()
-        timer = SerialDisposable()
-        subscription.disposable = original
-
-        def create_timer() -> None:
-            my_id = _id[0]
-
-            def action(scheduler: abc.SchedulerBase, state: Any = None):
-                switched[0] = _id[0] == my_id
-                timer_wins = switched[0]
-                if timer_wins:
-                    subscription.disposable = obs.subscribe(
-                        observer, scheduler=scheduler
-                    )
-
-            if isinstance(duetime, datetime):
-                timer.disposable = _scheduler.schedule_absolute(duetime, action)
-            else:
-                timer.disposable = _scheduler.schedule_relative(duetime, action)
-
-        create_timer()
-
-        def on_next(value: _T) -> None:
-            send_wins = not switched[0]
-            if send_wins:
-                _id[0] += 1
-                observer.on_next(value)
-                create_timer()
-
-        def on_error(error: Exception) -> None:
-            on_error_wins = not switched[0]
-            if on_error_wins:
-                _id[0] += 1
-                observer.on_error(error)
-
-        def on_completed() -> None:
-            on_completed_wins = not switched[0]
-            if on_completed_wins:
-                _id[0] += 1
-                observer.on_completed()
-
-        original.disposable = source.subscribe(
-            on_next, on_error, on_completed, scheduler=scheduler_
+        state = _TimeoutState(observer, obs, duetime, _scheduler)
+        state.create_timer()
+        state.original.disposable = source.subscribe(
+            state.on_next, state.on_error, state.on_completed, scheduler=scheduler_
         )
-        return CompositeDisposable(subscription, timer)
+        return CompositeDisposable(state.subscription, state.timer)
 
     return Observable(subscribe)

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from typing import Any, Generic, TypeVar, cast
 
 from reactivex import Observable, abc, typing
 from reactivex.disposable import (
@@ -83,6 +83,33 @@ def debounce_(
     return Observable(subscribe)
 
 
+class _ThrottleState(Generic[_T]):
+    """Mutable state shared by the callbacks of throttle_with_mapper."""
+
+    def __init__(self) -> None:
+        self.has_value: bool = False
+        self.value: _T = cast(_T, None)
+        self.id: int = 0
+
+
+def _make_throttle_emitter(
+    state: _ThrottleState[_T],
+    current_id: int,
+    observer: abc.ObserverBase[_T],
+    d: SingleAssignmentDisposable,
+) -> Callable[[], None]:
+    """Create the callback that emits the held value if still current."""
+
+    def emit() -> None:
+        if state.has_value and state.id == current_id:
+            state.has_value = False
+            observer.on_next(state.value)
+
+        d.dispose()
+
+    return emit
+
+
 @curry_flip
 def throttle_with_mapper_(
     source: Observable[_T],
@@ -108,13 +135,9 @@ def throttle_with_mapper_(
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
         cancelable = SerialDisposable()
-        has_value: bool = False
-        value: _T = cast(_T, None)
-        _id = [0]
+        state: _ThrottleState[_T] = _ThrottleState()
 
         def on_next(x: _T) -> None:
-            nonlocal value, has_value
-
             throttle = None
             try:
                 throttle = throttle_duration_mapper(x)
@@ -122,49 +145,31 @@ def throttle_with_mapper_(
                 observer.on_error(e)
                 return
 
-            has_value = True
-            value = x
-            _id[0] += 1
-            current_id = _id[0]
+            state.has_value = True
+            state.value = x
+            state.id += 1
             d = SingleAssignmentDisposable()
             cancelable.disposable = d
-
-            def on_next(x: Any) -> None:
-                nonlocal has_value
-                if has_value and _id[0] == current_id:
-                    has_value = False
-                    observer.on_next(value)
-
-                d.dispose()
-
-            def on_completed() -> None:
-                nonlocal has_value
-                if has_value and _id[0] == current_id:
-                    has_value = False
-                    observer.on_next(value)
-
-                d.dispose()
+            emit = _make_throttle_emitter(state, state.id, observer, d)
 
             d.disposable = throttle.subscribe(
-                on_next, observer.on_error, on_completed, scheduler=scheduler
+                lambda _: emit(), observer.on_error, emit, scheduler=scheduler
             )
 
         def on_error(e: Exception) -> None:
-            nonlocal has_value
             cancelable.dispose()
             observer.on_error(e)
-            has_value = False
-            _id[0] += 1
+            state.has_value = False
+            state.id += 1
 
         def on_completed() -> None:
-            nonlocal has_value
             cancelable.dispose()
-            if has_value:
-                observer.on_next(value)
+            if state.has_value:
+                observer.on_next(state.value)
 
             observer.on_completed()
-            has_value = False
-            _id[0] += 1
+            state.has_value = False
+            state.id += 1
 
         subscription = source.subscribe(
             on_next, on_error, on_completed, scheduler=scheduler

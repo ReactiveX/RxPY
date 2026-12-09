@@ -1,5 +1,6 @@
 import logging
-from typing import TypeVar
+from collections.abc import Callable
+from typing import NamedTuple, TypeVar
 
 from reactivex import Observable, abc
 from reactivex.disposable import RefCountDisposable, SingleAssignmentDisposable
@@ -9,6 +10,20 @@ from reactivex.subject import Subject
 log = logging.getLogger("Rx")
 
 _T = TypeVar("_T")
+
+
+def _drain(q: list[Subject[_T]], notify: Callable[[Subject[_T]], None]) -> None:
+    while q:
+        notify(q.pop(0))
+
+
+class _WindowSpec(NamedTuple):
+    size: int
+    skip: int
+
+    def closes_window(self, n: int) -> bool:
+        c = n - self.size + 1
+        return c >= 0 and c % self.skip == 0
 
 
 @curry_flip
@@ -50,6 +65,7 @@ def window_with_count_(
     ):
         m = SingleAssignmentDisposable()
         refCountDisposable = RefCountDisposable(m)
+        spec = _WindowSpec(count, skip_)
         n = [0]
         q: list[Subject[_T]] = []
 
@@ -64,23 +80,19 @@ def window_with_count_(
             for item in q:
                 item.on_next(x)
 
-            c = n[0] - count + 1
-            if c >= 0 and c % skip_ == 0:
-                s = q.pop(0)
-                s.on_completed()
+            if spec.closes_window(n[0]):
+                q.pop(0).on_completed()
 
             n[0] += 1
             if (n[0] % skip_) == 0:
                 create_window()
 
         def on_error(exception: Exception) -> None:
-            while q:
-                q.pop(0).on_error(exception)
+            _drain(q, lambda window: window.on_error(exception))
             observer.on_error(exception)
 
         def on_completed() -> None:
-            while q:
-                q.pop(0).on_completed()
+            _drain(q, lambda window: window.on_completed())
             observer.on_completed()
 
         m.disposable = source.subscribe(

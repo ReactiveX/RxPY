@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from typing import Any, Generic, NamedTuple, TypeVar, cast
 
 from reactivex import Observable, abc
 from reactivex.disposable import MultipleAssignmentDisposable
@@ -7,6 +7,14 @@ from reactivex.scheduler import TimeoutScheduler
 from reactivex.typing import Mapper, Predicate, RelativeTime
 
 _TState = TypeVar("_TState")
+
+
+class _Steps(NamedTuple, Generic[_TState]):
+    """The callbacks that drive one generated sequence."""
+
+    condition: Predicate[_TState]
+    iterate: Mapper[_TState, _TState]
+    time_mapper: Callable[[_TState], RelativeTime]
 
 
 def generate_with_relative_time_(
@@ -41,50 +49,64 @@ def generate_with_relative_time_(
         observer: abc.ObserverBase[_TState],
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        scheduler = scheduler or TimeoutScheduler.singleton()
-        mad = MultipleAssignmentDisposable()
-        state = initial_state
-        has_result = False
-        result: _TState = cast(_TState, None)
-        first = True
-        time: RelativeTime | None = None
-
-        def action(scheduler: abc.SchedulerBase, _: Any) -> None:
-            nonlocal state
-            nonlocal has_result
-            nonlocal result
-            nonlocal first
-            nonlocal time
-
-            if has_result:
-                observer.on_next(result)
-
-            try:
-                if first:
-                    first = False
-                else:
-                    state = iterate(state)
-
-                has_result = condition(state)
-
-                if has_result:
-                    result = state
-                    time = time_mapper(state)
-
-            except Exception as e:  # pylint: disable=broad-except
-                observer.on_error(e)
-                return
-
-            if has_result:
-                assert time
-                mad.disposable = scheduler.schedule_relative(time, action)
-            else:
-                observer.on_completed()
-
-        mad.disposable = scheduler.schedule_relative(0, action)
-        return mad
+        steps = _Steps(condition, iterate, time_mapper)
+        generator = _Generator(initial_state, steps, observer)
+        return generator.start(scheduler or TimeoutScheduler.singleton())
 
     return Observable(subscribe)
+
+
+class _Generator(Generic[_TState]):
+    """Mutable state of one subscription to a generated sequence."""
+
+    def __init__(
+        self,
+        initial_state: _TState,
+        steps: _Steps[_TState],
+        observer: abc.ObserverBase[_TState],
+    ) -> None:
+        self.condition = steps.condition
+        self.iterate = steps.iterate
+        self.time_mapper = steps.time_mapper
+        self.observer = observer
+        self.mad = MultipleAssignmentDisposable()
+        self.state = initial_state
+        self.has_result = False
+        self.result: _TState = cast(_TState, None)
+        self.first = True
+        self.time: RelativeTime | None = None
+
+    def start(self, scheduler: abc.SchedulerBase) -> abc.DisposableBase:
+        self.mad.disposable = scheduler.schedule_relative(0, self.action)
+        return self.mad
+
+    def advance(self) -> None:
+        if self.first:
+            self.first = False
+        else:
+            self.state = self.iterate(self.state)
+
+        self.has_result = self.condition(self.state)
+
+        if self.has_result:
+            self.result = self.state
+            self.time = self.time_mapper(self.state)
+
+    def action(self, scheduler: abc.SchedulerBase, _: Any) -> None:
+        if self.has_result:
+            self.observer.on_next(self.result)
+
+        try:
+            self.advance()
+        except Exception as e:  # pylint: disable=broad-except
+            self.observer.on_error(e)
+            return
+
+        if self.has_result:
+            assert self.time
+            self.mad.disposable = scheduler.schedule_relative(self.time, self.action)
+        else:
+            self.observer.on_completed()
 
 
 __all__ = ["generate_with_relative_time_"]

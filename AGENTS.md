@@ -53,6 +53,9 @@ just test -- -n auto
 # Run linting, formatting checks, type checks, and tests
 just check
 
+# Scan reactivex/ with Energy State Analyzer (needs Node)
+just analyze
+
 # Build source and wheel distributions
 just build
 
@@ -108,6 +111,14 @@ The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds pub
 When labelling issues and PRs, use:
 
 `bug`, `documentation`, `enhancement`, `help wanted`, `good first issue`, `question`, `duplicate`, `wontfix`, `invalid`, `dependencies`, `operators`, `schedulers`, `subjects`, `asyncio`, `typing`, `examples`, `tests`, `ci`
+
+## Energy State Analyzer
+
+`just analyze` scans `reactivex/` with [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer).
+CI posts its diff as a pull-request comment and fails when a changed file scores worse
+than on `master`. The full-library scan is report-only until the existing findings are
+resolved. Fix a valid finding without changing behavior, evaluation order, or public
+signatures; add a reasoned `esa-ignore` only for a reviewed exception.
 
 ## Public API Stability
 
