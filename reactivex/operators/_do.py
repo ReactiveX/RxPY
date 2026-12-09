@@ -8,6 +8,27 @@ from reactivex.internal import curry_flip
 _T = TypeVar("_T")
 
 
+def _tap(
+    action: Callable[..., Any] | None,
+    observer: abc.ObserverBase[Any],
+    forward: Callable[..., None],
+) -> Callable[..., None]:
+    """Run ``action`` before ``forward``; failures are reported to the observer
+    (and the notification is still forwarded)."""
+    if not action:
+        return forward
+
+    def tapped(*args: Any) -> None:
+        try:
+            action(*args)
+        except Exception as e:  # pylint: disable=broad-except
+            observer.on_error(e)
+
+        forward(*args)
+
+    return tapped
+
+
 @curry_flip
 def do_action_(
     source: Observable[_T],
@@ -45,40 +66,12 @@ def do_action_(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        def _on_next(x: _T) -> None:
-            if not on_next:
-                observer.on_next(x)
-            else:
-                try:
-                    on_next(x)
-                except Exception as e:  # pylint: disable=broad-except
-                    observer.on_error(e)
-
-                observer.on_next(x)
-
-        def _on_error(exception: Exception) -> None:
-            if not on_error:
-                observer.on_error(exception)
-            else:
-                try:
-                    on_error(exception)
-                except Exception as e:  # pylint: disable=broad-except
-                    observer.on_error(e)
-
-                observer.on_error(exception)
-
-        def _on_completed() -> None:
-            if not on_completed:
-                observer.on_completed()
-            else:
-                try:
-                    on_completed()
-                except Exception as e:  # pylint: disable=broad-except
-                    observer.on_error(e)
-
-                observer.on_completed()
-
-        return source.subscribe(_on_next, _on_error, _on_completed, scheduler=scheduler)
+        return source.subscribe(
+            _tap(on_next, observer, observer.on_next),
+            _tap(on_error, observer, observer.on_error),
+            _tap(on_completed, observer, observer.on_completed),
+            scheduler=scheduler,
+        )
 
     return Observable(subscribe)
 
@@ -293,8 +286,7 @@ def do_finally(
     ) -> abc.DisposableBase:
         was_invoked = [False]
 
-        def on_completed():
-            observer.on_completed()
+        def run_finally() -> None:
             try:
                 if not was_invoked[0]:
                     finally_action()
@@ -302,14 +294,13 @@ def do_finally(
             except Exception as err:  # pylint: disable=broad-except
                 observer.on_error(err)
 
+        def on_completed():
+            observer.on_completed()
+            run_finally()
+
         def on_error(exception: Exception):
             observer.on_error(exception)
-            try:
-                if not was_invoked[0]:
-                    finally_action()
-                    was_invoked[0] = True
-            except Exception as err:  # pylint: disable=broad-except
-                observer.on_error(err)
+            run_finally()
 
         composite_disposable = CompositeDisposable()
         composite_disposable.add(OnDispose(was_invoked))

@@ -1,4 +1,4 @@
-from typing import Any, TypeVar
+from typing import Any, Generic, TypeVar
 
 from reactivex import Observable, abc, typing
 from reactivex.disposable import (
@@ -10,6 +10,72 @@ from reactivex.internal import curry_flip
 from reactivex.scheduler import ImmediateScheduler
 
 _T = TypeVar("_T")
+
+
+class _Expansion(Generic[_T]):
+    """State and scheduling for one subscription to ``expand``."""
+
+    def __init__(
+        self,
+        observer: abc.ObserverBase[_T],
+        mapper: typing.Mapper[_T, Observable[_T]],
+        scheduler: abc.SchedulerBase,
+    ) -> None:
+        self.observer = observer
+        self.mapper = mapper
+        self.scheduler = scheduler
+        self.queue: list[Observable[_T]] = []
+        self.serial = SerialDisposable()
+        self.disposables = CompositeDisposable(self.serial)
+        self.active_count = 0
+        self.is_acquired = False
+
+    def start(self, source: Observable[_T]) -> None:
+        self.queue.append(source)
+        self.active_count += 1
+        self.ensure_active()
+
+    def ensure_active(self) -> None:
+        is_owner = False
+        if self.queue:
+            is_owner = not self.is_acquired
+            self.is_acquired = True
+
+        if is_owner:
+            self.serial.disposable = self.scheduler.schedule(self.action)
+
+    def action(self, scheduler: abc.SchedulerBase, state: Any = None) -> None:
+        if not self.queue:
+            self.is_acquired = False
+            return
+
+        work = self.queue.pop(0)
+        sad = SingleAssignmentDisposable()
+        self.disposables.add(sad)
+
+        def on_complete() -> None:
+            self.disposables.remove(sad)
+            self.active_count -= 1
+            if self.active_count == 0:
+                self.observer.on_completed()
+
+        sad.disposable = work.subscribe(
+            self.on_next, self.observer.on_error, on_complete, scheduler=scheduler
+        )
+        self.serial.disposable = scheduler.schedule(self.action)
+
+    def on_next(self, value: _T) -> None:
+        self.observer.on_next(value)
+        result = None
+        try:
+            result = self.mapper(value)
+        except Exception as ex:
+            self.observer.on_error(ex)
+            return
+
+        self.queue.append(result)
+        self.active_count += 1
+        self.ensure_active()
 
 
 @curry_flip
@@ -38,68 +104,9 @@ def expand_(
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
         scheduler = scheduler or ImmediateScheduler.singleton()
-
-        queue: list[Observable[_T]] = []
-        m = SerialDisposable()
-        d = CompositeDisposable(m)
-        active_count = 0
-        is_acquired = False
-
-        def ensure_active():
-            nonlocal is_acquired
-
-            is_owner = False
-            if queue:
-                is_owner = not is_acquired
-                is_acquired = True
-
-            def action(scheduler: abc.SchedulerBase, state: Any = None):
-                nonlocal is_acquired, active_count
-
-                if queue:
-                    work = queue.pop(0)
-                else:
-                    is_acquired = False
-                    return
-
-                sad = SingleAssignmentDisposable()
-                d.add(sad)
-
-                def on_next(value: _T) -> None:
-                    nonlocal active_count
-
-                    observer.on_next(value)
-                    result = None
-                    try:
-                        result = mapper(value)
-                    except Exception as ex:
-                        observer.on_error(ex)
-                        return
-
-                    queue.append(result)
-                    active_count += 1
-                    ensure_active()
-
-                def on_complete() -> None:
-                    nonlocal active_count
-
-                    d.remove(sad)
-                    active_count -= 1
-                    if active_count == 0:
-                        observer.on_completed()
-
-                sad.disposable = work.subscribe(
-                    on_next, observer.on_error, on_complete, scheduler=scheduler
-                )
-                m.disposable = scheduler.schedule(action)
-
-            if is_owner:
-                m.disposable = scheduler.schedule(action)
-
-        queue.append(source)
-        active_count += 1
-        ensure_active()
-        return d
+        expansion = _Expansion(observer, mapper, scheduler)
+        expansion.start(source)
+        return expansion.disposables
 
     return Observable(subscribe)
 

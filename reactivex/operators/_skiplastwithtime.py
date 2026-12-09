@@ -5,6 +5,8 @@ from reactivex import Observable, abc, typing
 from reactivex.scheduler import TimeoutScheduler
 
 _T = TypeVar("_T")
+_INTERVAL = "interval"
+_VALUE = "value"
 
 
 def skip_last_with_time_(
@@ -47,14 +49,14 @@ def skip_last_with_time_(
 
             def on_next(x: _T) -> None:
                 now = _scheduler.now
-                q.append({"interval": now, "value": x})
-                while q and now - q[0]["interval"] >= duration:
-                    observer.on_next(q.pop(0)["value"])
+                q.append({_INTERVAL: now, _VALUE: x})
+                while q and now - q[0][_INTERVAL] >= duration:
+                    observer.on_next(q.pop(0)[_VALUE])
 
             def on_completed() -> None:
                 now = _scheduler.now
-                while q and now - q[0]["interval"] >= duration:
-                    observer.on_next(q.pop(0)["value"])
+                while q and now - q[0][_INTERVAL] >= duration:
+                    observer.on_next(q.pop(0)[_VALUE])
 
                 observer.on_completed()
 

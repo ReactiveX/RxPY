@@ -5,6 +5,8 @@ from reactivex.internal import curry_flip
 from reactivex.scheduler import TimeoutScheduler
 
 _T = TypeVar("_T")
+_INTERVAL = "interval"
+_VALUE = "value"
 
 
 @curry_flip
@@ -49,16 +51,16 @@ def take_last_with_time_(
 
         def on_next(x: _T) -> None:
             now = _scheduler.now
-            q.append({"interval": now, "value": x})
-            while q and now - q[0]["interval"] >= duration:
+            q.append({_INTERVAL: now, _VALUE: x})
+            while q and now - q[0][_INTERVAL] >= duration:
                 q.pop(0)
 
         def on_completed():
             now = _scheduler.now
             while q:
                 _next = q.pop(0)
-                if now - _next["interval"] <= duration:
-                    observer.on_next(_next["value"])
+                if now - _next[_INTERVAL] <= duration:
+                    observer.on_next(_next[_VALUE])
 
             observer.on_completed()
 

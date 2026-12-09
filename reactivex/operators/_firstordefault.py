@@ -66,7 +66,7 @@ def first_or_default_(
 
     if predicate:
         return compose(ops.filter(predicate), ops.first_or_default(None, default_value))
-    return first_or_default_async_(True, default_value)
+    return first_or_default_async_(has_default=True, default_value=default_value)
 
 
 __all__ = ["first_or_default_", "first_or_default_async_"]
