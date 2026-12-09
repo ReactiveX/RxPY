@@ -1,7 +1,3 @@
-# The annotations pyright strict requires make the typed test callbacks look like
-# interchangeable primitives; their (value, index) / (acc, value) shapes are dictated
-# by the library's callback types, so a wrapper type would add nothing.
-# esa-ignore-file: primitive-obsession
 import pytest
 
 from reactivex import operators as ops
