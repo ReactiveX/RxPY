@@ -43,7 +43,7 @@ class TestFromIterable(unittest.TestCase):
         ]
 
     def test_subscribe_to_iterable_empty(self):
-        iterable_finite = []
+        iterable_finite: list[int] = []
 
         scheduler = TestScheduler()
 

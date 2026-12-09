@@ -1,8 +1,15 @@
 import unittest
+from collections.abc import Callable
+from typing import Any
 
 import reactivex
+from reactivex import GroupedObservable, Observable, abc
 from reactivex import operators as ops
+from reactivex.abc import DisposableBase
+from reactivex.notification import OnNext
+from reactivex.subject import ReplaySubject
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.mockobserver import MockObserver
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -44,7 +51,7 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
 
@@ -91,11 +98,11 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
 
-            def element_mapper(x):
+            def element_mapper(x: str) -> str:
                 ele_invoked[0] += 1
                 return x[::-1]  # Yes, this is reverse string in Python
 
@@ -144,11 +151,11 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
 
-            def element_mapper(x):
+            def element_mapper(x: str) -> str:
                 ele_invoked[0] += 1
                 return x[::-1]
 
@@ -197,11 +204,11 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
 
-            def element_mapper(x):
+            def element_mapper(x: str) -> str:
                 ele_invoked[0] += 1
                 return x[::-1]
 
@@ -249,14 +256,14 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 if key_invoked[0] == 10:
                     raise Exception(ex)
 
                 return x.lower().strip()
 
-            def element_mapper(x):
+            def element_mapper(x: str) -> str:
                 ele_invoked[0] += 1
                 return x[::-1]
 
@@ -305,11 +312,11 @@ class TestGroupBy(unittest.TestCase):
         )
 
         def factory():
-            def key_mapper(x):
+            def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
 
-            def element_mapper(x):
+            def element_mapper(x: str) -> str:
                 ele_invoked[0] += 1
                 if ele_invoked[0] == 10:
                     raise Exception(ex)
@@ -355,7 +362,7 @@ class TestGroupBy(unittest.TestCase):
             on_completed(600),
             on_error(650, "ex"),
         )
-        c = {
+        c: dict[str, Any] = {
             "outer_subscription": None,
             "inner_subscriptions": {},
             "inners": {},
@@ -363,22 +370,22 @@ class TestGroupBy(unittest.TestCase):
             "outer": None,
         }
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
             c["outer"] = xs.pipe(
                 ops.group_by(lambda x: x.lower().strip(), lambda x: x[::-1]),
             )
 
         scheduler.schedule_absolute(created, action1)
 
-        def action2(scheduler, state):
-            def next(group):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            def next(group: GroupedObservable[str, str]) -> None:
                 result = scheduler.create_observer()
                 c["inners"][group.key] = group
                 c["results"][group.key] = result
 
-                def action21(scheduler, state):
+                def action21(_scheduler: abc.SchedulerBase, state: Any) -> None:
                     c["inner_subscriptions"][group.key] = group.subscribe(
-                        result, scheduler
+                        result, scheduler=scheduler
                     )
 
                 scheduler.schedule_relative(100, action21)
@@ -387,7 +394,7 @@ class TestGroupBy(unittest.TestCase):
 
         scheduler.schedule_absolute(subscribed, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
             c["outer_subscription"].dispose()
             for sub in c["inner_subscriptions"].values():
                 sub.dispose()
@@ -436,12 +443,12 @@ class TestGroupBy(unittest.TestCase):
             on_completed(600),
             on_error(650, "ex"),
         )
-        inners = {}
-        inner_subscriptions = {}
-        results = {}
-        c = {"outer": None, "outer_subscription": None, "result": None}
+        inners: dict[str, GroupedObservable[str, str]] = {}
+        inner_subscriptions: dict[str, DisposableBase] = {}
+        results: dict[str, MockObserver[Any]] = {}
+        c: dict[str, Any] = {"outer": None, "outer_subscription": None, "result": None}
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> Any:
             c["outer"] = xs.pipe(
                 ops.group_by(
                     lambda x: x.lower().strip(),
@@ -453,19 +460,21 @@ class TestGroupBy(unittest.TestCase):
 
         scheduler.schedule_absolute(created, action1)
 
-        def action2(scheduler, state):
-            def on_next(group):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> DisposableBase | None:
+            def on_next(group: GroupedObservable[str, str]) -> None:
                 c["result"] = scheduler.create_observer()
                 inners[group.key] = group
                 results[group.key] = c["result"]
-                inner_subscriptions[group.key] = group.subscribe(c["result"], scheduler)
+                inner_subscriptions[group.key] = group.subscribe(
+                    c["result"], scheduler=scheduler
+                )
 
             c["outer_subscription"] = c["outer"].subscribe(on_next, scheduler=scheduler)
             return c["outer_subscription"]
 
         scheduler.schedule_absolute(subscribed, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
             c["outer_subscription"].dispose()
             for sub in inner_subscriptions.values():
                 sub.dispose()
@@ -521,12 +530,12 @@ class TestGroupBy(unittest.TestCase):
             on_completed(600),
             on_error(650, "ex"),
         )
-        inner_subscriptions = {}
-        inners = {}
-        results = {}
-        c = {"outer_subscription": None, "outer": None}
+        inner_subscriptions: dict[str, DisposableBase] = {}
+        inners: dict[str, GroupedObservable[str, str]] = {}
+        results: dict[str, MockObserver[Any]] = {}
+        c: dict[str, Any] = {"outer_subscription": None, "outer": None}
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> Any:
             c["outer"] = xs.pipe(
                 ops.group_by(
                     lambda x: x.lower().strip(),
@@ -538,25 +547,30 @@ class TestGroupBy(unittest.TestCase):
 
         scheduler.schedule_absolute(created, action1)
 
-        def action2(scheduler, state):
-            def on_next(group):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> DisposableBase | None:
+            def on_next(group: GroupedObservable[str, str]) -> None:
                 result = scheduler.create_observer()
                 inners[group.key] = group
                 results[group.key] = result
 
-                def action3(scheduler, state):
-                    inner_subscriptions[group.key] = group.subscribe(result, scheduler)
+                def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
+                    inner_subscriptions[group.key] = group.subscribe(
+                        result, scheduler=scheduler
+                    )
 
                 scheduler.schedule_relative(100, action3)
 
+            def on_error(e: Exception) -> None:
+                pass
+
             c["outer_subscription"] = c["outer"].subscribe(
-                on_next, lambda e: None, scheduler=scheduler
+                on_next, on_error, scheduler=scheduler
             )
             return c["outer_subscription"]
 
         scheduler.schedule_absolute(subscribed, action2)
 
-        def action4(scheduler, state):
+        def action4(_scheduler: abc.SchedulerBase, state: Any) -> None:
             c["outer_subscription"].dispose()
             for sub in inner_subscriptions.values():
                 sub.dispose()
@@ -586,29 +600,37 @@ class TestGroupBy(unittest.TestCase):
     def test_group_by_with_merge(self):
         scheduler = TestScheduler()
 
-        xs = [None]
-        results = [None]
+        xs: list[Observable[list[str]] | None] = [None]
+        results: list[MockObserver[Any] | None] = [None]
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            group_by: Callable[
+                [Observable[str]], Observable[GroupedObservable[str, str]]
+            ] = ops.group_by(lambda s: s[0])
             xs[0] = reactivex.from_iterable(
                 ["alpha", "apple", "beta", "bat", "gamma"]
             ).pipe(
-                ops.group_by(lambda s: s[0]),
+                group_by,
                 ops.map(lambda xs: xs.pipe(ops.to_iterable(), ops.map(list))),
                 ops.merge_all(),
             )
 
         scheduler.schedule_absolute(created, action1)
 
-        def action2(scheduler, state):
-            results[0] = scheduler.create_observer()
-            xs[0].subscribe(results[0], scheduler)
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            observer = scheduler.create_observer()
+            results[0] = observer
+            source = xs[0]
+            assert source is not None
+            source.subscribe(observer, scheduler=scheduler)
 
         scheduler.schedule_absolute(subscribed, action2)
 
         scheduler.start()
 
-        assert results[0].messages == [
+        result = results[0]
+        assert result is not None
+        assert result.messages == [
             on_next(200, ["alpha", "apple"]),
             on_next(200, ["beta", "bat"]),
             on_next(200, ["gamma"]),
@@ -631,12 +653,14 @@ class TestGroupBy(unittest.TestCase):
         observer_odd = scheduler.create_observer()
         observer_even = scheduler.create_observer()
 
-        def subscription(scheduler, state):
+        def subscription(
+            _scheduler: abc.SchedulerBase, state: Any
+        ) -> DisposableBase | None:
             source = xs.pipe(
                 ops.group_by(
                     key_mapper=lambda x: x % 2,
                     element_mapper=None,
-                    subject_mapper=lambda: reactivex.subject.ReplaySubject(2),
+                    subject_mapper=lambda: ReplaySubject[int](2),
                 )
             )
             return source.subscribe(observer_groups, scheduler=scheduler)
@@ -645,17 +669,21 @@ class TestGroupBy(unittest.TestCase):
         scheduler.advance_to(500)
 
         # extract grouped observables from messages list
-        groups = {
-            m.value.value.key: m.value.value
-            for m in observer_groups.messages
-            if m.value.kind == "N"
-        }
+        groups: dict[int, GroupedObservable[int, int]] = {}
+        for m in observer_groups.messages:
+            if isinstance(m.value, OnNext):
+                group: GroupedObservable[int, int] = m.value.value
+                groups[group.key] = group
 
-        def subscription_odd(scheduler, state):
+        def subscription_odd(
+            _scheduler: abc.SchedulerBase, state: Any
+        ) -> DisposableBase | None:
             source = groups[1]
             return source.subscribe(observer_odd, scheduler=scheduler)
 
-        def subscription_even(scheduler, state):
+        def subscription_even(
+            _scheduler: abc.SchedulerBase, state: Any
+        ) -> DisposableBase | None:
             source = groups[0]
             return source.subscribe(observer_even, scheduler=scheduler)
 

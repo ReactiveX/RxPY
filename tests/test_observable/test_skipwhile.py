@@ -33,7 +33,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -64,7 +64,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -103,7 +103,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -135,7 +135,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -172,7 +172,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -203,7 +203,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -235,7 +235,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
 
@@ -279,7 +279,7 @@ class TestSkipWhile(unittest.TestCase):
         invoked = [0]
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 if invoked[0] == 3:
                     raise Exception(ex)
@@ -312,7 +312,7 @@ class TestSkipWhile(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, i):
+            def predicate(x: int, i: int) -> bool:
                 return i < 5
 
             return xs.pipe(ops.skip_while_indexed(predicate))

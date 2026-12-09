@@ -1,9 +1,12 @@
 import unittest
 from datetime import timedelta
+from typing import Any, cast
 
 import reactivex
+from reactivex import Observable, abc
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Subscription
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -15,25 +18,25 @@ created = ReactiveTest.created
 
 
 class TimeSpan:
-    def from_ticks(self, value):
+    def from_ticks(self, value: int) -> int:
         return value
 
 
 class TimeInterval:
-    def __init__(self, value, interval):
+    def __init__(self, value: Any, interval: int | timedelta) -> None:
         if isinstance(interval, timedelta):
             interval = int(interval.microseconds / 1000)
 
-        self.value = value
-        self.interval = interval
+        self.value: Any = value
+        self.interval: Any = interval
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.value}@{self.interval}"
 
-    def equals(self, other):
+    def equals(self, other: "TimeInterval") -> bool:
         return other.interval == self.interval and other.value == self.value
 
-    def get_hash_code(self):
+    def get_hash_code(self) -> int:
         return self.value.get_hash_code() ^ self.interval.get_hash_code()
 
 
@@ -69,7 +72,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -138,7 +141,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -206,7 +209,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -278,7 +281,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -346,7 +349,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -415,7 +418,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -484,7 +487,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -539,7 +542,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -592,7 +595,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -657,7 +660,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -729,7 +732,7 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -800,13 +803,13 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def left_duration_mapper(x):
+            def left_duration_mapper(x: TimeInterval) -> Observable[Any]:
                 if x.value >= 0:
                     raise Exception(ex)
                 else:
                     return reactivex.empty()
 
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -854,13 +857,13 @@ class TestJoin(unittest.TestCase):
         )
 
         def create():
-            def right_duration_mapper(y):
+            def right_duration_mapper(y: TimeInterval) -> Observable[Any]:
                 if len(y.value) >= 0:
                     raise Exception(ex)
                 else:
                     return reactivex.empty()
 
-            def mapper(xy):
+            def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
 
@@ -880,33 +883,45 @@ class TestJoin(unittest.TestCase):
     def test_join_op_forward_scheduler(self):
         scheduler = TestScheduler()
 
-        subscribe_schedulers = {
+        subscribe_schedulers: dict[str, abc.SchedulerBase | str | None] = {
             "x": "unknown",
             "y": "unknown",
             "duration_x": "unknown",
             "duration_y": "unknown",
         }
 
-        def subscribe_x(observer, scheduler="not_set"):
+        def subscribe_x(
+            observer: abc.ObserverBase[str],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["x"] = scheduler
             # need to push one element to trigger duration mapper
             observer.on_next("foo")
 
-        def subscribe_y(observer, scheduler="not_set"):
+        def subscribe_y(
+            observer: abc.ObserverBase[str],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["y"] = scheduler
             # need to push one element to trigger duration mapper
             observer.on_next("bar")
 
-        def subscribe_duration_x(observer, scheduler="not_set"):
+        def subscribe_duration_x(
+            observer: abc.ObserverBase[Any],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["duration_x"] = scheduler
 
-        def subscribe_duration_y(observer, scheduler="not_set"):
+        def subscribe_duration_y(
+            observer: abc.ObserverBase[Any],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["duration_y"] = scheduler
 
-        xs = reactivex.create(subscribe_x)
-        ys = reactivex.create(subscribe_y)
-        duration_x = reactivex.create(subscribe_duration_x)
-        duration_y = reactivex.create(subscribe_duration_y)
+        xs = reactivex.create(cast("Subscription[str]", subscribe_x))
+        ys = reactivex.create(cast("Subscription[str]", subscribe_y))
+        duration_x = reactivex.create(cast("Subscription[Any]", subscribe_duration_x))
+        duration_y = reactivex.create(cast("Subscription[Any]", subscribe_duration_y))
 
         def create():
             return xs.pipe(
@@ -924,33 +939,45 @@ class TestJoin(unittest.TestCase):
         assert subscribe_schedulers["duration_y"] is scheduler
 
     def test_join_op_forward_scheduler_None(self):
-        subscribe_schedulers = {
+        subscribe_schedulers: dict[str, abc.SchedulerBase | str | None] = {
             "x": "unknown",
             "y": "unknown",
             "duration_x": "unknown",
             "duration_y": "unknown",
         }
 
-        def subscribe_x(observer, scheduler="not_set"):
+        def subscribe_x(
+            observer: abc.ObserverBase[str],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["x"] = scheduler
             # need to push one element to trigger duration mapper
             observer.on_next("foo")
 
-        def subscribe_y(observer, scheduler="not_set"):
+        def subscribe_y(
+            observer: abc.ObserverBase[str],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["y"] = scheduler
             # need to push one element to trigger duration mapper
             observer.on_next("bar")
 
-        def subscribe_duration_x(observer, scheduler="not_set"):
+        def subscribe_duration_x(
+            observer: abc.ObserverBase[Any],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["duration_x"] = scheduler
 
-        def subscribe_duration_y(observer, scheduler="not_set"):
+        def subscribe_duration_y(
+            observer: abc.ObserverBase[Any],
+            scheduler: abc.SchedulerBase | str | None = "not_set",
+        ) -> None:
             subscribe_schedulers["duration_y"] = scheduler
 
-        xs = reactivex.create(subscribe_x)
-        ys = reactivex.create(subscribe_y)
-        duration_x = reactivex.create(subscribe_duration_x)
-        duration_y = reactivex.create(subscribe_duration_y)
+        xs = reactivex.create(cast("Subscription[str]", subscribe_x))
+        ys = reactivex.create(cast("Subscription[str]", subscribe_y))
+        duration_x = reactivex.create(cast("Subscription[Any]", subscribe_duration_x))
+        duration_y = reactivex.create(cast("Subscription[Any]", subscribe_duration_y))
 
         stream = xs.pipe(
             ops.join(
