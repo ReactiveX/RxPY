@@ -1,6 +1,9 @@
+from typing import Any
+
 import pytest
 
 import reactivex
+from reactivex import GroupedObservable, Observable
 from reactivex import operators as ops
 from reactivex.scheduler import ImmediateScheduler
 from reactivex.subject import Subject
@@ -16,7 +19,9 @@ subscribe = ReactiveTest.subscribe
     "termination",
     ["complete", "source", "key", "element", "subject", "duration", "duration_signal"],
 )
-def test_group_by_until_terminal_notification_can_expire_groups(termination):
+def test_group_by_until_terminal_notification_can_expire_groups(
+    termination: str,
+) -> None:
     scheduler = TestScheduler()
     error = RuntimeError("terminal failure")
     source = scheduler.create_hot_observable(
@@ -25,27 +30,27 @@ def test_group_by_until_terminal_notification_can_expire_groups(termination):
         on_next(230, 3),
         on_error(240, error) if termination == "source" else on_completed(240),
     )
-    groups = []
+    groups: list[Any] = []
     subject_count = 0
 
-    def key_mapper(value):
+    def key_mapper(value: int) -> int:
         if termination == "key" and value == 3:
             raise error
         return value
 
-    def element_mapper(value):
+    def element_mapper(value: int) -> int:
         if termination == "element" and value == 3:
             raise error
         return value
 
-    def subject_mapper():
+    def subject_mapper() -> Subject[int]:
         nonlocal subject_count
         subject_count += 1
         if termination == "subject" and subject_count == 3:
             raise error
         return Subject()
 
-    def duration_mapper(group):
+    def duration_mapper(group: GroupedObservable[int, int]) -> Observable[Any]:
         if termination == "duration" and group.key == 3:
             raise error
         if termination == "duration_signal" and group.key == 1:
@@ -57,7 +62,7 @@ def test_group_by_until_terminal_notification_can_expire_groups(termination):
             ),
         )
 
-    def record_group(group):
+    def record_group(group: GroupedObservable[int, int]) -> None:
         observer = scheduler.create_observer()
         groups.append(observer)
         group.subscribe(observer, scheduler=scheduler)

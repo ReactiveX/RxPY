@@ -18,7 +18,7 @@ class TestToAsync(unittest.TestCase):
             def __init__(self):
                 self.value = 42
 
-            def func(self, x):
+            def func(self, x: int) -> int:
                 return self.value + x
 
         scheduler = TestScheduler()
@@ -35,7 +35,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func():
+            def func() -> int:
                 return 0
 
             return reactivex.to_async(func, scheduler)()
@@ -48,7 +48,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(x):
+            def func(x: int) -> int:
                 return x
 
             return reactivex.to_async(func, scheduler)(1)
@@ -61,7 +61,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(x, y):
+            def func(x: int, y: int) -> int:
                 return x + y
 
             return reactivex.to_async(func, scheduler)(1, 2)
@@ -74,7 +74,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(x, y, z):
+            def func(x: int, y: int, z: int) -> int:
                 return x + y + z
 
             return reactivex.to_async(func, scheduler)(1, 2, 3)
@@ -87,7 +87,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(a, b, c, d):
+            def func(a: int, b: int, c: int, d: int) -> int:
                 return a + b + c + d
 
             return reactivex.to_async(func, scheduler)(1, 2, 3, 4)
@@ -102,7 +102,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func():
+            def func() -> int:
                 raise ex
 
             return reactivex.to_async(func, scheduler)()
@@ -117,7 +117,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(a):
+            def func(a: int) -> int:
                 raise ex
 
             return reactivex.to_async(func, scheduler)(1)
@@ -132,7 +132,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(a, b):
+            def func(a: int, b: int) -> int:
                 raise ex
 
             return reactivex.to_async(func, scheduler)(1, 2)
@@ -147,7 +147,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(a, b, c):
+            def func(a: int, b: int, c: int) -> int:
                 raise ex
 
             return reactivex.to_async(func, scheduler)(1, 2, 3)
@@ -162,7 +162,7 @@ class TestToAsync(unittest.TestCase):
         scheduler = TestScheduler()
 
         def create():
-            def func(a, b, c, d):
+            def func(a: int, b: int, c: int, d: int) -> int:
                 raise ex
 
             return reactivex.to_async(func, scheduler)(1, 2, 3, 4)

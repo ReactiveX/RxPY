@@ -1,26 +1,29 @@
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
-from reactivex import never
+from reactivex import Observable, never
 from reactivex import operators as ops
 from reactivex.subject import Subject
 
 
 @pytest.mark.parametrize("side", ["left", "right"])
-def test_join_duration_can_expire_during_result_notification(side):
-    left = Subject()
-    right = Subject()
-    durations = {1: Subject(), 2: Subject()}
-    received = []
-    errors = []
-    completed = []
-    left_duration = (
+def test_join_duration_can_expire_during_result_notification(side: str) -> None:
+    left: Subject[int] = Subject()
+    right: Subject[int] = Subject()
+    durations: dict[int, Subject[None]] = {1: Subject(), 2: Subject()}
+    received: list[tuple[int, int]] = []
+    errors: list[Exception] = []
+    completed: list[bool] = []
+    left_duration: Callable[[Any], Observable[Any]] = (
         (lambda value: durations[value]) if side == "left" else (lambda _: never())
     )
-    right_duration = (
+    right_duration: Callable[[Any], Observable[Any]] = (
         (lambda value: durations[value]) if side == "right" else (lambda _: never())
     )
 
-    def on_next(pair):
+    def on_next(pair: tuple[int, int]) -> None:
         received.append(pair)
         durations[pair[0] if side == "left" else pair[1]].on_next(None)
 
@@ -39,17 +42,17 @@ def test_join_duration_can_expire_during_result_notification(side):
     assert completed == [True]
 
 
-def test_group_join_window_can_close_during_right_notification():
-    left = Subject()
-    right = Subject()
-    durations = {1: Subject(), 2: Subject()}
-    received = {1: [], 2: []}
-    completed = []
+def test_group_join_window_can_close_during_right_notification() -> None:
+    left: Subject[int] = Subject()
+    right: Subject[int] = Subject()
+    durations: dict[int, Subject[None]] = {1: Subject(), 2: Subject()}
+    received: dict[int, list[int]] = {1: [], 2: []}
+    completed: list[int] = []
 
-    def on_group(pair):
+    def on_group(pair: tuple[int, Observable[int]]) -> None:
         key, window = pair
 
-        def on_next(value):
+        def on_next(value: int) -> None:
             received[key].append(value)
             durations[key].on_next(None)
 
@@ -66,14 +69,14 @@ def test_group_join_window_can_close_during_right_notification():
     assert completed == [1, 2]
 
 
-def test_group_join_buffered_right_can_expire_during_replay():
-    left = Subject()
-    right = Subject()
-    durations = {1: Subject(), 2: Subject()}
-    received = []
+def test_group_join_buffered_right_can_expire_during_replay() -> None:
+    left: Subject[int] = Subject()
+    right: Subject[int] = Subject()
+    durations: dict[int, Subject[None]] = {1: Subject(), 2: Subject()}
+    received: list[int] = []
 
-    def on_group(pair):
-        def on_next(value):
+    def on_group(pair: tuple[int, Observable[int]]) -> None:
+        def on_next(value: int) -> None:
             received.append(value)
             durations[value].on_next(None)
 
@@ -93,29 +96,29 @@ def test_group_join_buffered_right_can_expire_during_replay():
     "origin",
     ["left", "right", "left_duration", "right_duration", "left_mapper", "right_mapper"],
 )
-def test_group_join_error_fanout_can_close_groups(origin):
-    left = Subject()
-    right = Subject()
-    left_durations = {1: Subject(), 2: Subject()}
-    right_duration = Subject()
+def test_group_join_error_fanout_can_close_groups(origin: str) -> None:
+    left: Subject[int] = Subject()
+    right: Subject[int] = Subject()
+    left_durations: dict[int, Subject[None]] = {1: Subject(), 2: Subject()}
+    right_duration: Subject[None] = Subject()
     error = ValueError("failed")
-    received = []
-    outer_errors = []
+    received: list[tuple[int, Exception]] = []
+    outer_errors: list[Exception] = []
 
-    def left_mapper(key):
+    def left_mapper(key: int) -> Observable[None]:
         if origin == "left_mapper" and key == 3:
             raise error
         return left_durations[key]
 
-    def right_mapper(key):
+    def right_mapper(key: int) -> Observable[None]:
         if origin == "right_mapper":
             raise error
         return right_duration
 
-    def on_group(pair):
+    def on_group(pair: tuple[int, Observable[int]]) -> None:
         key, window = pair
 
-        def on_error(value):
+        def on_error(value: Exception) -> None:
             received.append((key, value))
             if key in left_durations:
                 left_durations[key].on_next(None)

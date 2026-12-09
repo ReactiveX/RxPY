@@ -1,7 +1,8 @@
 import unittest
+from collections.abc import Callable
 from typing import Any, NoReturn
 
-from reactivex import abc, create, empty, return_value, throw
+from reactivex import Observable, abc, create, empty, return_value, throw
 from reactivex.disposable import SerialDisposable
 from reactivex.operators import map, map_indexed
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -28,7 +29,10 @@ def _raise(ex: Any) -> NoReturn:
 
 class TestSelect(unittest.TestCase):
     def test_map_throws(self):
-        mapper = map(lambda x: x)
+        def identity(x: Any) -> Any:
+            return x
+
+        mapper = map(identity)
         with self.assertRaises(RxException):
             return_value(1).pipe(mapper).subscribe(lambda x: _raise(Exception("ex")))
 
@@ -58,7 +62,7 @@ class TestSelect(unittest.TestCase):
         d = SerialDisposable()
         invoked = [0]
 
-        def projection(x, *args, **kw):
+        def projection(x: int, *args: Any, **kw: Any) -> int:
             invoked[0] += 1
 
             if scheduler.clock > 400:
@@ -67,7 +71,7 @@ class TestSelect(unittest.TestCase):
 
         d.disposable = xs.pipe(map(projection)).subscribe(results, scheduler=scheduler)
 
-        def action(scheduler, state):
+        def action(scheduler: abc.SchedulerBase, state: Any) -> None:
             return d.dispose()
 
         scheduler.schedule_absolute(ReactiveTest.disposed, action)
@@ -94,7 +98,7 @@ class TestSelect(unittest.TestCase):
         invoked = [0]
 
         def factory():
-            def projection(x):
+            def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
 
@@ -126,7 +130,8 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            return xs.pipe(map())
+            default_mapper: Callable[[Observable[int]], Observable[int]] = map()
+            return xs.pipe(default_mapper)
 
         results = scheduler.start(factory)
         assert results.messages == [
@@ -139,7 +144,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [ReactiveTest.subscribe(200, 400)]
 
     def test_map_completed_two(self):
-        for i in range(100):
+        for _ in range(100):
             scheduler = TestScheduler()
             invoked = [0]
 
@@ -156,7 +161,7 @@ class TestSelect(unittest.TestCase):
             )
 
             def factory():
-                def projection(x):
+                def projection(x: int) -> int:
                     invoked[0] += 1
                     return x + 1
 
@@ -185,7 +190,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x):
+            def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
 
@@ -218,7 +223,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x):
+            def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
 
@@ -252,7 +257,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x):
+            def projection(x: int) -> int:
                 invoked[0] += 1
                 if invoked[0] == 3:
                     raise Exception(ex)
@@ -267,7 +272,10 @@ class TestSelect(unittest.TestCase):
         assert invoked[0] == 3
 
     def test_map_with_index_throws(self):
-        mapper = map_indexed(lambda x, index: x)
+        def identity(x: Any, index: int) -> Any:
+            return x
+
+        mapper = map_indexed(identity)
         with self.assertRaises(RxException):
             return (
                 return_value(1)
@@ -289,8 +297,13 @@ class TestSelect(unittest.TestCase):
                 )
             )
 
+        def failing_subscribe(
+            o: abc.ObserverBase[Any], s: abc.SchedulerBase | None = None
+        ) -> abc.DisposableBase:
+            _raise(Exception("ex"))
+
         with self.assertRaises(RxException):
-            return create(lambda o, s: _raise(Exception("ex"))).pipe(mapper).subscribe()
+            return create(failing_subscribe).pipe(mapper).subscribe()
 
     def test_map_with_index_dispose_inside_mapper(self):
         scheduler = TestScheduler()
@@ -301,7 +314,7 @@ class TestSelect(unittest.TestCase):
         results = scheduler.create_observer()
         d = SerialDisposable()
 
-        def projection(x, index):
+        def projection(x: int, index: int) -> int:
             invoked[0] += 1
             if scheduler.clock > 400:
                 d.dispose()
@@ -310,7 +323,7 @@ class TestSelect(unittest.TestCase):
 
         d.disposable = xs.pipe(map_indexed(projection)).subscribe(results)
 
-        def action(scheduler, state):
+        def action(scheduler: abc.SchedulerBase, state: Any) -> None:
             return d.dispose()
 
         scheduler.schedule_absolute(disposed, action)
@@ -335,7 +348,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x, index):
+            def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
 
@@ -367,7 +380,8 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            return xs.pipe(map_indexed())
+            default_mapper: Callable[[Observable[int]], Observable[int]] = map_indexed()
+            return xs.pipe(default_mapper)
 
         results = scheduler.start(factory)
         assert results.messages == [
@@ -392,7 +406,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x, index):
+            def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
 
@@ -425,7 +439,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x, index):
+            def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
 
@@ -460,7 +474,7 @@ class TestSelect(unittest.TestCase):
         )
 
         def factory():
-            def projection(x, index):
+            def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 if invoked[0] == 3:
                     raise Exception(ex)

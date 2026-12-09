@@ -1,7 +1,10 @@
 import unittest
+from typing import cast
 
 from reactivex import operators as ops
+from reactivex.notification import OnError
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Comparer
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -22,7 +25,7 @@ class TestMin(unittest.TestCase):
 
         res = scheduler.start(create=create).messages
         assert 1 == len(res)
-        assert res[0].value.kind == "E" and res[0].value.exception
+        assert isinstance(res[0].value, OnError) and res[0].value.exception
         assert res[0].time == 250
 
     def test_min_int32_return(self):
@@ -61,7 +64,7 @@ class TestMin(unittest.TestCase):
     def test_min_of_t_comparer_empty(self):
         scheduler = TestScheduler()
 
-        def comparer(a, b):
+        def comparer(a: str, b: str) -> int:
             if a > b:
                 return -1
 
@@ -73,17 +76,17 @@ class TestMin(unittest.TestCase):
         xs = scheduler.create_hot_observable(on_next(150, "a"), on_completed(250))
 
         def create():
-            return xs.pipe(ops.min(comparer))
+            return xs.pipe(ops.min(cast("Comparer[str]", comparer)))
 
         res = scheduler.start(create=create).messages
         self.assertEqual(1, len(res))
-        assert res[0].value.kind == "E" and res[0].value.exception is not None
+        assert isinstance(res[0].value, OnError) and res[0].value.exception is not None
         assert res[0].time == 250
 
     def test_min_of_t_comparer_empty_ii(self):
         scheduler = TestScheduler()
 
-        def comparer(a, b):
+        def comparer(a: str, b: str) -> int:
             if a > b:
                 return -1
 
@@ -101,7 +104,7 @@ class TestMin(unittest.TestCase):
         )
 
         def create():
-            return xs.pipe(ops.min(comparer))
+            return xs.pipe(ops.min(cast("Comparer[str]", comparer)))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, "c"), on_completed(250)]
@@ -110,7 +113,7 @@ class TestMin(unittest.TestCase):
         ex = "ex"
         scheduler = TestScheduler()
 
-        def comparer(a, b):
+        def comparer(a: str, b: str) -> int:
             if a > b:
                 return -1
 
@@ -122,7 +125,7 @@ class TestMin(unittest.TestCase):
         xs = scheduler.create_hot_observable(on_next(150, "z"), on_error(210, ex))
 
         def create():
-            return xs.pipe(ops.min(comparer))
+            return xs.pipe(ops.min(cast("Comparer[str]", comparer)))
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
@@ -130,7 +133,7 @@ class TestMin(unittest.TestCase):
     def test_min_of_t_comparer_never(self):
         scheduler = TestScheduler()
 
-        def comparer(a, b):
+        def comparer(a: str, b: str) -> int:
             if a > b:
                 return -1
 
@@ -142,7 +145,7 @@ class TestMin(unittest.TestCase):
         xs = scheduler.create_hot_observable(on_next(150, "z"))
 
         def create():
-            return xs.pipe(ops.min(comparer))
+            return xs.pipe(ops.min(cast("Comparer[str]", comparer)))
 
         res = scheduler.start(create=create).messages
         assert res == []
@@ -151,7 +154,7 @@ class TestMin(unittest.TestCase):
         ex = "ex"
         scheduler = TestScheduler()
 
-        def comparer(a, b):
+        def comparer(a: str, b: str) -> int:
             raise Exception(ex)
 
         xs = scheduler.create_hot_observable(
@@ -163,7 +166,7 @@ class TestMin(unittest.TestCase):
         )
 
         def create():
-            return xs.pipe(ops.min(comparer))
+            return xs.pipe(ops.min(cast("Comparer[str]", comparer)))
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(220, ex)]

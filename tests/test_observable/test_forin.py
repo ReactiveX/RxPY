@@ -1,4 +1,5 @@
 import unittest
+from typing import Any, NoReturn
 
 import reactivex
 from reactivex.observable.observable import Observable
@@ -17,7 +18,7 @@ class TestForIn(unittest.TestCase):
     def test_for_basic(self):
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             def mapper(x: int) -> Observable[int]:
                 return scheduler.create_cold_observable(
                     on_next(x * 100 + 10, x * 10 + 1),
@@ -46,8 +47,8 @@ class TestForIn(unittest.TestCase):
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
-            def mapper(x: int):
+        def create() -> Observable[Any]:
+            def mapper(x: int) -> NoReturn:
                 raise Exception(ex)
 
             return reactivex.for_in([1, 2, 3], mapper)

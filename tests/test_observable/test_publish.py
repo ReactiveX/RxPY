@@ -1,11 +1,15 @@
 import unittest
-from typing import NoReturn
+from collections.abc import Callable
+from typing import Generic, TypeVar, cast
 
 import reactivex
 from reactivex import ConnectableObservable, Observable
 from reactivex import operators as ops
-from reactivex.abc import ObserverBase
+from reactivex.abc import DisposableBase, ObserverBase, SchedulerBase, SubjectBase
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Subscription
+
+_T = TypeVar("_T")
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -16,49 +20,44 @@ disposed = ReactiveTest.disposed
 created = ReactiveTest.created
 
 
-class RxException(Exception):
-    pass
-
-
-# Helper function for raising exceptions within lambdas
-def _raise(ex: Exception) -> NoReturn:
-    raise RxException(ex)
-
-
-class MySubject(Observable, ObserverBase):
-    def __init__(self):
+class MySubject(Observable[_T], SubjectBase[_T], Generic[_T]):
+    def __init__(self) -> None:
         super().__init__()
 
-        self.dispose_on_map = {}
+        self.dispose_on_map: dict[_T, DisposableBase] = {}
         self.subscribe_count = 0
         self.disposed = False
-        self.observer = None
+        self.observer: ObserverBase[_T]
 
-    def _subscribe_core(self, observer, scheduler=None):
+    def _subscribe_core(
+        self,
+        observer: ObserverBase[_T],
+        scheduler: SchedulerBase | None = None,
+    ) -> DisposableBase:
         self.subscribe_count += 1
         self.observer = observer
 
-        class Duck:
-            def __init__(self, this):
+        class Duck(DisposableBase):
+            def __init__(self, this: MySubject[_T]) -> None:
                 self.this = this
 
-            def dispose(self):
+            def dispose(self) -> None:
                 self.this.disposed = True
 
         return Duck(self)
 
-    def dispose_on(self, value, disposable):
+    def dispose_on(self, value: _T, disposable: DisposableBase) -> None:
         self.dispose_on_map[value] = disposable
 
-    def on_next(self, value):
+    def on_next(self, value: _T) -> None:
         self.observer.on_next(value)
         if value in self.dispose_on_map:
             self.dispose_on_map[value].dispose()
 
-    def on_error(self, error):
+    def on_error(self, error: Exception) -> None:
         self.observer.on_error(error)
 
-    def on_completed(self):
+    def on_completed(self) -> None:
         self.observer.on_completed()
 
 
@@ -78,7 +77,7 @@ class TestPublish(unittest.TestCase):
         )
 
         def create():
-            def mapper(ys):
+            def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys.pipe(
                     ops.zip(ys),
                     ops.map(sum),
@@ -107,11 +106,11 @@ class TestPublish(unittest.TestCase):
             on_next(240, 4),
             on_completed(250),
         )
-        subject = MySubject()
+        subject = MySubject[int]()
         conn = ConnectableObservable(xs, subject)
 
         def create():
-            return conn.pipe(ops.ref_count())
+            return ops.ref_count()(conn)
 
         res = scheduler.start(create)
 
@@ -128,22 +127,26 @@ class TestPublish(unittest.TestCase):
         disconnected = [False]
         count = [0]
 
-        def factory(scheduler):
+        def factory(scheduler: SchedulerBase | None) -> Observable[int]:
             count[0] += 1
 
-            def create(obs, scheduler=None):
-                def func():
+            def create(
+                obs: ObserverBase[int], scheduler: SchedulerBase | None = None
+            ) -> Callable[[], None]:
+                def func() -> None:
                     disconnected[0] = True
 
                 return func
 
-            return reactivex.create(create)
+            # create() accepts plain callables at runtime but is annotated as
+            # returning DisposableBase only (library typing issue).
+            return reactivex.create(cast(Subscription[int], create))
 
         xs = reactivex.defer(factory)
 
-        subject = MySubject()
+        subject = MySubject[int]()
         conn = ConnectableObservable(xs, subject)
-        refd = conn.pipe(ops.ref_count())
+        refd = ops.ref_count()(conn)
         dis1 = refd.subscribe()
         self.assertEqual(1, count[0])
         self.assertEqual(1, subject.subscribe_count)
@@ -182,52 +185,60 @@ class TestPublish(unittest.TestCase):
             on_next(560, 20),
             on_completed(600),
         )
-        ys = [None]
-        subscription = [None]
-        connection = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        connection: list[DisposableBase | None] = [None]
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: SchedulerBase, state: object = None) -> None:
             ys[0] = xs.pipe(ops.publish())
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: SchedulerBase, state: object = None) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -266,42 +277,48 @@ class TestPublish(unittest.TestCase):
             on_error(600, ex),
         )
 
-        ys = [None]
-        subscription = [None]
-        connection = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        connection: list[DisposableBase | None] = [None]
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: SchedulerBase, state: object = None) -> None:
             ys[0] = xs.pipe(ops.publish())
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: SchedulerBase, state: object = None) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -319,9 +336,9 @@ class TestPublish(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_publish_complete(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[DisposableBase | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
 
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -342,37 +359,43 @@ class TestPublish(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: SchedulerBase, state: object = None) -> None:
             ys[0] = xs.pipe(ops.publish())
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: SchedulerBase, state: object = None) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -390,9 +413,9 @@ class TestPublish(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_publish_dispose(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[DisposableBase | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -413,47 +436,55 @@ class TestPublish(unittest.TestCase):
 
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: SchedulerBase, state: object = None) -> None:
             ys[0] = xs.pipe(ops.publish())
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: SchedulerBase, state: object = None) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(350, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: SchedulerBase, state: object = None) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: SchedulerBase, state: object = None) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -471,10 +502,13 @@ class TestPublish(unittest.TestCase):
         ys = xs.pipe(ops.publish())
         connection1 = ys.connect()
         connection2 = ys.connect()
+        assert connection1 is not None
+        assert connection2 is not None
         assert connection1 == connection2
         connection1.dispose()
         connection2.dispose()
         connection3 = ys.connect()
+        assert connection3 is not None
         assert connection1 != connection3
         connection3.dispose()
 
@@ -498,7 +532,7 @@ class TestPublish(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
                     ops.map(sum),
@@ -545,7 +579,7 @@ class TestPublish(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
                     ops.map(sum),
@@ -591,7 +625,7 @@ class TestPublish(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(ops.zip(_xs.pipe(ops.skip(1))), ops.map(sum))
 
             return xs.pipe(ops.publish(mapper))

@@ -1,8 +1,13 @@
 import unittest
+from typing import Any
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.notification import OnNext
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.coldobservable import ColdObservable
+from reactivex.testing.hotobservable import HotObservable
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -11,6 +16,12 @@ subscribe = ReactiveTest.subscribe
 subscribed = ReactiveTest.subscribed
 disposed = ReactiveTest.disposed
 created = ReactiveTest.created
+
+
+def inner(xs: HotObservable[ColdObservable[int]], index: int) -> ColdObservable[int]:
+    value = xs.messages[index].value
+    assert isinstance(value, OnNext)
+    return value.value
 
 
 class TestFlatMap(unittest.TestCase):
@@ -31,7 +42,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(250),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(ys))
 
         results = scheduler.start(factory)
@@ -80,7 +91,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(250),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(ys))
 
         results = scheduler.start(factory)
@@ -365,7 +376,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(900),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(factory)
@@ -388,11 +399,11 @@ class TestFlatMap(unittest.TestCase):
             on_completed(960),
         ]
         assert xs.subscriptions == [subscribe(200, 900)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 760)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 605)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 960)]
-        assert xs.messages[5].value.value.subscriptions == [subscribe(750, 790)]
-        assert xs.messages[6].value.value.subscriptions == [subscribe(850, 950)]
+        assert inner(xs, 2).subscriptions == [subscribe(300, 760)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 605)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 960)]
+        assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
+        assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
     def test_flat_map_complete_inner_not_complete(self):
         scheduler = TestScheduler()
@@ -435,7 +446,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(900),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(factory)
@@ -457,11 +468,11 @@ class TestFlatMap(unittest.TestCase):
             on_next(940, 402),
         ]
         assert xs.subscriptions == [subscribe(200, 900)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 760)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 1000)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 960)]
-        assert xs.messages[5].value.value.subscriptions == [subscribe(750, 790)]
-        assert xs.messages[6].value.value.subscriptions == [subscribe(850, 950)]
+        assert inner(xs, 2).subscriptions == [subscribe(300, 760)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 1000)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 960)]
+        assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
+        assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
     def test_flat_map_complete_outer_not_complete(self):
         scheduler = TestScheduler()
@@ -505,7 +516,7 @@ class TestFlatMap(unittest.TestCase):
             ),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(factory)
@@ -527,11 +538,11 @@ class TestFlatMap(unittest.TestCase):
             on_next(940, 402),
         ]
         assert xs.subscriptions == [subscribe(200, 1000)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 760)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 605)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 960)]
-        assert xs.messages[5].value.value.subscriptions == [subscribe(750, 790)]
-        assert xs.messages[6].value.value.subscriptions == [subscribe(850, 950)]
+        assert inner(xs, 2).subscriptions == [subscribe(300, 760)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 605)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 960)]
+        assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
+        assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
     def test_flat_map_error_outer(self):
         ex = "ex"
@@ -577,7 +588,7 @@ class TestFlatMap(unittest.TestCase):
             on_error(900, ex),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(factory)
@@ -598,11 +609,11 @@ class TestFlatMap(unittest.TestCase):
             on_error(900, ex),
         ]
         assert xs.subscriptions == [subscribe(200, 900)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 760)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 605)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 900)]
-        assert xs.messages[5].value.value.subscriptions == [subscribe(750, 790)]
-        assert xs.messages[6].value.value.subscriptions == [subscribe(850, 900)]
+        assert inner(xs, 2).subscriptions == [subscribe(300, 760)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 605)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 900)]
+        assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
+        assert inner(xs, 6).subscriptions == [subscribe(850, 900)]
 
     def test_flat_map_error_inner(self):
         ex = "ex"
@@ -648,7 +659,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(900),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(factory)
@@ -667,11 +678,11 @@ class TestFlatMap(unittest.TestCase):
             on_error(760, ex),
         ]
         assert xs.subscriptions == [subscribe(200, 760)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 760)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 605)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 760)]
-        assert xs.messages[5].value.value.subscriptions == [subscribe(750, 760)]
-        assert xs.messages[6].value.value.subscriptions == []
+        assert inner(xs, 2).subscriptions == [subscribe(300, 760)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 605)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 760)]
+        assert inner(xs, 5).subscriptions == [subscribe(750, 760)]
+        assert inner(xs, 6).subscriptions == []
 
     def test_flat_map_dispose(self):
         scheduler = TestScheduler()
@@ -716,7 +727,7 @@ class TestFlatMap(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.flat_map(lambda x: x))
 
         results = scheduler.start(create, disposed=700)
@@ -733,11 +744,11 @@ class TestFlatMap(unittest.TestCase):
             on_next(620, 303),
         ]
         assert xs.subscriptions == [subscribe(200, 700)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 700)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 605)]
-        assert xs.messages[4].value.value.subscriptions == [subscribe(550, 700)]
-        assert xs.messages[5].value.value.subscriptions == []
-        assert xs.messages[6].value.value.subscriptions == []
+        assert inner(xs, 2).subscriptions == [subscribe(300, 700)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 605)]
+        assert inner(xs, 4).subscriptions == [subscribe(550, 700)]
+        assert inner(xs, 5).subscriptions == []
+        assert inner(xs, 6).subscriptions == []
 
     def test_flat_map_on_error(self):
         invoked = [0]
@@ -784,8 +795,8 @@ class TestFlatMap(unittest.TestCase):
             on_completed(900),
         )
 
-        def factory():
-            def projection(x):
+        def factory() -> Observable[Any]:
+            def projection(x: ColdObservable[int]) -> ColdObservable[int]:
                 invoked[0] += 1
                 if invoked[0] == 3:
                     raise Exception(ex)
@@ -803,11 +814,11 @@ class TestFlatMap(unittest.TestCase):
             on_error(550, ex),
         ]
         assert xs.subscriptions == [subscribe(200, 550)]
-        assert xs.messages[2].value.value.subscriptions == [subscribe(300, 550)]
-        assert xs.messages[3].value.value.subscriptions == [subscribe(400, 550)]
-        assert xs.messages[4].value.value.subscriptions == []
-        assert xs.messages[5].value.value.subscriptions == []
-        assert xs.messages[6].value.value.subscriptions == []
+        assert inner(xs, 2).subscriptions == [subscribe(300, 550)]
+        assert inner(xs, 3).subscriptions == [subscribe(400, 550)]
+        assert inner(xs, 4).subscriptions == []
+        assert inner(xs, 5).subscriptions == []
+        assert inner(xs, 6).subscriptions == []
 
     def test_flat_map_use_function(self):
         scheduler = TestScheduler()
@@ -819,8 +830,8 @@ class TestFlatMap(unittest.TestCase):
             on_completed(290),
         )
 
-        def factory():
-            def projection(x):
+        def factory() -> Observable[Any]:
+            def projection(x: int) -> Observable[int]:
                 return reactivex.interval(10).pipe(
                     ops.map_indexed(lambda a, b: x), ops.take(x)
                 )
@@ -857,10 +868,10 @@ class TestFlatMap(unittest.TestCase):
             on_next(510, 2),
             on_completed(600),
         )
-        inners = []
+        inners: list[list[int]] = []
 
-        def create():
-            def mapper(x):
+        def create() -> Observable[Any]:
+            def mapper(x: int) -> list[int]:
                 ys = [x] * x
                 inners.append(ys)
                 return ys

@@ -1,4 +1,6 @@
 import unittest
+from collections.abc import Callable
+from typing import NoReturn
 
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -315,7 +317,7 @@ class TestSequenceEqual(unittest.TestCase):
         ys = scheduler.create_hot_observable(msgs2)
 
         def create():
-            def comparer(a, b):
+            def comparer(a: int, b: int) -> NoReturn:
                 raise Exception(ex)
 
             return xs.pipe(ops.sequence_equal(ys, comparer))
@@ -342,7 +344,7 @@ class TestSequenceEqual(unittest.TestCase):
         ys = scheduler.create_hot_observable(msgs2)
 
         def create():
-            def comparer(a, b):
+            def comparer(a: int, b: int) -> NoReturn:
                 raise Exception(ex)
 
             return ys.pipe(ops.sequence_equal(xs, comparer))
@@ -433,7 +435,7 @@ class TestSequenceEqual(unittest.TestCase):
         )
 
         def create():
-            def comparer(x, y):
+            def comparer(x: int, y: int) -> bool:
                 return x % 2 == y % 2
 
             return xs.pipe(ops.sequence_equal([3 - 2, 4, 5, 6 + 42, 7 - 6], comparer))
@@ -457,7 +459,7 @@ class TestSequenceEqual(unittest.TestCase):
         )
 
         def create():
-            def comparer(x, y):
+            def comparer(x: int, y: int) -> bool:
                 return x % 2 == y % 2
 
             return xs.pipe(
@@ -470,8 +472,8 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 310)]
 
     def test_sequenceequal_iterable_comparer_throws(self):
-        def on_error_comparer(value, exn):
-            def comparer(x, y):
+        def on_error_comparer(value: int, exn: str) -> Callable[[int, int], bool]:
+            def comparer(x: int, y: int) -> bool:
                 if x == value:
                     raise Exception(exn)
 

@@ -1,8 +1,11 @@
 import unittest
-from typing import NoReturn
+from collections.abc import Callable
+from typing import Any, NoReturn, cast
 
+from reactivex import Notification
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Comparer
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -11,6 +14,12 @@ subscribe = ReactiveTest.subscribe
 subscribed = ReactiveTest.subscribed
 disposed = ReactiveTest.disposed
 created = ReactiveTest.created
+
+
+def _as_comparer(func: Callable[[Any, Any], int]) -> Comparer[Any]:
+    # min_by is annotated with a bool-returning Comparer, but the implementation
+    # uses sub-comparer semantics (negative/zero/positive int). Library typing issue.
+    return cast(Comparer[Any], func)
 
 
 class RxException(Exception):
@@ -34,7 +43,9 @@ class TestMinBy(unittest.TestCase):
 
         res = scheduler.start(create=create).messages
         assert 2 == len(res)
+        assert isinstance(res[0].value, Notification)
         assert 0 == len(res[0].value.value)
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_return(self):
@@ -50,10 +61,12 @@ class TestMinBy(unittest.TestCase):
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         assert res[0].value.kind == "N"
         self.assertEqual(1, len(res[0].value.value))
         self.assertEqual(2, res[0].value.value[0]["key"])
         self.assertEqual("a", res[0].value.value[0]["value"])
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_some(self):
@@ -74,10 +87,12 @@ class TestMinBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
 
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         assert res[0].value.kind == "N"
         self.assertEqual(1, len(res[0].value.value))
         self.assertEqual(2, res[0].value.value[0]["key"])
         self.assertEqual("c", res[0].value.value[0]["value"])
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_multiple(self):
@@ -100,12 +115,14 @@ class TestMinBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
 
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         assert res[0].value.kind == "N"
         self.assertEqual(2, len(res[0].value.value))
         self.assertEqual(2, res[0].value.value[0]["key"])
         self.assertEqual("d", res[0].value.value[0]["value"])
         self.assertEqual(2, res[0].value.value[1]["key"])
         self.assertEqual("y", res[0].value.value[1]["value"])
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_on_error(self):
@@ -136,7 +153,7 @@ class TestMinBy(unittest.TestCase):
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"}), on_completed(250)]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -147,11 +164,15 @@ class TestMinBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         self.assertEqual(0, len(res[0].value.value))
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_comparer_return(self):
@@ -162,7 +183,7 @@ class TestMinBy(unittest.TestCase):
             on_completed(250),
         ]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -173,14 +194,18 @@ class TestMinBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         assert res[0].value.kind == "N"
         self.assertEqual(1, len(res[0].value.value))
         self.assertEqual(2, res[0].value.value[0]["key"])
         self.assertEqual("a", res[0].value.value[0]["value"])
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_comparer_some(self):
@@ -193,7 +218,7 @@ class TestMinBy(unittest.TestCase):
             on_completed(250),
         ]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -204,14 +229,18 @@ class TestMinBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
+        assert isinstance(res[0].value, Notification)
         assert res[0].value.kind == "N"
         self.assertEqual(1, len(res[0].value.value))
         self.assertEqual(20, res[0].value.value[0]["key"])
         self.assertEqual("c", res[0].value.value[0]["value"])
+        assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
     def test_min_by_comparer_on_error(self):
@@ -219,7 +248,7 @@ class TestMinBy(unittest.TestCase):
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"}), on_error(210, ex)]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -229,7 +258,9 @@ class TestMinBy(unittest.TestCase):
             return 1
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         xs = scheduler.create_hot_observable(msgs)
         res = scheduler.start(create=create).messages
@@ -239,7 +270,7 @@ class TestMinBy(unittest.TestCase):
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"})]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -251,7 +282,9 @@ class TestMinBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         assert res == []
@@ -267,7 +300,7 @@ class TestMinBy(unittest.TestCase):
             on_completed(250),
         ]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             if a > b:
                 return -1
 
@@ -280,7 +313,9 @@ class TestMinBy(unittest.TestCase):
 
         def create():
             return xs.pipe(
-                ops.min_by(lambda x: _raise(Exception(ex)), reverse_comparer)
+                ops.min_by(
+                    lambda x: _raise(Exception(ex)), _as_comparer(reverse_comparer)
+                )
             )
 
         res = scheduler.start(create=create).messages
@@ -297,13 +332,15 @@ class TestMinBy(unittest.TestCase):
             on_completed(250),
         ]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: Any, b: Any) -> int:
             _raise(Exception(ex))
 
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            return xs.pipe(ops.min_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(220, ex)]

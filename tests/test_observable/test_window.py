@@ -1,8 +1,10 @@
 import unittest
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.mockobserver import MockObserver
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -32,12 +34,12 @@ class TestWindow(unittest.TestCase):
         window = [1]
 
         def create():
-            def closing():
+            def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
                 return reactivex.timer(curr * 100)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -78,12 +80,12 @@ class TestWindow(unittest.TestCase):
         window = [1]
 
         def create():
-            def closing():
+            def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
                 return reactivex.timer(curr * 100)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -121,12 +123,12 @@ class TestWindow(unittest.TestCase):
         window = [1]
 
         def create():
-            def closing():
+            def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
                 return reactivex.timer(curr * 100)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -168,10 +170,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing():
+            def closing() -> Observable[int]:
                 raise Exception(ex)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -203,10 +205,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing():
+            def closing() -> Observable[int]:
                 return reactivex.throw(ex)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -244,10 +246,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing(x):
+            def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -295,10 +297,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing(x):
+            def closing(x: int) -> Observable[int]:
                 raise Exception(ex)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -337,10 +339,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing(x):
+            def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -381,10 +383,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing(x):
+            def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -430,10 +432,10 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def closing(x):
+            def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -481,7 +483,7 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -533,7 +535,7 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -579,7 +581,7 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -629,7 +631,7 @@ class TestWindow(unittest.TestCase):
         )
 
         def create():
-            def mapper(w, i):
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -658,23 +660,23 @@ class TestWindow(unittest.TestCase):
     def test_window_when_later_mapper_error_terminates_inner(self):
         self.check_window_when_mapper_error(2)
 
-    def check_window_when_mapper_error(self, fail_on):
+    def check_window_when_mapper_error(self, fail_on: int) -> None:
         scheduler = TestScheduler()
         error = RuntimeError("closing mapper failed")
         source = scheduler.create_hot_observable(
             on_next(210, 1), on_next(230, 2), on_completed(300)
         )
         calls = 0
-        windows = []
+        windows: list[MockObserver[int]] = []
 
-        def closing_mapper():
+        def closing_mapper() -> Observable[None]:
             nonlocal calls
             calls += 1
             if calls == fail_on:
                 raise error
             return scheduler.create_cold_observable(on_next(20, None))
 
-        def record_window(window):
+        def record_window(window: Observable[int]) -> None:
             observer = scheduler.create_observer()
             windows.append(observer)
             window.subscribe(observer, scheduler=scheduler)

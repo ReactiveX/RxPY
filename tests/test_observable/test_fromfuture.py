@@ -10,19 +10,19 @@ class TestFromFuture(unittest.TestCase):
         loop = asyncio.new_event_loop()
         success = [False, True, False]
 
-        async def go():
-            future = Future()
+        async def go() -> None:
+            future: Future[int] = Future()
             future.set_result(42)
 
             source = reactivex.from_future(future)
 
-            def on_next(x):
+            def on_next(x: int) -> None:
                 success[0] = x == 42
 
-            def on_error(err):
+            def on_error(err: Exception) -> None:
                 success[1] = False
 
-            def on_completed():
+            def on_completed() -> None:
                 success[2] = True
 
             source.subscribe(on_next, on_error, on_completed)
@@ -34,21 +34,21 @@ class TestFromFuture(unittest.TestCase):
         loop = asyncio.new_event_loop()
         success = [True, False, True]
 
-        async def go():
+        async def go() -> None:
             error = Exception("woops")
 
-            future = Future()
+            future: Future[int] = Future()
             future.set_exception(error)
 
             source = reactivex.from_future(future)
 
-            def on_next(x):
+            def on_next(x: int) -> None:
                 success[0] = False
 
-            def on_error(err):
+            def on_error(err: Exception) -> None:
                 success[1] = str(err) == str(error)
 
-            def on_completed():
+            def on_completed() -> None:
                 success[2] = False
 
             source.subscribe(on_next, on_error, on_completed)
@@ -60,17 +60,17 @@ class TestFromFuture(unittest.TestCase):
         loop = asyncio.new_event_loop()
         success = [True, False, True]
 
-        async def go():
-            future = Future()
+        async def go() -> None:
+            future: Future[int] = Future()
             source = reactivex.from_future(future)
 
-            def on_next(x):
+            def on_next(x: int) -> None:
                 success[0] = False
 
-            def on_error(err):
+            def on_error(err: Exception) -> None:
                 success[1] = isinstance(err, asyncio.CancelledError)
 
-            def on_completed():
+            def on_completed() -> None:
                 success[2] = False
 
             source.subscribe(on_next, on_error, on_completed)
@@ -83,19 +83,19 @@ class TestFromFuture(unittest.TestCase):
         loop = asyncio.new_event_loop()
         success = [True, True, True]
 
-        async def go():
-            future = Future()
+        async def go() -> None:
+            future: Future[int] = Future()
             future.set_result(42)
 
             source = reactivex.from_future(future)
 
-            def on_next(x):
+            def on_next(x: int) -> None:
                 success[0] = False
 
-            def on_error(err):
+            def on_error(err: Exception) -> None:
                 success[1] = False
 
-            def on_completed():
+            def on_completed() -> None:
                 success[2] = False
 
             subscription = source.subscribe(on_next, on_error, on_completed)

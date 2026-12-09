@@ -1,6 +1,8 @@
 import unittest
+from typing import Any, cast
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -209,7 +211,11 @@ class TestForkJoin(unittest.TestCase):
             scheduler.create_hot_observable(x)
             for x in [msgs1, msgs2, msgs3, msgs4, msgs5]
         ]
-        results = scheduler.start(lambda: reactivex.fork_join(*xs))
+
+        def create() -> Observable[Any]:
+            return cast("Observable[Any]", reactivex.fork_join(*xs))
+
+        results = scheduler.start(create)
         assert results.messages == [on_next(905, (9, 3, 2, 3, 99)), on_completed(905)]
 
     def test_fork_join_many_ops(self):

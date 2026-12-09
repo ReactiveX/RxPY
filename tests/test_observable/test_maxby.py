@@ -1,7 +1,10 @@
 import unittest
+from typing import cast
 
 from reactivex import operators as ops
+from reactivex.notification import OnCompleted, OnNext
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Comparer
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -19,15 +22,17 @@ class TestMaxBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            def mapper(x):
+            def mapper(x: dict[str, int | str]) -> int | str:
                 return x["key"]
 
             return xs.pipe(ops.max_by(mapper))
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
-        self.assertEqual(0, len(res[0].value.value))
-        assert res[1].value.kind == "C" and res[1].time == 250
+        first = res[0].value
+        assert isinstance(first, OnNext)
+        self.assertEqual(0, len(first.value))
+        assert isinstance(res[1].value, OnCompleted) and res[1].time == 250
 
     def test_maxby_return(self):
         scheduler = TestScheduler()
@@ -39,18 +44,19 @@ class TestMaxBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            def mapper(x):
+            def mapper(x: dict[str, int | str]) -> int | str:
                 return x["key"]
 
             return xs.pipe(ops.max_by(mapper))
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
-        assert res[0].value.kind == "N"
-        self.assertEqual(1, len(res[0].value.value))
-        self.assertEqual(2, res[0].value.value[0]["key"])
-        self.assertEqual("a", res[0].value.value[0]["value"])
-        assert res[1].value.kind == "C" and res[1].time == 250
+        first = res[0].value
+        assert isinstance(first, OnNext)
+        self.assertEqual(1, len(first.value))
+        self.assertEqual(2, first.value[0]["key"])
+        self.assertEqual("a", first.value[0]["value"])
+        assert isinstance(res[1].value, OnCompleted) and res[1].time == 250
 
     def test_maxby_some(self):
         scheduler = TestScheduler()
@@ -64,18 +70,19 @@ class TestMaxBy(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs)
 
         def create():
-            def mapper(x):
+            def mapper(x: dict[str, int | str]) -> int | str:
                 return x["key"]
 
             return xs.pipe(ops.max_by(mapper))
 
         res = scheduler.start(create=create).messages
         self.assertEqual(2, len(res))
-        assert res[0].value.kind == "N"
-        self.assertEqual(1, len(res[0].value.value[0]["value"]))
-        self.assertEqual(4, res[0].value.value[0]["key"])
-        self.assertEqual("c", res[0].value.value[0]["value"])
-        assert res[1].value.kind == "C" and res[1].time == 250
+        first = res[0].value
+        assert isinstance(first, OnNext)
+        self.assertEqual(1, len(cast("str", first.value[0]["value"])))
+        self.assertEqual(4, first.value[0]["key"])
+        self.assertEqual("c", first.value[0]["value"])
+        assert isinstance(res[1].value, OnCompleted) and res[1].time == 250
 
     def test_maxby_multiple(self):
         scheduler = TestScheduler()
@@ -97,13 +104,14 @@ class TestMaxBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
 
         self.assertEqual(2, len(res))
-        assert res[0].value.kind == "N"
-        self.assertEqual(2, len(res[0].value.value))
-        self.assertEqual(4, res[0].value.value[0]["key"])
-        self.assertEqual("a", res[0].value.value[0]["value"])
-        self.assertEqual(4, res[0].value.value[1]["key"])
-        self.assertEqual("r", res[0].value.value[1]["value"])
-        assert res[1].value.kind == "C" and res[1].time == 250
+        first = res[0].value
+        assert isinstance(first, OnNext)
+        self.assertEqual(2, len(first.value))
+        self.assertEqual(4, first.value[0]["key"])
+        self.assertEqual("a", first.value[0]["value"])
+        self.assertEqual(4, first.value[1]["key"])
+        self.assertEqual("r", first.value[1]["value"])
+        assert isinstance(res[1].value, OnCompleted) and res[1].time == 250
 
     def test_maxby_on_error(self):
         ex = "ex"
@@ -332,13 +340,18 @@ class TestMaxBy(unittest.TestCase):
             on_completed(250),
         ]
 
-        def reverse_comparer(a, b):
+        def reverse_comparer(a: int | str, b: int | str) -> int:
             raise Exception(ex)
 
         xs = scheduler.create_hot_observable(msgs)
 
+        def key_mapper(x: dict[str, int | str]) -> int | str:
+            return x["key"]
+
         def create():
-            return xs.pipe(ops.max_by(lambda x: x["key"], reverse_comparer))
+            return xs.pipe(
+                ops.max_by(key_mapper, cast("Comparer[int | str]", reverse_comparer))
+            )
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(220, ex)]
