@@ -1,0 +1,80 @@
+name: Energy state
+
+on:
+  pull_request:
+    branches: [master]
+
+env:
+  # The npm release the action runs; keep in step with the `analyze` recipe in the Justfile.
+  ESA_VERSION: "2.0.0"
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Read-only on purpose: pull requests from forks get no write token, so the
+    # comment is posted by energy-state-comment.yml from the uploaded report.
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # Diff mode reads the base revision of every changed file.
+          fetch-depth: 0
+
+      # Blocking result: a changed file scores worse than on the base branch.
+      - name: Run energy state diff
+        id: diff
+        uses: cardamomcode/energy-state-analyzer@v2.0.0
+        with:
+          base-ref: origin/${{ github.base_ref }}
+          version: ${{ env.ESA_VERSION }}
+          post-comment: "false"
+          fail-on-regression: "false"
+
+      - name: Prepare energy state diff artifact
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          REPORT: ${{ steps.diff.outputs.report-path }}
+        run: |
+          artifact_dir="$RUNNER_TEMP/energy-state-diff"
+          mkdir -p "$artifact_dir"
+          printf '%s\n' "$PR_NUMBER" > "$artifact_dir/pr-number"
+          if [ -s "$REPORT" ]; then
+            cp "$REPORT" "$artifact_dir/energy-diff.md"
+          else
+            printf '# Energy State Report\n\nThe report could not be generated. See the workflow logs.\n' > "$artifact_dir/energy-diff.md"
+          fi
+
+      - name: Upload energy state diff
+        uses: actions/upload-artifact@v7
+        with:
+          name: energy-state-diff
+          path: ${{ runner.temp }}/energy-state-diff
+          if-no-files-found: error
+
+      # Report-only until the existing findings are resolved: the full scan is not
+      # yet clean, so only the diff above (a changed file scoring worse than on the
+      # base branch) blocks. Add the scan exit code to the final step once it is.
+      - name: Scan library
+        id: scan
+        uses: cardamomcode/energy-state-analyzer@v2.0.0
+        with:
+          path: reactivex
+          version: ${{ env.ESA_VERSION }}
+          post-comment: "false"
+          fail-on-regression: "false"
+
+      - name: Publish scan summary
+        env:
+          REPORT: ${{ steps.scan.outputs.report-path }}
+        run: cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      # Deferred so both reports are always produced and uploaded first.
+      - name: Fail on blocking findings
+        if: steps.diff.outputs.exit-code != '0'
+        run: |
+          echo "diff exit code: ${{ steps.diff.outputs.exit-code }}"
+          echo "scan exit code: ${{ steps.scan.outputs.exit-code }} (report-only)"
+          exit 1
