@@ -22,7 +22,6 @@ RxPY is [ReactiveX](http://reactivex.io) for Python — a library for composing 
 ```
 reactivex/           # Main library package
   abc/               # Abstract base classes (Observable, Observer, Disposable, etc.)
-  asyncrx/           # Async/await native reactive extensions (in development)
   disposable/        # Disposable implementations
   internal/          # Internal utilities (not public API)
   observable/        # Observable creation functions (rx.of, rx.from_, etc.)

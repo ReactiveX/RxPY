@@ -22,6 +22,11 @@ class TestScheduler(VirtualTimeScheduler):
 
     __test__ = False
 
+    @property
+    def clock(self) -> float:
+        """The current virtual time, in ticks."""
+        return cast(float, super().clock)
+
     def schedule_absolute(
         self,
         duetime: typing.AbsoluteTime,

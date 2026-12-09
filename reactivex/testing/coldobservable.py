@@ -1,18 +1,20 @@
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from reactivex import Notification, Observable, abc
 from reactivex.disposable import CompositeDisposable, Disposable
-from reactivex.scheduler import VirtualTimeScheduler
 
 from .recorded import Recorded
 from .subscription import Subscription
+
+if TYPE_CHECKING:
+    from .testscheduler import TestScheduler
 
 _T = TypeVar("_T")
 
 
 class ColdObservable(Observable[_T]):
     def __init__(
-        self, scheduler: VirtualTimeScheduler, messages: list[Recorded[_T]]
+        self, scheduler: "TestScheduler", messages: list[Recorded[_T]]
     ) -> None:
         super().__init__()
 
@@ -25,7 +27,7 @@ class ColdObservable(Observable[_T]):
         observer: abc.ObserverBase[_T] | None = None,
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        self.subscriptions.append(Subscription(self.scheduler.clock))  # pyrefly: ignore[bad-argument-type]
+        self.subscriptions.append(Subscription(self.scheduler.clock))
         index = len(self.subscriptions) - 1
         disp = CompositeDisposable()
 

@@ -1,6 +1,3 @@
-# pylint: disable=too-many-lines,redefined-builtin,import-outside-toplevel
-
-
 import asyncio
 from collections.abc import Callable, Iterable
 from typing import (

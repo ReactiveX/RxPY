@@ -59,13 +59,13 @@ def distinct_until_changed_(
             nonlocal has_current_key, current_key
             try:
                 key = key_mapper_(value)
-            except Exception as exception:  # pylint: disable=broad-except
+            except Exception as exception:
                 observer.on_error(exception)
                 return
 
             try:
                 comparer_equals = is_equal_to_current(key)
-            except Exception as exception:  # pylint: disable=broad-except
+            except Exception as exception:
                 observer.on_error(exception)
                 return
 

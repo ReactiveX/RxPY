@@ -27,7 +27,7 @@ def catch_handler(
         def on_error(exception: Exception) -> None:
             try:
                 result = handler(exception, source)
-            except Exception as ex:  # By design. pylint: disable=W0703
+            except Exception as ex:
                 observer.on_error(ex)
                 return
 

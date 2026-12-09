@@ -41,14 +41,14 @@ def to_dict_(
         def on_next(x: _T) -> None:
             try:
                 key = key_mapper(x)
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 observer.on_error(ex)
                 return
 
             if element_mapper:
                 try:
                     element = element_mapper(x)
-                except Exception as ex:  # pylint: disable=broad-except
+                except Exception as ex:
                     observer.on_error(ex)
                     return
             else:

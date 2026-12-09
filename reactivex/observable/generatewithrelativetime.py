@@ -98,7 +98,7 @@ class _Generator(Generic[_TState]):
 
         try:
             self.advance()
-        except Exception as e:  # pylint: disable=broad-except
+        except Exception as e:
             self.observer.on_error(e)
             return
 

@@ -50,7 +50,6 @@ class CurrentThreadScheduler(TrampolineScheduler):
             class_map_[thread] = self
         return self
 
-    # pylint: disable=super-init-not-called
     def __init__(self) -> None:
         self._tramps: MutableMapping[Thread, Trampoline] = WeakKeyDictionary()
 
@@ -72,7 +71,6 @@ class _Local(local):
 class CurrentThreadSchedulerSingleton(CurrentThreadScheduler):
     _local = _Local()
 
-    # pylint: disable=super-init-not-called
     def __init__(self) -> None:
         pass
 

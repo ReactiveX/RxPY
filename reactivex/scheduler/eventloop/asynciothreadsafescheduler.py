@@ -95,11 +95,9 @@ class AsyncIOThreadSafeScheduler(AsyncIOScheduler):
 
         def dispose() -> None:
             def do_cancel_handles() -> None:
-                try:
+                # The second handle only exists once stage2 has run.
+                while handle:
                     handle.pop().cancel()
-                    handle.pop().cancel()
-                except Exception:
-                    pass
 
             if self._on_self_loop_or_not_running():
                 do_cancel_handles()

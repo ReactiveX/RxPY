@@ -37,7 +37,7 @@ def concat_with_iterable_(sources: Iterable[Observable[_T]]) -> Observable[_T]:
                 current = next(sources_)
             except StopIteration:
                 observer.on_completed()
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 observer.on_error(ex)
             else:
                 d = SingleAssignmentDisposable()
