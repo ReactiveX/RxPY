@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestWindowWithCount(unittest.TestCase):
-    def test_window_with_count_basic(self):
+    def test_window_with_count_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -28,8 +29,8 @@ class TestWindowWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def proj(w, i):
+        def create() -> Observable[str]:
+            def proj(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -54,7 +55,7 @@ class TestWindowWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_window_with_count_disposed(self):
+    def test_window_with_count_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -69,8 +70,8 @@ class TestWindowWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
-            def proj(w, i):
+        def create() -> Observable[str]:
+            def proj(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
             return xs.pipe(
@@ -89,7 +90,7 @@ class TestWindowWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 370)]
 
-    def test_window_with_count_error(self):
+    def test_window_with_count_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -105,9 +106,9 @@ class TestWindowWithCount(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
-            def mapper(w, i):
-                def mapping(x):
+        def create() -> Observable[str]:
+            def mapper(w: Observable[int], i: int) -> Observable[str]:
+                def mapping(x: int) -> str:
                     return f"{i} {x}"
 
                 return w.pipe(ops.map(mapping))
