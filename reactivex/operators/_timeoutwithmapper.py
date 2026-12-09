@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, Generic, TypeVar
 
 import reactivex
 from reactivex import Observable, abc
@@ -10,6 +10,96 @@ from reactivex.disposable import (
 )
 
 _T = TypeVar("_T")
+
+
+class _TimeoutSubscription(Generic[_T]):
+    """Per-subscription state racing the source against its timeouts."""
+
+    def __init__(
+        self,
+        observer: abc.ObserverBase[_T],
+        scheduler: abc.SchedulerBase | None,
+        other: Observable[_T],
+        timeout_duration_mapper: Callable[[Any], Observable[Any]] | None,
+    ) -> None:
+        self.observer = observer
+        self.scheduler = scheduler
+        self.other = other
+        self.timeout_duration_mapper = timeout_duration_mapper
+        self.subscription = SerialDisposable()
+        self.timer = SerialDisposable()
+        self.original = SingleAssignmentDisposable()
+        self.subscription.disposable = self.original
+        self.switched = False
+        self.current_id = 0
+
+    def _switch_to_other(self) -> None:
+        self.subscription.disposable = self.other.subscribe(
+            self.observer, scheduler=self.scheduler
+        )
+
+    def set_timer(self, timeout: Observable[Any]) -> None:
+        my_id = self.current_id
+
+        def timer_wins() -> bool:
+            if not self.switched and self.current_id == my_id:
+                self.switched = True
+                return True
+            return False
+
+        d = SingleAssignmentDisposable()
+        self.timer.disposable = d
+
+        def on_next(x: Any) -> None:
+            if timer_wins():
+                self._switch_to_other()
+
+            d.dispose()
+
+        def on_error(e: Exception) -> None:
+            if timer_wins():
+                self.observer.on_error(e)
+
+        def on_completed() -> None:
+            if timer_wins():
+                self._switch_to_other()
+
+        d.disposable = timeout.subscribe(
+            on_next, on_error, on_completed, scheduler=self.scheduler
+        )
+
+    def _observer_wins(self) -> bool:
+        res = not self.switched
+        if res:
+            self.current_id += 1
+
+        return res
+
+    def _next_timeout(self, x: _T) -> Observable[Any]:
+        if self.timeout_duration_mapper:
+            return self.timeout_duration_mapper(x)
+        return reactivex.never()
+
+    def on_next(self, x: _T) -> None:
+        if not self._observer_wins():
+            return
+
+        self.observer.on_next(x)
+        try:
+            timeout = self._next_timeout(x)
+        except Exception as e:
+            self.observer.on_error(e)
+            return
+
+        self.set_timer(timeout)
+
+    def on_error(self, error: Exception) -> None:
+        if self._observer_wins():
+            self.observer.on_error(error)
+
+    def on_completed(self) -> None:
+        if self._observer_wins():
+            self.observer.on_completed()
 
 
 def timeout_with_mapper_(
@@ -51,87 +141,17 @@ def timeout_with_mapper_(
             observer: abc.ObserverBase[_T],
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
-            subscription = SerialDisposable()
-            timer = SerialDisposable()
-            original = SingleAssignmentDisposable()
-
-            subscription.disposable = original
-
-            switched = False
-            _id = [0]
-
-            def set_timer(timeout: Observable[Any]) -> None:
-                my_id = _id[0]
-
-                def timer_wins() -> bool:
-                    nonlocal switched
-                    if not switched and _id[0] == my_id:
-                        switched = True
-                        return True
-                    return False
-
-                d = SingleAssignmentDisposable()
-                timer.disposable = d
-
-                def on_next(x: Any) -> None:
-                    if timer_wins():
-                        subscription.disposable = other_.subscribe(
-                            observer, scheduler=scheduler
-                        )
-
-                    d.dispose()
-
-                def on_error(e: Exception) -> None:
-                    if timer_wins():
-                        observer.on_error(e)
-
-                def on_completed() -> None:
-                    if timer_wins():
-                        subscription.disposable = other_.subscribe(
-                            observer, scheduler=scheduler
-                        )
-
-                d.disposable = timeout.subscribe(
-                    on_next, on_error, on_completed, scheduler=scheduler
-                )
-
-            set_timer(first_timeout_)
-
-            def observer_wins():
-                res = not switched
-                if res:
-                    _id[0] += 1
-
-                return res
-
-            def on_next(x: _T) -> None:
-                if observer_wins():
-                    observer.on_next(x)
-                    timeout = None
-                    try:
-                        timeout = (
-                            timeout_duration_mapper(x)
-                            if timeout_duration_mapper
-                            else reactivex.never()
-                        )
-                    except Exception as e:
-                        observer.on_error(e)
-                        return
-
-                    set_timer(timeout)
-
-            def on_error(error: Exception) -> None:
-                if observer_wins():
-                    observer.on_error(error)
-
-            def on_completed() -> None:
-                if observer_wins():
-                    observer.on_completed()
-
-            original.disposable = source.subscribe(
-                on_next, on_error, on_completed, scheduler=scheduler
+            state = _TimeoutSubscription(
+                observer, scheduler, other_, timeout_duration_mapper
             )
-            return CompositeDisposable(subscription, timer)
+            state.set_timer(first_timeout_)
+            state.original.disposable = source.subscribe(
+                state.on_next,
+                state.on_error,
+                state.on_completed,
+                scheduler=scheduler,
+            )
+            return CompositeDisposable(state.subscription, state.timer)
 
         return Observable(subscribe)
 
