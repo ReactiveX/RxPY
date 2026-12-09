@@ -1,3 +1,7 @@
+# The annotations pyright strict requires make the typed test callbacks look like
+# interchangeable primitives; their (value, index) / (acc, value) shapes are dictated
+# by the library's callback types, so a wrapper type would add nothing.
+# esa-ignore-file: primitive-obsession
 import unittest
 from collections.abc import Callable
 from typing import Any, NoReturn, cast
