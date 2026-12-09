@@ -15,10 +15,10 @@ class MockObserver(abc.ObserverBase[_T]):
         self.messages: list[Recorded[_T]] = []
 
     def on_next(self, value: _T) -> None:
-        self.messages.append(Recorded(self.scheduler.clock, OnNext(value)))
+        self.messages.append(Recorded(self.scheduler.clock, OnNext(value)))  # pyrefly: ignore[bad-argument-type]
 
     def on_error(self, error: Exception) -> None:
-        self.messages.append(Recorded(self.scheduler.clock, OnError(error)))
+        self.messages.append(Recorded(self.scheduler.clock, OnError(error)))  # pyrefly: ignore[bad-argument-type]
 
     def on_completed(self) -> None:
-        self.messages.append(Recorded(self.scheduler.clock, OnCompleted()))
+        self.messages.append(Recorded(self.scheduler.clock, OnCompleted()))  # pyrefly: ignore[bad-argument-type]

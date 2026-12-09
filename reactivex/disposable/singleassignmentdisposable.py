@@ -24,7 +24,7 @@ class SingleAssignmentDisposable(DisposableBase):
     def get_disposable(self) -> DisposableBase | None:
         return self.current
 
-    def set_disposable(self, value: DisposableBase) -> None:
+    def set_disposable(self, value: DisposableBase | None) -> None:
         if self.current:
             raise Exception("Disposable has already been assigned")
 

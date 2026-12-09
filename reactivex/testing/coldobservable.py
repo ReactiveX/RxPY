@@ -25,7 +25,7 @@ class ColdObservable(Observable[_T]):
         observer: abc.ObserverBase[_T] | None = None,
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        self.subscriptions.append(Subscription(self.scheduler.clock))
+        self.subscriptions.append(Subscription(self.scheduler.clock))  # pyrefly: ignore[bad-argument-type]
         index = len(self.subscriptions) - 1
         disp = CompositeDisposable()
 

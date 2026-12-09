@@ -154,7 +154,7 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
         elif spinning > MAX_SPINNING:
             if isinstance(self._clock, datetime):
-                self.clock += timedelta(microseconds=MICROSECONDS_PER_MILLISECOND)
+                self._clock += timedelta(microseconds=MICROSECONDS_PER_MILLISECOND)
             else:
                 self._clock += 1.0
             spinning = 0
