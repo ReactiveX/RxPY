@@ -988,7 +988,7 @@ def element_at(index: int) -> Callable[[Observable[_T]], Observable[_T]]:
     """
     from ._elementatordefault import element_at_or_default_
 
-    return element_at_or_default_(index, False)
+    return element_at_or_default_(index, has_default=False)
 
 
 def element_at_or_default(
@@ -1021,7 +1021,7 @@ def element_at_or_default(
     """
     from ._elementatordefault import element_at_or_default_
 
-    return element_at_or_default_(index, True, default_value)
+    return element_at_or_default_(index, has_default=True, default_value=default_value)
 
 
 def exclusive() -> Callable[[Observable[Observable[_T]]], Observable[_T]]:
@@ -1184,7 +1184,7 @@ def find(
 
     return cast(
         Callable[[Observable[_T]], Observable[_T | None]],
-        find_value_(predicate, False),
+        find_value_(predicate, yield_index=False),
     )
 
 
@@ -1217,7 +1217,7 @@ def find_index(
 
     return cast(
         Callable[[Observable[_T]], Observable[int | None]],
-        find_value_(predicate, True),
+        find_value_(predicate, yield_index=True),
     )
 
 
