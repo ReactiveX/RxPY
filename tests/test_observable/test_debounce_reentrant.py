@@ -1,3 +1,5 @@
+from typing import cast
+
 import pytest
 
 import reactivex
@@ -24,7 +26,7 @@ def test_debounce_keeps_value_emitted_reentrantly(kind: str) -> None:
     )
 
     def on_next(value: int) -> None:
-        received.append((scheduler.clock, value))
+        received.append((cast(int, scheduler.clock), value))
         if value == 1:
             source.on_next(2)
 

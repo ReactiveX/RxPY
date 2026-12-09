@@ -45,7 +45,7 @@ def test_booleandisposable():
 
 def test_future_disposable_setnone():
     d = SingleAssignmentDisposable()
-    d.disposable = None
+    d.disposable = None  # pyrefly: ignore[bad-argument-type]  # testing None handling at runtime
     assert d.disposable is None
 
 

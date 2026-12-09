@@ -1,5 +1,5 @@
 import unittest
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 
 import reactivex
 from reactivex import Observable, abc
@@ -25,7 +25,7 @@ class TestDefer(unittest.TestCase):
             def defer(_scheduler: abc.SchedulerBase) -> Observable[int]:
                 invoked[0] += 1
                 obs = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_completed(200)
+                    on_next(100, cast(int, scheduler.clock)), on_completed(200)
                 )
                 xs[0] = obs
                 return obs
@@ -48,7 +48,7 @@ class TestDefer(unittest.TestCase):
             def defer(_scheduler: abc.SchedulerBase) -> Observable[int]:
                 invoked[0] += 1
                 obs = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_error(200, ex)
+                    on_next(100, cast(int, scheduler.clock)), on_error(200, ex)
                 )
                 xs[0] = obs
                 return obs
@@ -71,7 +71,7 @@ class TestDefer(unittest.TestCase):
             def defer(_scheduler: abc.SchedulerBase) -> Observable[int]:
                 invoked[0] += 1
                 obs = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock),
+                    on_next(100, cast(int, scheduler.clock)),
                     on_next(200, invoked[0]),
                     on_next(1100, 1000),
                 )

@@ -1,5 +1,5 @@
 import unittest
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 
 import reactivex
 from reactivex import Observable, abc
@@ -44,7 +44,7 @@ class TestUsing(unittest.TestCase):
                 _d[0] = d
                 create_invoked[0] += 1
                 xs[0] = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_completed(200)
+                    on_next(100, cast(int, scheduler.clock)), on_completed(200)
                 )
                 return xs[0]
 
@@ -78,7 +78,7 @@ class TestUsing(unittest.TestCase):
                 _d[0] = d
                 create_invoked[0] += 1
                 xs[0] = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_completed(200)
+                    on_next(100, cast(int, scheduler.clock)), on_completed(200)
                 )
                 return xs[0]
 
@@ -114,7 +114,7 @@ class TestUsing(unittest.TestCase):
                 _d[0] = d
                 create_invoked[0] += 1
                 xs[0] = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_error(200, ex)
+                    on_next(100, cast(int, scheduler.clock)), on_error(200, ex)
                 )
                 return xs[0]
 
@@ -149,7 +149,8 @@ class TestUsing(unittest.TestCase):
                 _d[0] = d
                 create_invoked[0] += 1
                 xs[0] = scheduler.create_cold_observable(
-                    on_next(100, scheduler.clock), on_next(1000, scheduler.clock + 1)
+                    on_next(100, cast(int, scheduler.clock)),
+                    on_next(1000, cast(int, cast(int, scheduler.clock)) + 1),
                 )
                 return xs[0]
 

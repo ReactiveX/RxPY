@@ -1,6 +1,6 @@
 import unittest
 from collections.abc import Callable
-from typing import Generic, TypeVar, cast
+from typing import Any, Generic, TypeVar, cast
 
 import reactivex
 from reactivex import ConnectableObservable, Observable
@@ -38,7 +38,7 @@ class MySubject(Observable[_T], SubjectBase[_T], Generic[_T]):
         self.observer = observer
 
         class Duck(DisposableBase):
-            def __init__(self, this: MySubject[_T]) -> None:
+            def __init__(self, this: MySubject[Any]) -> None:
                 self.this = this
 
             def dispose(self) -> None:
