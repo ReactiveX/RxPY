@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 
 from reactivex import typing
 
 if TYPE_CHECKING:
-    from reactivex.observable import Observable
+    from reactivex.observable import GroupedObservable, Observable
+    from reactivex.subject import Subject
 
 
 _T = TypeVar("_T", covariant=True)
 _A = TypeVar("_A")
 _B = TypeVar("_B")
+_K = TypeVar("_K")
+_V = TypeVar("_V")
 
 
 class WindowingMixin(Generic[_T]):
@@ -67,12 +70,28 @@ class WindowingMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.buffer(boundaries))
 
+    @overload
     def group_by(
         self,
-        key_mapper: typing.Mapper[_T, Any],
+        key_mapper: typing.Mapper[_T, _K],
+        element_mapper: None = None,
+        subject_mapper: Callable[[], Subject[_T]] | None = None,
+    ) -> Observable[GroupedObservable[_K, _T]]: ...
+
+    @overload
+    def group_by(
+        self,
+        key_mapper: typing.Mapper[_T, _K],
+        element_mapper: typing.Mapper[_T, _V],
+        subject_mapper: Callable[[], Subject[_V]] | None = None,
+    ) -> Observable[GroupedObservable[_K, _V]]: ...
+
+    def group_by(
+        self,
+        key_mapper: typing.Mapper[_T, _K],
         element_mapper: typing.Mapper[_T, Any] | None = None,
-        subject_mapper: Callable[[], Any] | None = None,
-    ) -> Observable[Any]:
+        subject_mapper: Callable[[], Subject[Any]] | None = None,
+    ) -> Observable[GroupedObservable[_K, Any]]:
         """Group elements by key.
 
         Groups the elements of an observable sequence according to a

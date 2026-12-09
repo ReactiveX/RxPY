@@ -16,6 +16,8 @@ if TYPE_CHECKING:
 _T = TypeVar("_T", covariant=True)
 _A = TypeVar("_A")
 _B = TypeVar("_B")
+_K = TypeVar("_K")
+_V = TypeVar("_V")
 _Ts = TypeVarTuple("_Ts")
 
 
@@ -503,7 +505,7 @@ class TransformationMixin(Generic[_T]):
         source = cast("Observable[Any]", self._as_observable())
         return source.pipe(ops.starmap_indexed(mapper_indexed))
 
-    def pluck(self, key: str) -> Observable[Any]:
+    def pluck(self: TransformationMixin[dict[_K, _V]], key: _K) -> Observable[_V]:
         """Extract a property from each element.
 
         Returns an observable sequence of values corresponding to a property
@@ -531,11 +533,7 @@ class TransformationMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
-        # Cast is safe: pluck expects Observable[dict[str, Any]] but
-        # we have Observable[_T]. The fluent API allows calling this
-        # on sequences of dictionaries.
-        source: Observable[Any] = cast("Observable[Any]", self._as_observable())
-        return ops.pluck(key)(source)
+        return self._as_observable().pipe(ops.pluck(key))
 
     def pluck_attr(self, attr: str) -> Observable[Any]:
         """Extract an attribute from each element.

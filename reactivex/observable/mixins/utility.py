@@ -7,10 +7,14 @@ from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 from reactivex import abc, typing
 
 if TYPE_CHECKING:
+    from reactivex.notification import Notification
     from reactivex.observable import Observable
+    from reactivex.operators._timeinterval import TimeInterval
+    from reactivex.operators._timestamp import Timestamp
 
 
 _T = TypeVar("_T", covariant=True)
+_U = TypeVar("_U")
 
 
 class UtilityMixin(Generic[_T]):
@@ -140,7 +144,9 @@ class UtilityMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.timeout(duetime, other, scheduler))
 
-    def timestamp(self, scheduler: abc.SchedulerBase | None = None) -> Observable[Any]:
+    def timestamp(
+        self, scheduler: abc.SchedulerBase | None = None
+    ) -> Observable[Timestamp[_T]]:
         """Add timestamps to elements.
 
         Records the timestamp for each value in an observable sequence.
@@ -224,7 +230,7 @@ class UtilityMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.subscribe_on(scheduler))
 
-    def materialize(self) -> Observable[Any]:
+    def materialize(self) -> Observable[Notification[_T]]:
         """Materialize notifications as explicit values.
 
         Materializes the implicit notifications of an observable
@@ -250,7 +256,9 @@ class UtilityMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.materialize())
 
-    def dematerialize(self) -> Observable[Any]:
+    def dematerialize(
+        self: UtilityMixin[Notification[_U]],
+    ) -> Observable[_U]:
         """Dematerialize explicit notifications.
 
         Dematerializes the explicit notification values of an
@@ -274,20 +282,11 @@ class UtilityMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
-        # Cast is safe: dematerialize is meant to be called on
-        # Observable[Notification[T]]. The fluent API allows chaining
-        # this on materialized sequences. The cast preserves type
-        # safety for the intended use case where _T is Notification[T].
-        from reactivex.notification import Notification
-
-        source: Observable[Notification[Any]] = cast(
-            "Observable[Notification[Any]]", self._as_observable()
-        )
-        return ops.dematerialize()(source)
+        return self._as_observable().pipe(ops.dematerialize())
 
     def time_interval(
         self, scheduler: abc.SchedulerBase | None = None
-    ) -> Observable[Any]:
+    ) -> Observable[TimeInterval[_T]]:
         """Record time intervals between values.
 
         Records the time interval between consecutive values in an

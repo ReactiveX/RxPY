@@ -1,6 +1,6 @@
 import unittest
 from collections.abc import Callable
-from typing import Any, NoReturn, cast
+from typing import Any, NoReturn
 
 from reactivex import Observable, abc, create, empty, return_value, throw
 from reactivex.disposable import SerialDisposable
@@ -65,7 +65,7 @@ class TestSelect(unittest.TestCase):
         def projection(x: int, *args: Any, **kw: Any) -> int:
             invoked[0] += 1
 
-            if cast(float, scheduler.clock) > 400:
+            if scheduler.clock > 400:
                 d.dispose()
             return x
 
@@ -316,7 +316,7 @@ class TestSelect(unittest.TestCase):
 
         def projection(x: int, index: int) -> int:
             invoked[0] += 1
-            if cast(float, scheduler.clock) > 400:
+            if scheduler.clock > 400:
                 d.dispose()
 
             return x + index * 10

@@ -6,13 +6,13 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
 
 if TYPE_CHECKING:
-    from asyncio import Future
-
     from reactivex.observable import Observable
+    from reactivex.typing import AnyFuture
 
 
 _T = TypeVar("_T", covariant=True)
 _T2 = TypeVar("_T2")
+_U = TypeVar("_U")
 
 
 class CombinationMixin(Generic[_T]):
@@ -221,7 +221,7 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.with_latest_from(*sources))
 
-    def start_with(self, *args: Any) -> Observable[Any]:
+    def start_with(self, *args: _U) -> Observable[_T | _U]:
         """Prepend values to the sequence.
 
         Prepends a sequence of values to an observable sequence.
@@ -245,7 +245,14 @@ class CombinationMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
-        return self._as_observable().pipe(ops.start_with(*args))
+        # start_with widens the element type, so the operator is applied to a
+        # source viewed as Observable[_T | _U].
+        source = cast("Observable[_T | _U]", self._as_observable())
+        op = cast(
+            "Callable[[Observable[_T | _U]], Observable[_T | _U]]",
+            ops.start_with(*args),
+        )
+        return source.pipe(op)
 
     def fork_join(self, *others: Observable[Any]) -> Observable[tuple[Any, ...]]:
         """Wait for all observables to complete and combine last values.
@@ -279,7 +286,9 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.fork_join(*others))
 
-    def switch_latest(self) -> Observable[Any]:
+    def switch_latest(
+        self: CombinationMixin[Observable[_U] | AnyFuture[_U]],
+    ) -> Observable[_U]:
         """Switch to the most recent inner observable.
 
         Transforms an observable sequence of observable sequences into an
@@ -304,17 +313,9 @@ class CombinationMixin(Generic[_T]):
             - :meth:`switch_map`
             - :meth:`merge`
         """
-        # Cast is safe: switch_latest is meant to be called on Observable
-        # of Observables. The fluent API allows chaining this on nested
-        # observable sequences. The cast preserves type safety for the
-        # intended use case where _T is an Observable or Future.
-
         from reactivex import operators as ops
 
-        source: Observable[Observable[Any] | Future[Any]] = cast(
-            "Observable[Observable[Any] | Future[Any]]", self._as_observable()
-        )
-        return ops.switch_latest()(source)
+        return self._as_observable().pipe(ops.switch_latest())
 
     def amb(self, right_source: Observable[_T]) -> Observable[_T]:
         """Propagate the observable that reacts first.
@@ -343,7 +344,7 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.amb(right_source))
 
-    def concat_all(self) -> Observable[Any]:
+    def concat_all(self: CombinationMixin[Observable[_U]]) -> Observable[_U]:
         """Flatten inner observables in source order.
 
         Subscribe to each inner observable after the previous one completes.
@@ -366,12 +367,11 @@ class CombinationMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
-        op: Callable[[Observable[Any]], Observable[Any]] = cast(
-            "Callable[[Observable[Any]], Observable[Any]]", ops.concat_all()
-        )
-        return self._as_observable().pipe(op)
+        return self._as_observable().pipe(ops.concat_all())
 
-    def merge_all(self) -> Observable[Any]:
+    def merge_all(
+        self: CombinationMixin[Observable[_U] | AnyFuture[_U]],
+    ) -> Observable[_U]:
         """Merge all inner observables.
 
         Merges an observable sequence of observable sequences into an observable
@@ -393,16 +393,9 @@ class CombinationMixin(Generic[_T]):
             - :meth:`merge`
             - :meth:`concat_all`
         """
-        # Cast is safe: merge_all is meant to be called on Observable of Observables.
-        # The fluent API allows chaining this on nested observable sequences where
-        # _T is Observable[_T2]. We return Observable[Any] as the inner type cannot
-        # be statically inferred from _T without higher-kinded types.
         from reactivex import operators as ops
 
-        op: Callable[[Observable[Any]], Observable[Any]] = cast(
-            "Callable[[Observable[Any]], Observable[Any]]", ops.merge_all()
-        )
-        return self._as_observable().pipe(op)
+        return self._as_observable().pipe(ops.merge_all())
 
     def zip_with_iterable(self, second: Iterable[_T2]) -> Observable[tuple[_T, _T2]]:
         """Zip with iterable.
