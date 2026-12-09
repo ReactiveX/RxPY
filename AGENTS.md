@@ -89,7 +89,7 @@ Schedulers control concurrency and time. They implement `abc.SchedulerBase`. Tes
 
 ### Typing
 
-The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds public type aliases. Pyright in `strict` mode is the authoritative type checker (see `pyrightconfig` in `pyproject.toml`). Mypy is run as a secondary check.
+The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds public type aliases. [Pyrefly](https://pyrefly.org) is the type checker (configured in `pyrefly.toml`, run with `just typecheck`).
 
 ## Coding Conventions
 
@@ -103,7 +103,6 @@ The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds pub
 
 - Use `TestScheduler` for time-based operator tests — do not use `time.sleep`.
 - Use `pytest-asyncio` (strict mode) for async tests.
-- Tests excluded from ruff/pyright (see `pyproject.toml`) are being migrated — fix them rather than expanding the exclude list.
 - Coverage target: maintain or improve existing coverage.
 
 ## Labels

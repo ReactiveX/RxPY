@@ -197,7 +197,7 @@ With Custom Operators
 Type Safety
 -----------
 
-Both styles are fully type-safe with ``pyright`` strict mode:
+Both styles are fully type-safe under ``pyrefly``:
 
 .. code:: python
 

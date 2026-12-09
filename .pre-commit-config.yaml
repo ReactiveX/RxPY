@@ -8,16 +8,11 @@ repos:
       # Run the formatter
       - id: ruff-format
   - hooks:
-      - id: pyright
-        name: pyright
-        entry: pyright
-        language: node
+      - id: pyrefly
+        name: pyrefly
+        # Run in the project environment so pyrefly follows the version in uv.lock.
+        entry: uv run pyrefly check
+        language: system
         pass_filenames: false
         types: [python]
-        additional_dependencies: ["pyright@1.1.413"]
     repo: local
-  - hooks:
-      - id: mypy
-        exclude: (^docs/|^examples/|^notebooks/|^tests/|^reactivex/operators/_\w.*\.py$)
-    repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.3.0

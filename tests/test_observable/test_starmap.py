@@ -1,6 +1,6 @@
 import unittest
 from collections.abc import Callable
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 
 from reactivex import abc, create, empty, return_value, throw
 from reactivex import operators as ops
@@ -8,6 +8,7 @@ from reactivex.disposable import SerialDisposable
 from reactivex.internal.basic import noop
 from reactivex.observable.observable import Observable
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.hotobservable import HotObservable
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -32,7 +33,7 @@ def _raise(ex: Any) -> NoReturn:
 class TestSelect(unittest.TestCase):
     def test_starmap_never(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable()
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable()
 
         invoked: list[int] = [0]
 
@@ -50,7 +51,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_empty(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             # 200 subscribe
             on_completed(300),
@@ -94,7 +95,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_dispose_inside_mapper(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(110, (1, 10)),
             # 200 subscribe
@@ -109,7 +110,7 @@ class TestSelect(unittest.TestCase):
 
         def mapper(x: int, y: int) -> int:
             invoked[0] += 1
-            if scheduler.clock > 250:
+            if cast(float, scheduler.clock) > 250:
                 d.dispose()
             return x + y
 
@@ -132,7 +133,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_completed(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -170,7 +171,7 @@ class TestSelect(unittest.TestCase):
     def test_starmap_not_completed(self) -> None:
         scheduler = TestScheduler()
         invoked: list[int] = [0]
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -200,7 +201,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_no_mapper(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -230,7 +231,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_mapper_with_one_element(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1,)),
             # 200 subscribe
@@ -267,7 +268,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_mapper_with_three_elements(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10, 100)),
             # 200 subscribe
@@ -304,7 +305,7 @@ class TestSelect(unittest.TestCase):
 
     def test_starmap_mapper_with_args(self) -> None:
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -343,7 +344,7 @@ class TestSelect(unittest.TestCase):
         scheduler = TestScheduler()
         ex: str = "ex"
         invoked: list[int] = [0]
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -380,7 +381,7 @@ class TestSelect(unittest.TestCase):
         scheduler = TestScheduler()
         invoked: list[int] = [0]
         ex: str = "ex"
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             # 100 create
             on_next(180, (1, 10)),
             # 200 subscribe
@@ -442,7 +443,7 @@ class TestStarmapIndexed(unittest.TestCase):
     def test_starmap_indexed_dispose_inside_mapper(self) -> None:
         """Test disposal within starmap_indexed mapper function."""
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             on_next(100, (4, 40, 0)),
             on_next(200, (3, 30, 1)),
             on_next(500, (2, 20, 2)),
@@ -454,7 +455,7 @@ class TestStarmapIndexed(unittest.TestCase):
 
         def projection(x: int, y: int, index: int) -> int:
             invoked[0] += 1
-            if scheduler.clock > 400:
+            if cast(float, scheduler.clock) > 400:
                 d.dispose()
             return x + y + index * 100
 
@@ -477,7 +478,7 @@ class TestStarmapIndexed(unittest.TestCase):
         """Test starmap_indexed with completed observable."""
         scheduler = TestScheduler()
         invoked: list[int] = [0]
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             on_next(180, (5, 50, 0)),
             on_next(210, (4, 40, 0)),
             on_next(240, (3, 30, 1)),
@@ -511,7 +512,7 @@ class TestStarmapIndexed(unittest.TestCase):
         """Test starmap_indexed with observable that doesn't complete."""
         scheduler = TestScheduler()
         invoked: list[int] = [0]
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             on_next(180, (5, 50, 0)),
             on_next(210, (4, 40, 0)),
             on_next(240, (3, 30, 1)),
@@ -541,7 +542,7 @@ class TestStarmapIndexed(unittest.TestCase):
         scheduler = TestScheduler()
         ex: str = "ex"
         invoked: list[int] = [0]
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             on_next(180, (5, 50, 0)),
             on_next(210, (4, 40, 0)),
             on_next(240, (3, 30, 1)),
@@ -576,7 +577,7 @@ class TestStarmapIndexed(unittest.TestCase):
         scheduler = TestScheduler()
         invoked: list[int] = [0]
         ex: str = "ex"
-        xs: Observable[tuple[int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int]] = scheduler.create_hot_observable(
             on_next(180, (5, 50, 0)),
             on_next(210, (4, 40, 0)),
             on_next(240, (3, 30, 1)),
@@ -609,7 +610,7 @@ class TestStarmapIndexed(unittest.TestCase):
     def test_starmap_indexed_with_three_elements(self) -> None:
         """Test starmap_indexed with three element tuples plus index."""
         scheduler = TestScheduler()
-        xs: Observable[tuple[int, int, int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int, int, int]] = scheduler.create_hot_observable(
             on_next(180, (1, 10, 100, 0)),
             on_next(210, (2, 20, 200, 0)),
             on_next(240, (3, 30, 300, 1)),
@@ -646,7 +647,7 @@ class TestStarmapIndexed(unittest.TestCase):
         """Test that starmap_indexed actually uses the index parameter."""
         scheduler = TestScheduler()
         # Create observable with tuples (value, index)
-        xs: Observable[tuple[int, int]] = scheduler.create_hot_observable(
+        xs: HotObservable[tuple[int, int]] = scheduler.create_hot_observable(
             on_next(210, (10, 0)),
             on_next(220, (10, 1)),
             on_next(230, (10, 2)),

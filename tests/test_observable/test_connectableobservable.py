@@ -38,7 +38,7 @@ class MySubject(Observable[_T], SubjectBase[_T], Generic[_T]):
         self.observer = observer
 
         class Duck(DisposableBase):
-            def __init__(self, this: MySubject[_T]) -> None:
+            def __init__(self, this: MySubject[Any]) -> None:
                 self.this = this
 
             def dispose(self) -> None:

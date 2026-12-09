@@ -61,10 +61,11 @@ class TestReturnValue(unittest.TestCase):
             def on_completed_cb() -> None:
                 results.on_completed()
 
-            d.disposable = xs.subscribe(
+            sub = xs.subscribe(
                 on_next_cb, on_error_cb, on_completed_cb, scheduler=scheduler
             )
-            return d.disposable
+            d.disposable = sub
+            return sub
 
         scheduler.schedule_absolute(100, action)
         scheduler.start()

@@ -48,7 +48,7 @@ class HotObservable(Observable[_T]):
     ) -> abc.DisposableBase:
         if observer:
             self.observers.append(observer)
-        self.subscriptions.append(Subscription(self.scheduler.clock))
+        self.subscriptions.append(Subscription(self.scheduler.clock))  # pyrefly: ignore[bad-argument-type]
         index = len(self.subscriptions) - 1
 
         def dispose_action() -> None:
@@ -56,6 +56,6 @@ class HotObservable(Observable[_T]):
                 self.observers.remove(observer)
             start = self.subscriptions[index].subscribe
             end = self.scheduler.clock
-            self.subscriptions[index] = Subscription(start, end)
+            self.subscriptions[index] = Subscription(start, end)  # pyrefly: ignore[bad-argument-type]
 
         return Disposable(dispose_action)

@@ -244,7 +244,7 @@ class TestDelayWithMapper(unittest.TestCase):
         scheduler = TestScheduler()
         source = scheduler.create_hot_observable(
             on_next(210, cast(str | None, None)),
-            on_next(220, "second"),
+            on_next(220, cast(str | None, "second")),
             on_completed(230),
         )
         result = scheduler.start(
@@ -257,7 +257,7 @@ class TestDelayWithMapper(unittest.TestCase):
 
         assert result.messages == [
             on_next(210, None),
-            on_next(220, "second"),
+            on_next(220, cast(str | None, "second")),
             on_completed(230),
         ]
         assert source.subscriptions == [subscribe(200, 230)]

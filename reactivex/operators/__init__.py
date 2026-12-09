@@ -3238,7 +3238,9 @@ def starmap_indexed(
     """
 
     def starred(indexed_values: tuple[*_Ts, int]) -> _T:
-        return mapper(*indexed_values)
+        # Pyrefly cannot match a variadic tuple with a trailing fixed element
+        # against the mapper's `*args` signature.
+        return mapper(*indexed_values)  # pyrefly: ignore[bad-argument-type]
 
     return compose(map(starred))
 

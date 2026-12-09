@@ -1,7 +1,7 @@
 import sys
 from collections import deque
 from datetime import datetime, timedelta
-from typing import Any, NamedTuple, TypeVar, cast
+from typing import Any, Generic, NamedTuple, TypeVar, cast
 
 from reactivex.observer.scheduledobserver import ScheduledObserver
 from reactivex.scheduler import CurrentThreadScheduler
@@ -13,7 +13,7 @@ from .subject import Subject
 _T = TypeVar("_T")
 
 
-class RemovableDisposable(abc.DisposableBase):
+class RemovableDisposable(abc.DisposableBase, Generic[_T]):
     def __init__(self, subject: Subject[_T], observer: Observer[_T]):
         self.subject = subject
         self.observer = observer

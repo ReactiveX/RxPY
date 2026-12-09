@@ -36,8 +36,7 @@ test = [
     "coverage>=6.3.2,<8",
     "pytest-xdist>=3.8.0,<4",
     "ruff>=0.14.0,<1",
-    "pyright>=1.1.407,<1.2.0",
-    "mypy>=2.3.1,<3",
+    "pyrefly==1.5.2",
     "coveralls>=4.0.2,<5",
     "pre-commit>=4.3.0,<5",
 ]
@@ -90,20 +89,6 @@ convention = "google"
 [tool.ruff.lint.isort]
 known-first-party = ["reactivex"]
 
-[tool.mypy]
-python_version = "3.11"
-follow_imports = "silent"
-files = ["reactivex"]
-disallow_any_generics = true
-disallow_untyped_defs = true
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "strict"
-
-[tool.pyright]
-include = ["reactivex", "tests"]
-reportImportCycles = false
-reportMissingImports = false
-pythonVersion = "3.11"
-typeCheckingMode = "strict"

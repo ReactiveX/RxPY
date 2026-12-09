@@ -12,10 +12,9 @@ test *args:
 lint:
     uv run pre-commit run --all-files --show-diff-on-failure
 
-# Run both configured type checkers directly.
+# Run the type checker directly.
 typecheck:
-    uv run pyright
-    uv run mypy reactivex
+    uv run pyrefly check
 
 # Apply Ruff's safe lint fixes and formatter.
 format:
