@@ -80,12 +80,15 @@ def window_with_count_(
             for item in q:
                 item.on_next(x)
 
-            if spec.closes_window(n[0]):
-                q.pop(0).on_completed()
-
-            n[0] += 1
-            if (n[0] % skip_) == 0:
-                create_window()
+            try:
+                if spec.closes_window(n[0]):
+                    q.pop(0).on_completed()
+            finally:
+                # The window is already popped, so count the value and open the
+                # next one even if a subscriber raises while it completes.
+                n[0] += 1
+                if (n[0] % skip_) == 0:
+                    create_window()
 
         def on_error(exception: Exception) -> None:
             _drain(q, lambda window: window.on_error(exception))
