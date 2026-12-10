@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 
 from typing_extensions import TypeVarTuple, Unpack
@@ -505,7 +505,7 @@ class TransformationMixin(Generic[_T]):
         source = cast("Observable[Any]", self._as_observable())
         return source.pipe(ops.starmap_indexed(mapper_indexed))
 
-    def pluck(self: TransformationMixin[dict[_K, _V]], key: _K) -> Observable[_V]:
+    def pluck(self: TransformationMixin[Mapping[_K, _V]], key: _K) -> Observable[_V]:
         """Extract a property from each element.
 
         Returns an observable sequence of values corresponding to a property

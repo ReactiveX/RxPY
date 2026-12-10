@@ -4,10 +4,12 @@ The assertions are verified by the type checker (``just typecheck``); at
 runtime they only make sure the chains execute.
 """
 
+from types import MappingProxyType
 from typing import assert_type
 
 import reactivex as rx
 from reactivex import Observable
+from reactivex import operators as ops
 from reactivex.notification import Notification
 from reactivex.observable import GroupedObservable
 from reactivex.operators._timeinterval import TimeInterval
@@ -41,6 +43,9 @@ def test_flattening_operators() -> None:
 def test_pluck_and_group_by() -> None:
     ds: Observable[dict[str, int]] = rx.of({"a": 1})
     assert_type(ds.pluck("a"), Observable[int])
+    ms: Observable[MappingProxyType[str, int]] = rx.of(MappingProxyType({"a": 1}))
+    assert_type(ms.pluck("a"), Observable[int])
+    assert_type(ms.pipe(ops.pluck("a")), Observable[int])
     xs: Observable[int] = rx.of(1, 2, 3)
     assert_type(xs.group_by(lambda x: str(x)), Observable[GroupedObservable[str, int]])
 
