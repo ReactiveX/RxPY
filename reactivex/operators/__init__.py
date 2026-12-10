@@ -445,6 +445,30 @@ def combine_latest(
     return combine_latest_(*others)
 
 
+@overload
+def zip_latest(
+    __a: Observable[_A],
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A]]]: ...
+
+
+@overload
+def zip_latest(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B]]]: ...
+
+
+@overload
+def zip_latest(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B, _C]]]: ...
+
+
+@overload
+def zip_latest(
+    *others: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]: ...
+
+
 def zip_latest(
     *others: Observable[Any],
 ) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]:
@@ -1490,6 +1514,30 @@ def flat_map_latest(
     from ._flatmap import flat_map_latest_
 
     return flat_map_latest_(mapper)
+
+
+@overload
+def fork_join(
+    __a: Observable[_A],
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A]]]: ...
+
+
+@overload
+def fork_join(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B]]]: ...
+
+
+@overload
+def fork_join(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B, _C]]]: ...
+
+
+@overload
+def fork_join(
+    *others: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]: ...
 
 
 def fork_join(
