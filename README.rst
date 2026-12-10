@@ -157,7 +157,7 @@ Development
 This project is managed using `uv <https://docs.astral.sh/uv/>`_, with common commands
 defined in `just <https://just.systems/>`_. Code is formatted using
 `Ruff <https://github.com/astral-sh/ruff>`_ and statically type checked using
-`pyright <https://github.com/microsoft/pyright>`_.
+`Pyrefly <https://pyrefly.org>`_.
 
 After cloning the repository, install dependencies with the uv-backed Justfile:
 

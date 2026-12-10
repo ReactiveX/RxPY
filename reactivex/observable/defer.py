@@ -33,7 +33,7 @@ def defer_(
     ) -> abc.DisposableBase:
         try:
             result = factory(scheduler or ImmediateScheduler.singleton())
-        except Exception as ex:  # By design. pylint: disable=W0703
+        except Exception as ex:
             return throw(ex).subscribe(observer)
 
         result = from_future(result) if is_future(result) else result

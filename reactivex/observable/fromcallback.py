@@ -5,6 +5,13 @@ from reactivex import Observable, abc, typing
 from reactivex.disposable import Disposable
 
 
+def _emit_unmapped(observer: abc.ObserverBase[Any], results: list[Any]) -> None:
+    if len(results) <= 1:
+        observer.on_next(*results)
+    else:
+        observer.on_next(results)
+
+
 def from_callback_(
     func: Callable[..., Callable[..., None]],
     mapper: typing.Mapper[Any, Any] | None = None,
@@ -29,20 +36,16 @@ def from_callback_(
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
             def handler(*args: Any) -> None:
-                results = list(args)
                 if mapper:
                     try:
                         results = mapper(args)
-                    except Exception as err:  # pylint: disable=broad-except
+                    except Exception as err:
                         observer.on_error(err)
                         return
 
                     observer.on_next(results)
                 else:
-                    if len(results) <= 1:
-                        observer.on_next(*results)
-                    else:
-                        observer.on_next(results)
+                    _emit_unmapped(observer, list(args))
 
                 observer.on_completed()
 

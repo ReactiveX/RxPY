@@ -13,6 +13,7 @@ from .scheduleditem import ScheduledItem
 log = logging.getLogger("Rx")
 
 MAX_SPINNING = 100
+MICROSECONDS_PER_MILLISECOND = 1000
 
 _TState = TypeVar("_TState")
 
@@ -126,24 +127,10 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
         while True:
             with self._lock:
-                if not self._is_enabled or not self._queue:
-                    break
-
-                item: ScheduledItem = self._queue.dequeue()
-
-                if item.duetime > self.now:
-                    if isinstance(self._clock, datetime):
-                        self._clock = item.duetime
-                    else:
-                        self._clock = self.to_seconds(item.duetime)
-                    spinning = 0
-
-                elif spinning > MAX_SPINNING:
-                    if isinstance(self._clock, datetime):
-                        self.clock += timedelta(microseconds=1000)
-                    else:
-                        self._clock += 1.0
-                    spinning = 0
+                taken = self._take_next(spinning)
+            if taken is None:
+                break
+            item, spinning = taken
 
             if not item.is_cancelled():
                 item.invoke()
@@ -151,11 +138,58 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
         self.stop()
 
+    def _take_next(self, spinning: int) -> tuple[ScheduledItem, int] | None:
+        """Dequeue the next item and advance the clock. Called under the
+        lock. Returns the item and the updated spinning count, or None if
+        the scheduler is stopped or the queue is empty."""
+
+        if not self._is_enabled or not self._queue:
+            return None
+
+        item: ScheduledItem = self._queue.dequeue()
+
+        if item.duetime > self.now:
+            self._advance_clock_to(item.duetime)
+            spinning = 0
+
+        elif spinning > MAX_SPINNING:
+            if isinstance(self._clock, datetime):
+                self._clock += timedelta(microseconds=MICROSECONDS_PER_MILLISECOND)
+            else:
+                self._clock += 1.0
+            spinning = 0
+
+        return item, spinning
+
+    def _advance_clock_to(self, duetime: datetime) -> None:
+        if isinstance(self._clock, datetime):
+            self._clock = duetime
+        else:
+            self._clock = self.to_seconds(duetime)
+
     def stop(self) -> None:
         """Stops the virtual time scheduler."""
 
         with self._lock:
             self._is_enabled = False
+
+    def _take_due(self, dt: datetime) -> ScheduledItem | None:
+        """Dequeue the next item due at or before dt and advance the clock.
+        Called under the lock."""
+
+        if not self._is_enabled or not self._queue:
+            return None
+
+        item: ScheduledItem = self._queue.peek()
+
+        if item.duetime > dt:
+            return None
+
+        if item.duetime > self.now:
+            self._advance_clock_to(item.duetime)
+
+        self._queue.dequeue()
+        return item
 
     def advance_to(self, time: typing.AbsoluteTime) -> None:
         """Advances the schedulers clock to the specified absolute time,
@@ -164,7 +198,6 @@ class VirtualTimeScheduler(PeriodicScheduler):
         Args:
             time: Absolute time to advance the schedulers clock to.
         """
-        item: ScheduledItem
         dt: datetime = self.to_datetime(time)
         with self._lock:
             if self.now > dt:
@@ -177,21 +210,9 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
         while True:
             with self._lock:
-                if not self._is_enabled or not self._queue:
-                    break
-
-                item = self._queue.peek()
-
-                if item.duetime > dt:
-                    break
-
-                if item.duetime > self.now:
-                    if isinstance(self._clock, datetime):
-                        self._clock = item.duetime
-                    else:
-                        self._clock = self.to_seconds(item.duetime)
-
-                self._queue.dequeue()
+                item = self._take_due(dt)
+            if item is None:
+                break
 
             if not item.is_cancelled():
                 item.invoke()

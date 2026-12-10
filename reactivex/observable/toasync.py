@@ -39,7 +39,7 @@ def to_async_(
         def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             try:
                 result = func(*args)
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 subject.on_error(ex)
                 return
 

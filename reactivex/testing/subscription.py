@@ -3,7 +3,7 @@ from typing import Any
 
 
 class Subscription:
-    def __init__(self, start: int, end: int | None = None):
+    def __init__(self, start: float, end: float | None = None):
         self.subscribe = start
         self.unsubscribe = end or sys.maxsize
 

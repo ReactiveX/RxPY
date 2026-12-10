@@ -1,7 +1,7 @@
 import unittest
 from typing import Any
 
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex import operators as ops
 from reactivex.observable.connectableobservable import ConnectableObservable
 from reactivex.subject import Subject
@@ -39,24 +39,24 @@ class TestMulticast(unittest.TestCase):
         d2: list[abc.DisposableBase | None] = [None]
         c: list[ConnectableObservable[int] | None] = [None]
 
-        def action(scheduler: abc.SchedulerBase, state: Any = None):
+        def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action)
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             assert c[0]
             d1[0] = c[0].subscribe(obv, scheduler=scheduler)
 
         scheduler.schedule_absolute(100, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(200, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             assert d1[0]
             d1[0].dispose()
 
@@ -68,9 +68,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 390)]
 
     def test_multicast_hot_2(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -83,25 +83,28 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_completed(390),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
-            d1[0] = c[0].subscribe(o, scheduler)
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
+            d1[0] = c[0].subscribe(o, scheduler=scheduler)
 
         scheduler.schedule_absolute(200, action2)
 
-        def action3(scheduler: abc.SchedulerBase, state: Any = None):
+        def action3(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert d1[0]
             return d1[0].dispose()
 
         scheduler.schedule_absolute(300, action3)
@@ -111,9 +114,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(100, 390)]
 
     def test_multicast_hot_21(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -126,25 +129,28 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_completed(390),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d1[0] = c[0].subscribe(o)
 
         scheduler.schedule_absolute(200, action2)
 
-        def action3(scheduler: abc.SchedulerBase, state: Any = None):
+        def action3(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert d1[0]
             return d1[0].dispose()
 
         scheduler.schedule_absolute(300, action3)
@@ -154,9 +160,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(100, 390)]
 
     def test_multicast_hot_3(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -169,30 +175,34 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_completed(390),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d1[0] = c[0].subscribe(o)
 
         scheduler.schedule_absolute(200, action2)
 
-        def action3(scheduler: abc.SchedulerBase, state: Any = None):
+        def action3(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert d2[0]
             d2[0].dispose()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler: abc.SchedulerBase, state: Any = None):
+        def action4(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(335, action4)
@@ -208,9 +218,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(100, 300), subscribe(335, 390)]
 
     def test_multicast_hot_4(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -224,30 +234,34 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_error(390, ex),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
-            d1[0] = c[0].subscribe(o, scheduler)
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
+            d1[0] = c[0].subscribe(o, scheduler=scheduler)
 
         scheduler.schedule_absolute(200, action2)
 
-        def action3(scheduler: abc.SchedulerBase, state: Any = None):
+        def action3(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert d2[0]
             d2[0].dispose()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler: abc.SchedulerBase, state: Any = None):
+        def action4(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(335, action4)
@@ -263,9 +277,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(100, 300), subscribe(335, 390)]
 
     def test_multicast_hot_5(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -279,21 +293,23 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_error(390, ex),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
-            d1[0] = c[0].subscribe(o, scheduler)
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
+            d1[0] = c[0].subscribe(o, scheduler=scheduler)
 
         scheduler.schedule_absolute(400, action2)
 
@@ -302,9 +318,9 @@ class TestMulticast(unittest.TestCase):
         assert xs.subscriptions == [subscribe(100, 390)]
 
     def test_multicast_hot_6(self):
-        c = [None]
-        d1 = [None]
-        d2 = [None]
+        c: list[ConnectableObservable[int] | None] = [None]
+        d1: list[abc.DisposableBase | None] = [None]
+        d2: list[abc.DisposableBase | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -317,21 +333,23 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
             on_completed(390),
         )
-        s = Subject()
+        s: Subject[int] = Subject()
         o = scheduler.create_observer()
 
-        def action0(scheduler: abc.SchedulerBase, state: Any = None):
+        def action0(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             c[0] = xs.pipe(ops.multicast(s))
 
         scheduler.schedule_absolute(50, action0)
 
-        def action1(scheduler: abc.SchedulerBase, state: Any = None):
+        def action1(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
             d2[0] = c[0].connect(scheduler)
 
         scheduler.schedule_absolute(100, action1)
 
-        def action2(scheduler: abc.SchedulerBase, state: Any = None):
-            d1[0] = c[0].subscribe(o, scheduler)
+        def action2(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            assert c[0]
+            d1[0] = c[0].subscribe(o, scheduler=scheduler)
 
         scheduler.schedule_absolute(400, action2)
 
@@ -354,10 +372,10 @@ class TestMulticast(unittest.TestCase):
         )
 
         def create():
-            def subject_factory(scheduler):
+            def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
-            def mapper(ys):
+            def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys
 
             return xs.pipe(
@@ -392,10 +410,10 @@ class TestMulticast(unittest.TestCase):
         )
 
         def create():
-            def subject_factory(scheduler):
+            def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
-            def mapper(ys):
+            def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys
 
             return xs.pipe(
@@ -428,10 +446,10 @@ class TestMulticast(unittest.TestCase):
         )
 
         def create():
-            def subject_factory(scheduler):
+            def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
-            def mapper(ys):
+            def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys
 
             return xs.pipe(
@@ -464,10 +482,10 @@ class TestMulticast(unittest.TestCase):
         )
 
         def create():
-            def subject_factory(scheduler):
+            def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
-            def mapper(ys):
+            def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys.pipe(
                     ops.zip(ys),
                     ops.map(sum),

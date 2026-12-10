@@ -12,6 +12,40 @@ from reactivex.disposable import (
 _T = TypeVar("_T")
 
 
+def _delayed_on_next(
+    mapper: typing.Mapper[_T, Observable[Any]] | None,
+    observer: abc.ObserverBase[_T],
+    delays: CompositeDisposable,
+    done: Callable[[], None],
+    scheduler: abc.SchedulerBase | None,
+) -> Callable[[_T], None]:
+    """Create the on_next handler that emits each element after its delay."""
+
+    def on_next(x: _T) -> None:
+        try:
+            assert mapper
+            delay = mapper(x)
+        except Exception as error:
+            observer.on_error(error)
+            return
+
+        d = SingleAssignmentDisposable()
+        delays.add(d)
+
+        def on_completed() -> None:
+            observer.on_next(x)
+            delays.remove(d)
+            done()
+
+        d.disposable = delay.pipe(ops.take(1)).subscribe(
+            on_error=observer.on_error,
+            on_completed=on_completed,
+            scheduler=scheduler,
+        )
+
+    return on_next
+
+
 def delay_with_mapper_(
     subscription_delay: Observable[Any]
     | typing.Mapper[Any, Observable[Any]]
@@ -58,27 +92,7 @@ def delay_with_mapper_(
             subscription = SerialDisposable()
 
             def start():
-                def on_next(x: _T) -> None:
-                    try:
-                        assert mapper
-                        delay = mapper(x)
-                    except Exception as error:  # pylint: disable=broad-except
-                        observer.on_error(error)
-                        return
-
-                    d = SingleAssignmentDisposable()
-                    delays.add(d)
-
-                    def on_completed() -> None:
-                        observer.on_next(x)
-                        delays.remove(d)
-                        done()
-
-                    d.disposable = delay.pipe(ops.take(1)).subscribe(
-                        on_error=observer.on_error,
-                        on_completed=on_completed,
-                        scheduler=scheduler,
-                    )
+                on_next = _delayed_on_next(mapper, observer, delays, done, scheduler)
 
                 def on_completed() -> None:
                     at_end[0] = True

@@ -41,7 +41,7 @@ def from_iterable_(
                 except StopIteration:
                     observer.on_completed()
                     break
-                except Exception as error:  # pylint: disable=broad-except
+                except Exception as error:
                     observer.on_error(error)
                     break
 

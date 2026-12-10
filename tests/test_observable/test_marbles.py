@@ -1,5 +1,7 @@
 import datetime
 import unittest
+from collections.abc import Callable
+from typing import Any, cast
 
 import reactivex
 from reactivex import Observable, abc, notification
@@ -9,18 +11,34 @@ from reactivex.observable.marbles import parse
 from reactivex.scheduler import ImmediateScheduler
 from reactivex.testing import TestScheduler
 from reactivex.testing.reactivetest import ReactiveTest
+from reactivex.testing.recorded import Recorded
 
 
-def mess_on_next(time, value):
+def mess_on_next(time: float, value: Any) -> tuple[float, notification.OnNext[Any]]:
     return (time, notification.OnNext(value))
 
 
-def mess_on_error(time, error):
+def mess_on_error(
+    time: float, error: Exception
+) -> tuple[float, notification.OnError[Any]]:
     return (time, notification.OnError(error))
 
 
-def mess_on_completed(time):
+def mess_on_completed(time: float) -> tuple[float, notification.OnCompleted[Any]]:
     return (time, notification.OnCompleted())
+
+
+# ReactiveTest annotates ticks as int, but marble timings are fractional.
+def rec_next(time: float, value: Any) -> Recorded[Any]:
+    return ReactiveTest.on_next(cast(int, time), value)
+
+
+def rec_error(time: float, error: Exception) -> Recorded[Any]:
+    return ReactiveTest.on_error(cast(int, time), error)
+
+
+def rec_completed(time: float) -> Recorded[Any]:
+    return ReactiveTest.on_completed(cast(int, time))
 
 
 class TestParse(unittest.TestCase):
@@ -160,7 +178,7 @@ class TestParse(unittest.TestCase):
     def test_parse_marble_lookup(self):
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
-        lookup = {
+        lookup: dict[str | float, Any] = {
             "ab": "aabb",
             "c": "cc",
             12: "1122",
@@ -216,8 +234,10 @@ class TestParse(unittest.TestCase):
 
 
 class TestFromMarble(unittest.TestCase):
-    def create_factory(self, observable):
-        def create():
+    def create_factory(
+        self, observable: Observable[Any]
+    ) -> Callable[[], Observable[Any]]:
+        def create() -> Observable[Any]:
             return observable
 
         return create
@@ -228,7 +248,7 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
 
-        expected = [ReactiveTest.on_error(200.0, Exception("error"))]
+        expected = [rec_error(200.0, Exception("error"))]
         assert results == expected
 
     def test_from_marbles_on_error_specified(self):
@@ -238,7 +258,7 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
 
-        expected = [ReactiveTest.on_error(200.0, ex)]
+        expected = [rec_error(200.0, ex)]
         assert results == expected
 
     def test_from_marbles_on_complete(self):
@@ -246,7 +266,7 @@ class TestFromMarble(unittest.TestCase):
         obs = reactivex.from_marbles(string)
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
-        expected = [ReactiveTest.on_completed(200.0)]
+        expected = [rec_completed(200.0)]
         assert results == expected
 
     def test_from_marbles_on_next(self):
@@ -254,7 +274,7 @@ class TestFromMarble(unittest.TestCase):
         obs = reactivex.from_marbles(string)
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
-        expected = [ReactiveTest.on_next(200.0, "a")]
+        expected = [rec_next(200.0, "a")]
         assert results == expected
 
     def test_from_marbles_timespan(self):
@@ -265,9 +285,9 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(0 * ts + 200.0, "a"),
-            ReactiveTest.on_next(3 * ts + 200.0, "b"),
-            ReactiveTest.on_next(7 * ts + 200.0, "c"),
+            rec_next(0 * ts + 200.0, "a"),
+            rec_next(3 * ts + 200.0, "b"),
+            rec_next(7 * ts + 200.0, "c"),
         ]
         assert results == expected
 
@@ -278,9 +298,9 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_completed(200.7),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_completed(200.7),
         ]
         assert results == expected
 
@@ -292,9 +312,9 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_error(200.7, ex),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_error(200.7, ex),
         ]
         assert results == expected
 
@@ -306,9 +326,9 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.3, 12),
-            ReactiveTest.on_error(200.7, ex),
+            rec_next(200.1, "ab"),
+            rec_next(200.3, 12),
+            rec_error(200.7, ex),
         ]
         assert results == expected
 
@@ -319,9 +339,9 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_completed(200.7),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_completed(200.7),
         ]
         assert results == expected
 
@@ -332,19 +352,19 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.6, "c"),
-            ReactiveTest.on_next(200.8, 12.5),
-            ReactiveTest.on_next(200.8, "def"),
-            ReactiveTest.on_next(202.0, 6),
-            ReactiveTest.on_completed(202.0),
+            rec_next(200.1, "ab"),
+            rec_next(200.6, "c"),
+            rec_next(200.8, 12.5),
+            rec_next(200.8, "def"),
+            rec_next(202.0, 6),
+            rec_completed(202.0),
         ]
         assert results == expected
 
     def test_from_marbles_marble_lookup(self):
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
-        lookup = {
+        lookup: dict[str | float, Any] = {
             "ab": "aabb",
             "c": "cc",
             12: "1122",
@@ -354,11 +374,11 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "aabb"),
-            ReactiveTest.on_next(200.4, "cc"),
-            ReactiveTest.on_next(200.6, "1122"),
-            ReactiveTest.on_next(200.9, 33),
-            ReactiveTest.on_completed(201.1),
+            rec_next(200.1, "aabb"),
+            rec_next(200.4, "cc"),
+            rec_next(200.6, "1122"),
+            rec_next(200.9, 33),
+            rec_completed(201.1),
         ]
         assert results == expected
 
@@ -369,37 +389,39 @@ class TestFromMarble(unittest.TestCase):
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.0, "a"),
-            ReactiveTest.on_next(200.3, "b"),
-            ReactiveTest.on_next(200.7, "c"),
-            ReactiveTest.on_completed(201.0),
+            rec_next(200.0, "a"),
+            rec_next(200.3, "b"),
+            rec_next(200.7, "c"),
+            rec_completed(201.0),
         ]
         assert results == expected
 
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.0, "a"),
-            ReactiveTest.on_next(200.3, "b"),
-            ReactiveTest.on_next(200.7, "c"),
-            ReactiveTest.on_completed(201.0),
+            rec_next(200.0, "a"),
+            rec_next(200.3, "b"),
+            rec_next(200.7, "c"),
+            rec_completed(201.0),
         ]
         assert results == expected
 
         scheduler = TestScheduler()
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.0, "a"),
-            ReactiveTest.on_next(200.3, "b"),
-            ReactiveTest.on_next(200.7, "c"),
-            ReactiveTest.on_completed(201.0),
+            rec_next(200.0, "a"),
+            rec_next(200.3, "b"),
+            rec_next(200.7, "c"),
+            rec_completed(201.0),
         ]
         assert results == expected
 
 
 class TestHot(unittest.TestCase):
-    def create_factory(self, observable):
-        def create():
+    def create_factory(
+        self, observable: Observable[Any]
+    ) -> Callable[[], Observable[Any]]:
+        def create() -> Observable[Any]:
             return observable
 
         return create
@@ -410,7 +432,7 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
 
-        expected = [ReactiveTest.on_error(200.1, Exception("error"))]
+        expected = [rec_error(200.1, Exception("error"))]
         assert results == expected
 
     def test_hot_on_error_specified(self):
@@ -420,7 +442,7 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.1, error=ex, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
 
-        expected = [ReactiveTest.on_error(200.1, ex)]
+        expected = [rec_error(200.1, ex)]
         assert results == expected
 
     def test_hot_on_complete(self):
@@ -428,7 +450,7 @@ class TestHot(unittest.TestCase):
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
-        expected = [ReactiveTest.on_completed(200.1)]
+        expected = [rec_completed(200.1)]
         assert results == expected
 
     def test_hot_on_next(self):
@@ -436,7 +458,7 @@ class TestHot(unittest.TestCase):
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
-        expected = [ReactiveTest.on_next(200.1, "a")]
+        expected = [rec_next(200.1, "a")]
         assert results == expected
 
     def test_hot_skipped_at_200(self):
@@ -455,9 +477,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, ts, 200.0, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(1 * ts + 200.0, "a"),
-            ReactiveTest.on_next(3 * ts + 200.0, "b"),
-            ReactiveTest.on_next(7 * ts + 200.0, "c"),
+            rec_next(1 * ts + 200.0, "a"),
+            rec_next(3 * ts + 200.0, "b"),
+            rec_next(7 * ts + 200.0, "c"),
         ]
         assert results == expected
 
@@ -468,9 +490,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_completed(200.7),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_completed(200.7),
         ]
         assert results == expected
 
@@ -482,9 +504,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, error=ex, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_error(200.7, ex),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_error(200.7, ex),
         ]
         assert results == expected
 
@@ -496,9 +518,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, error=ex, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.3, 12),
-            ReactiveTest.on_error(200.7, ex),
+            rec_next(200.1, "ab"),
+            rec_next(200.3, 12),
+            rec_error(200.7, ex),
         ]
         assert results == expected
 
@@ -509,9 +531,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.4, "c"),
-            ReactiveTest.on_completed(200.7),
+            rec_next(200.1, "ab"),
+            rec_next(200.4, "c"),
+            rec_completed(200.7),
         ]
         assert results == expected
 
@@ -522,19 +544,19 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "ab"),
-            ReactiveTest.on_next(200.6, "c"),
-            ReactiveTest.on_next(200.8, 12.5),
-            ReactiveTest.on_next(200.8, "def"),
-            ReactiveTest.on_next(202.0, 6),
-            ReactiveTest.on_completed(202.0),
+            rec_next(200.1, "ab"),
+            rec_next(200.6, "c"),
+            rec_next(200.8, 12.5),
+            rec_next(200.8, "def"),
+            rec_next(202.0, 6),
+            rec_completed(202.0),
         ]
         assert results == expected
 
     def test_hot_marble_lookup(self):
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
-        lookup = {
+        lookup: dict[str | float, Any] = {
             "ab": "aabb",
             "c": "cc",
             12: "1122",
@@ -544,11 +566,11 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, 200.0, lookup=lookup, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(200.1, "aabb"),
-            ReactiveTest.on_next(200.4, "cc"),
-            ReactiveTest.on_next(200.6, "1122"),
-            ReactiveTest.on_next(200.9, 33),
-            ReactiveTest.on_completed(201.1),
+            rec_next(200.1, "aabb"),
+            rec_next(200.4, "cc"),
+            rec_next(200.6, "1122"),
+            rec_next(200.9, 33),
+            rec_completed(201.1),
         ]
         assert results == expected
 
@@ -561,9 +583,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, duetime, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(300.1, "ab"),
-            ReactiveTest.on_next(300.4, "c"),
-            ReactiveTest.on_completed(300.7),
+            rec_next(300.1, "ab"),
+            rec_next(300.4, "c"),
+            rec_completed(300.7),
         ]
         assert results == expected
 
@@ -576,9 +598,9 @@ class TestHot(unittest.TestCase):
         obs = reactivex.hot(string, 0.1, duetime, scheduler=scheduler)
         results = scheduler.start(self.create_factory(obs)).messages
         expected = [
-            ReactiveTest.on_next(300.1, "ab"),
-            ReactiveTest.on_next(300.4, "c"),
-            ReactiveTest.on_completed(300.7),
+            rec_next(300.1, "ab"),
+            rec_next(300.4, "c"),
+            rec_completed(300.7),
         ]
         assert results == expected
 

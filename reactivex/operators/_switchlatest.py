@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any, TypeVar, Union
 
 from reactivex import Observable, abc, from_future
@@ -10,6 +11,33 @@ from reactivex.internal import curry_flip, is_future
 from reactivex.typing import AnyFuture
 
 _T = TypeVar("_T")
+
+
+def _inner_handlers(
+    observer: abc.ObserverBase[_T],
+    latest: list[int],
+    _id: int,
+    has_latest: list[bool],
+    is_stopped: list[bool],
+) -> tuple[Callable[[Any], None], Callable[[Exception], None], Callable[[], None]]:
+    """Build inner-subscription callbacks that only act while still the latest."""
+
+    def on_next(x: Any) -> None:
+        if latest[0] == _id:
+            observer.on_next(x)
+
+    def on_error(e: Exception) -> None:
+        if latest[0] == _id:
+            observer.on_error(e)
+
+    def on_completed() -> None:
+        if latest[0] != _id:
+            return
+        has_latest[0] = False
+        if is_stopped[0]:
+            observer.on_completed()
+
+    return on_next, on_error, on_completed
 
 
 @curry_flip
@@ -58,22 +86,11 @@ def switch_latest_(
             else:
                 obs = inner_source
 
-            def on_next(x: Any) -> None:
-                if latest[0] == _id:
-                    observer.on_next(x)
-
-            def on_error(e: Exception) -> None:
-                if latest[0] == _id:
-                    observer.on_error(e)
-
-            def on_completed() -> None:
-                if latest[0] == _id:
-                    has_latest[0] = False
-                    if is_stopped[0]:
-                        observer.on_completed()
-
+            on_next_inner, on_error_inner, on_completed_inner = _inner_handlers(
+                observer, latest, _id, has_latest, is_stopped
+            )
             d.disposable = obs.subscribe(
-                on_next, on_error, on_completed, scheduler=scheduler
+                on_next_inner, on_error_inner, on_completed_inner, scheduler=scheduler
             )
 
         def on_completed() -> None:

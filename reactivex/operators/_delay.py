@@ -1,5 +1,5 @@
-from datetime import datetime
-from typing import Any, TypeVar
+from datetime import datetime, timedelta
+from typing import Any, Generic, TypeVar
 
 from reactivex import Notification, Observable, abc, typing
 from reactivex import operators as ops
@@ -18,6 +18,107 @@ from ._timestamp import Timestamp
 _T = TypeVar("_T")
 
 
+class _DelayQueue(Generic[_T]):
+    """State and scheduling for one subscription to a time-shifted source."""
+
+    def __init__(
+        self,
+        source: Observable[_T],
+        observer: abc.ObserverBase[_T],
+        scheduler: abc.SchedulerBase,
+        duetime: timedelta,
+    ) -> None:
+        self.source = source
+        self.observer = observer
+        self.scheduler = scheduler
+        self.duetime = duetime
+        self.cancelable = SerialDisposable()
+        self.exception: Exception | None = None
+        self.active = False
+        self.running = False
+        self.queue: list[Timestamp[Notification[_T]]] = []
+
+    def enqueue(self, notification: Timestamp[Notification[_T]]) -> bool:
+        """Queue a notification; return whether a drain must be started."""
+        if isinstance(notification.value, OnError):
+            del self.queue[:]
+            self.queue.append(notification)
+            self.exception = notification.value.exception
+            return not self.running
+
+        self.queue.append(
+            Timestamp(
+                value=notification.value,
+                timestamp=notification.timestamp + self.duetime,
+            )
+        )
+        should_run = not self.active
+        self.active = True
+        return should_run
+
+    def on_next(self, notification: Timestamp[Notification[_T]]) -> None:
+        with self.source.lock:
+            should_run = self.enqueue(notification)
+
+        if not should_run:
+            return
+
+        if self.exception:
+            self.observer.on_error(self.exception)
+            return
+
+        mad = MultipleAssignmentDisposable()
+        self.cancelable.disposable = mad
+        mad.disposable = self.scheduler.schedule_relative(
+            self.duetime, self.make_action(mad)
+        )
+
+    def make_action(
+        self, mad: MultipleAssignmentDisposable
+    ) -> typing.ScheduledAction[Any]:
+        def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
+            self.action(mad, scheduler)
+
+        return action
+
+    def drain_due(self, scheduler: abc.SchedulerBase) -> None:
+        """Deliver every queued notification whose time has come."""
+        while self.queue and self.queue[0].timestamp <= scheduler.now:
+            result = self.queue.pop(0).value
+            if not result:
+                break
+            result.accept(self.observer)
+
+    def action(
+        self, mad: MultipleAssignmentDisposable, scheduler: abc.SchedulerBase
+    ) -> None:
+        if self.exception:
+            return
+
+        with self.source.lock:
+            self.running = True
+            self.drain_due(scheduler)
+
+            should_continue = False
+            recurse_duetime: typing.RelativeTime = 0
+            if self.queue:
+                should_continue = True
+                diff = self.queue[0].timestamp - scheduler.now
+                recurse_duetime = max(DELTA_ZERO, diff)
+            else:
+                self.active = False
+
+            ex = self.exception
+            self.running = False
+
+        if ex:
+            self.observer.on_error(ex)
+        elif should_continue:
+            mad.disposable = scheduler.schedule_relative(
+                recurse_duetime, self.make_action(mad)
+            )
+
+
 def observable_delay_timespan(
     source: Observable[_T],
     duetime: typing.AbsoluteOrRelativeTime,
@@ -26,8 +127,6 @@ def observable_delay_timespan(
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler_: abc.SchedulerBase | None = None
     ):
-        nonlocal duetime
-
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
         if isinstance(duetime, datetime):
@@ -35,83 +134,13 @@ def observable_delay_timespan(
         else:
             duetime_ = _scheduler.to_timedelta(duetime)
 
-        cancelable = SerialDisposable()
-        exception: Exception | None = None
-        active = [False]
-        running = [False]
-        queue: list[Timestamp[Notification[_T]]] = []
-
-        def on_next(notification: Timestamp[Notification[_T]]) -> None:
-            nonlocal exception
-            should_run = False
-
-            with source.lock:
-                if isinstance(notification.value, OnError):
-                    del queue[:]
-                    queue.append(notification)
-                    exception = notification.value.exception
-                    should_run = not running[0]
-                else:
-                    queue.append(
-                        Timestamp(
-                            value=notification.value,
-                            timestamp=notification.timestamp + duetime_,
-                        )
-                    )
-                    should_run = not active[0]
-                    active[0] = True
-
-            if should_run:
-                if exception:
-                    observer.on_error(exception)
-                else:
-                    mad = MultipleAssignmentDisposable()
-                    cancelable.disposable = mad
-
-                    def action(scheduler: abc.SchedulerBase, state: Any = None):
-                        if exception:
-                            return
-
-                        with source.lock:
-                            running[0] = True
-                            while True:
-                                result = None
-                                if queue and queue[0].timestamp <= scheduler.now:
-                                    result = queue.pop(0).value
-
-                                if result:
-                                    result.accept(observer)
-
-                                if not result:
-                                    break
-
-                            should_continue = False
-                            recurse_duetime: typing.RelativeTime = 0
-                            if queue:
-                                should_continue = True
-                                diff = queue[0].timestamp - scheduler.now
-                                recurse_duetime = max(DELTA_ZERO, diff)
-                            else:
-                                active[0] = False
-
-                            ex = exception
-                            running[0] = False
-
-                        if ex:
-                            observer.on_error(ex)
-                        elif should_continue:
-                            mad.disposable = scheduler.schedule_relative(
-                                recurse_duetime, action
-                            )
-
-                    mad.disposable = _scheduler.schedule_relative(duetime_, action)
-
+        delay = _DelayQueue(source, observer, _scheduler, duetime_)
         subscription = source.pipe(
             ops.materialize(),
             ops.timestamp(),
-        ).subscribe(on_next, scheduler=_scheduler)
+        ).subscribe(delay.on_next, scheduler=_scheduler)
 
-        return CompositeDisposable(subscription, cancelable)
+        return CompositeDisposable(subscription, delay.cancelable)
 
     return Observable(subscribe)
 

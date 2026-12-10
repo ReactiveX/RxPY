@@ -12,10 +12,9 @@ test *args:
 lint:
     uv run pre-commit run --all-files --show-diff-on-failure
 
-# Run both configured type checkers directly.
+# Run the type checker directly.
 typecheck:
-    uv run pyright
-    uv run mypy reactivex
+    uv run pyrefly check
 
 # Apply Ruff's safe lint fixes and formatter.
 format:
@@ -24,6 +23,10 @@ format:
 
 # Run all checks required before opening a pull request.
 check: lint test
+
+# Scan the library with Energy State Analyzer (needs Node); keep the version in step with CI.
+analyze:
+    npx --yes energy-state-analyzer@2.0.0 reactivex --report human
 
 # Build source and wheel distributions without local uv sources.
 build:

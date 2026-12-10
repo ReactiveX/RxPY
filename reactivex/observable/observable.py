@@ -1,4 +1,3 @@
-# By design, pylint: disable=C0302
 from __future__ import annotations
 
 import asyncio
@@ -161,7 +160,7 @@ class Observable(
         def set_disposable(_: abc.SchedulerBase | None = None, __: Any = None) -> None:
             try:
                 subscriber = self._subscribe_core(auto_detach_observer, scheduler)
-            except Exception as ex:  # By design. pylint: disable=W0703
+            except Exception as ex:  # Subscribe errors are routed to on_error.
                 if not auto_detach_observer.fail(ex):
                     raise
             else:

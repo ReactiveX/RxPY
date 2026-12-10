@@ -1,3 +1,4 @@
+import operator
 from typing import Any
 
 from reactivex import Observable
@@ -28,10 +29,7 @@ def sum_(
     if key_mapper:
         return source.pipe(ops.map(key_mapper), ops.sum())
 
-    def accumulator(prev: float, cur: float) -> float:
-        return prev + cur
-
-    return source.pipe(ops.reduce(seed=0, accumulator=accumulator))
+    return source.pipe(ops.reduce(seed=0, accumulator=operator.add))
 
 
 __all__ = ["sum_"]

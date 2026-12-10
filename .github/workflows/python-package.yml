@@ -1,6 +1,19 @@
 name: Python package
 
-on: [push, pull_request]
+# Pull requests run a slim matrix (oldest and newest Python on Linux, plus one
+# Python on macOS and Windows). The full platform x Python matrix runs on pushes to
+# master (which includes every release commit), weekly, and on demand.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   code-quality:
@@ -26,11 +39,40 @@ jobs:
         run: |
           uv run pre-commit run --all-files --show-diff-on-failure
 
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.plan.outputs.include }}
+    steps:
+      - name: Plan test matrix
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          pythons = ["3.11", "3.12", "3.13", "3.14", "3.15"]
+          platforms = ["ubuntu-latest", "macos-latest", "windows-latest"]
+          if os.environ["EVENT"] == "pull_request":
+              cells = [
+                  ("ubuntu-latest", "3.11"),
+                  ("ubuntu-latest", "3.15"),
+                  ("macos-latest", "3.12"),
+                  ("windows-latest", "3.12"),
+              ]
+          else:
+              cells = [(p, v) for p in platforms for v in pythons]
+          include = [{"platform": p, "python-version": v} for p, v in cells]
+          print("include=" + json.dumps(include))
+          PY
+
   build:
+    needs: matrix
     strategy:
+      fail-fast: false
       matrix:
-        platform: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
+    name: build (${{ matrix.platform }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.platform }}
 
     steps:

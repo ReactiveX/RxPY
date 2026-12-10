@@ -20,72 +20,83 @@ def zip_latest_(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]:
         observer: abc.ObserverBase[tuple[Any, ...]],
         scheduler: abc.SchedulerBase | None = None,
     ) -> CompositeDisposable:
-        lock = RLock()
-        values: list[Any] = [None] * len(sources)
-        completed = [False] * len(sources)
-        pending = 0
-        full_mask = (1 << len(sources)) - 1
-        stopped = False
-        subscriptions = [SingleAssignmentDisposable() for _ in sources]
-        group = CompositeDisposable(subscriptions)
+        return _ZipLatestSubscription(sources, observer).subscribe(scheduler)
 
-        def complete() -> None:
-            nonlocal stopped
-            stopped = True
-            group.dispose()
-            observer.on_completed()
+    return Observable(subscribe)
 
-        def on_error(error: Exception) -> None:
-            nonlocal stopped
-            with lock:
-                if stopped:
-                    return
-                stopped = True
-                group.dispose()
-                observer.on_error(error)
 
-        def create_on_next(index: int) -> Callable[[Any], None]:
-            def on_next(value: Any) -> None:
-                nonlocal pending
-                with lock:
-                    if stopped:
-                        return
-                    values[index] = value
-                    pending |= 1 << index
-                    if pending == full_mask:
-                        pending = 0
-                        observer.on_next(tuple(values))
-                        if not stopped and any(completed):
-                            complete()
+class _ZipLatestSubscription:
+    """State and callbacks for one subscription to a zip-latest sequence."""
 
-            return on_next
+    def __init__(
+        self,
+        sources: tuple[Observable[Any], ...],
+        observer: abc.ObserverBase[tuple[Any, ...]],
+    ) -> None:
+        self.sources = sources
+        self.observer = observer
+        self.lock = RLock()
+        self.values: list[Any] = [None] * len(sources)
+        self.completed = [False] * len(sources)
+        self.pending = 0
+        self.full_mask = (1 << len(sources)) - 1
+        self.stopped = False
+        self.subscriptions = [SingleAssignmentDisposable() for _ in sources]
+        self.group = CompositeDisposable(self.subscriptions)
 
-        def create_on_completed(index: int) -> Callable[[], None]:
-            def on_completed() -> None:
-                with lock:
-                    if stopped:
-                        return
-                    completed[index] = True
-                    if not pending & (1 << index):
-                        complete()
-
-            return on_completed
-
-        for index, source in enumerate(sources):
-            if stopped:
+    def subscribe(self, scheduler: abc.SchedulerBase | None) -> CompositeDisposable:
+        for index, source in enumerate(self.sources):
+            if self.stopped:
                 break
             if is_future(source):
                 source = from_future(source)
-            subscriptions[index].disposable = source.subscribe(
-                create_on_next(index),
-                on_error,
-                create_on_completed(index),
+            self.subscriptions[index].disposable = source.subscribe(
+                self._create_on_next(index),
+                self._on_error,
+                self._create_on_completed(index),
                 scheduler=scheduler,
             )
+        return self.group
 
-        return group
+    def _complete(self) -> None:
+        self.stopped = True
+        self.group.dispose()
+        self.observer.on_completed()
 
-    return Observable(subscribe)
+    def _on_error(self, error: Exception) -> None:
+        with self.lock:
+            if self.stopped:
+                return
+            self.stopped = True
+            self.group.dispose()
+            self.observer.on_error(error)
+
+    def _create_on_next(self, index: int) -> Callable[[Any], None]:
+        def on_next(value: Any) -> None:
+            with self.lock:
+                if self.stopped:
+                    return
+                self.values[index] = value
+                self.pending |= 1 << index
+                if self.pending != self.full_mask:
+                    return
+                self.pending = 0
+                self.observer.on_next(tuple(self.values))
+                if not self.stopped and any(self.completed):
+                    self._complete()
+
+        return on_next
+
+    def _create_on_completed(self, index: int) -> Callable[[], None]:
+        def on_completed() -> None:
+            with self.lock:
+                if self.stopped:
+                    return
+                self.completed[index] = True
+                if not self.pending & (1 << index):
+                    self._complete()
+
+        return on_completed
 
 
 __all__ = ["zip_latest_"]

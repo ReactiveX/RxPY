@@ -29,7 +29,7 @@ def from_future_(future: "AnyFuture[_T]") -> Observable[_T]:
                 value: Any = future.result()
             except Exception as ex:
                 observer.on_error(ex)
-            except asyncio.CancelledError as ex:  # pylint: disable=broad-except
+            except asyncio.CancelledError as ex:
                 # asyncio.CancelledError is a BaseException, so need to cast
                 observer.on_error(cast(Exception, ex))
             else:

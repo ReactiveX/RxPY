@@ -2,7 +2,8 @@ import unittest
 
 import reactivex
 from reactivex import operators as ops
-from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.notification import OnNext
+from reactivex.testing import ReactiveTest, Recorded, TestScheduler
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -11,6 +12,12 @@ subscribe = ReactiveTest.subscribe
 subscribed = ReactiveTest.subscribed
 disposed = ReactiveTest.disposed
 created = ReactiveTest.created
+
+
+def _next_value(recorded: Recorded[int]) -> int:
+    value = recorded.value
+    assert isinstance(value, OnNext)
+    return value.value
 
 
 class TestZip(unittest.TestCase):
@@ -243,16 +250,16 @@ class TestZip(unittest.TestCase):
     def test_zip_some_data_asymmetric1(self):
         scheduler = TestScheduler()
 
-        def msgs1_factory():
-            results = []
+        def msgs1_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(5):
                 results.append(on_next(205 + i * 5, i))
             return results
 
         msgs1 = msgs1_factory()
 
-        def msgs2_factory():
-            results = []
+        def msgs2_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(10):
                 results.append(on_next(205 + i * 8, i))
             return results
@@ -269,19 +276,19 @@ class TestZip(unittest.TestCase):
         results = scheduler.start(create).messages
         assert length == len(results)
         for i in range(length):
-            _sum = msgs1[i].value.value + msgs2[i].value.value
+            _sum = _next_value(msgs1[i]) + _next_value(msgs2[i])
             time = max(msgs1[i].time, msgs2[i].time)
             assert (
-                results[i].value.kind == "N"
+                isinstance(results[i].value, OnNext)
                 and results[i].time == time
-                and results[i].value.value == _sum
+                and _next_value(results[i]) == _sum
             )
 
     def test_zip_some_data_asymmetric2(self):
         scheduler = TestScheduler()
 
-        def msgs1_factory():
-            results = []
+        def msgs1_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(10):
                 results.append(on_next(205 + i * 5, i))
 
@@ -289,8 +296,8 @@ class TestZip(unittest.TestCase):
 
         msgs1 = msgs1_factory()
 
-        def msgs2_factory():
-            results = []
+        def msgs2_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(5):
                 results.append(on_next(205 + i * 8, i))
             return results
@@ -307,27 +314,27 @@ class TestZip(unittest.TestCase):
         results = scheduler.start(create).messages
         assert length == len(results)
         for i in range(length):
-            _sum = msgs1[i].value.value + msgs2[i].value.value
+            _sum = _next_value(msgs1[i]) + _next_value(msgs2[i])
             time = max(msgs1[i].time, msgs2[i].time)
             assert (
-                results[i].value.kind == "N"
+                isinstance(results[i].value, OnNext)
                 and results[i].time == time
-                and results[i].value.value == _sum
+                and _next_value(results[i]) == _sum
             )
 
     def test_zip_some_data_symmetric(self):
         scheduler = TestScheduler()
 
-        def msgs1_factory():
-            results = []
+        def msgs1_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(10):
                 results.append(on_next(205 + i * 5, i))
             return results
 
         msgs1 = msgs1_factory()
 
-        def msgs2_factory():
-            results = []
+        def msgs2_factory() -> list[Recorded[int]]:
+            results: list[Recorded[int]] = []
             for i in range(10):
                 results.append(on_next(205 + i * 8, i))
             return results
@@ -344,18 +351,18 @@ class TestZip(unittest.TestCase):
         results = scheduler.start(create).messages
         assert length == len(results)
         for i in range(length):
-            _sum = msgs1[i].value.value + msgs2[i].value.value
+            _sum = _next_value(msgs1[i]) + _next_value(msgs2[i])
             time = max(msgs1[i].time, msgs2[i].time)
             assert (
-                results[i].value.kind == "N"
+                isinstance(results[i].value, OnNext)
                 and results[i].time == time
-                and results[i].value.value == _sum
+                and _next_value(results[i]) == _sum
             )
 
     def test_zip_with_iterable_never_empty(self):
         scheduler = TestScheduler()
         n1 = scheduler.create_hot_observable(on_next(150, 1))
-        n2 = []
+        n2: list[int] = []
 
         def create():
             return n1.pipe(ops.zip_with_iterable(n2), ops.map(sum))
@@ -368,7 +375,7 @@ class TestZip(unittest.TestCase):
     def test_zip_with_iterable_empty_empty(self):
         scheduler = TestScheduler()
         n1 = scheduler.create_hot_observable(on_next(150, 1), on_completed(210))
-        n2 = []
+        n2: list[int] = []
 
         def create():
             return n1.pipe(ops.zip_with_iterable(n2), ops.map(sum))
@@ -396,7 +403,7 @@ class TestZip(unittest.TestCase):
         n1 = scheduler.create_hot_observable(
             on_next(150, 1), on_next(215, 2), on_completed(220)
         )
-        n2 = []
+        n2: list[int] = []
 
         def create():
             return n1.pipe(ops.zip_with_iterable(n2), ops.map(sum))
@@ -438,7 +445,7 @@ class TestZip(unittest.TestCase):
         ex = "ex"
         scheduler = TestScheduler()
         n1 = scheduler.create_hot_observable(on_next(150, 1), on_error(220, ex))
-        n2 = []
+        n2: list[int] = []
 
         def create():
             return n1.pipe(ops.zip_with_iterable(n2), ops.map(sum))

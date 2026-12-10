@@ -38,7 +38,7 @@ def generate_(
                 if has_result:
                     result = state
 
-            except Exception as exception:  # pylint: disable=broad-except
+            except Exception as exception:
                 observer.on_error(exception)
                 return
 

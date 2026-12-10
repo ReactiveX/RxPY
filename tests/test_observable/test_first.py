@@ -22,7 +22,10 @@ class TestFirst(unittest.TestCase):
 
         res = scheduler.start(create=create)
 
-        assert [on_error(250, lambda e: e)] == res.messages
+        def error_predicate(e: Exception | None) -> bool:
+            return e is not None
+
+        assert [on_error(250, error_predicate)] == res.messages
         assert xs.subscriptions == [subscribe(200, 250)]
 
     def test_first_async_one(self):
@@ -89,7 +92,10 @@ class TestFirst(unittest.TestCase):
 
         res = scheduler.start(create=create)
 
-        assert [on_error(250, lambda e: e)] == res.messages
+        def error_predicate(e: Exception | None) -> bool:
+            return e is not None
+
+        assert [on_error(250, error_predicate)] == res.messages
         assert xs.subscriptions == [subscribe(200, 250)]
 
     def test_first_async_predicate_on_error(self):
@@ -120,7 +126,7 @@ class TestFirst(unittest.TestCase):
         )
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 if x < 4:
                     return False
                 else:

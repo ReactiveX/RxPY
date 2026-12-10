@@ -175,45 +175,62 @@ class EventLoopScheduler(PeriodicScheduler, abc.DisposableBase):
                 # new thread.
                 if self._is_disposed:
                     return
+                self._gather_ready(ready)
 
-                # Sort the ready_list (from recent calls for immediate schedule)
-                # and the due subset of previously queued items.
-                time = self.now
-                while self._queue:
-                    due = self._queue.peek().duetime
-                    while self._ready_list and due > self._ready_list[0].duetime:
-                        ready.append(self._ready_list.popleft())
-                    if due > time:
-                        break
-                    ready.append(self._queue.dequeue())
-                while self._ready_list:
-                    ready.append(self._ready_list.popleft())
-
-            # Execute the gathered actions
-            while ready:
-                item = ready.popleft()
-                if not item.is_cancelled():
-                    item.invoke()
+            self._invoke_ready(ready)
 
             # Wait for next cycle, or if we're done let's exit if so configured
             with self._condition:
-                if self._ready_list:
-                    continue
-
-                elif self._queue:
-                    time = self.now
-                    item = self._queue.peek()
-                    seconds = (item.duetime - time).total_seconds()
-                    if seconds > 0:
-                        log.debug("timeout: %s", seconds)
-                        self._condition.wait(seconds)
-
-                elif self._exit_if_empty:
-                    self._thread = None
+                if self._wait_for_next_cycle():
                     return
 
-                else:
-                    self._condition.wait()
+    def _gather_ready(self, ready: deque[ScheduledItem]) -> None:
+        """Sort the ready_list (from recent calls for immediate schedule)
+        and the due subset of previously queued items. Called under the
+        condition."""
+
+        time = self.now
+        while self._queue:
+            due = self._queue.peek().duetime
+            while self._ready_list and due > self._ready_list[0].duetime:
+                ready.append(self._ready_list.popleft())
+            if due > time:
+                break
+            ready.append(self._queue.dequeue())
+        while self._ready_list:
+            ready.append(self._ready_list.popleft())
+
+    @staticmethod
+    def _invoke_ready(ready: deque[ScheduledItem]) -> None:
+        """Execute the gathered actions (outside of the condition)."""
+
+        while ready:
+            item = ready.popleft()
+            if not item.is_cancelled():
+                item.invoke()
+
+    def _wait_for_next_cycle(self) -> bool:
+        """Wait for the next cycle. Called under the condition. Returns True
+        if the loop should exit (empty queue and exit_if_empty)."""
+
+        if self._ready_list:
+            return False
+
+        if self._queue:
+            time = self.now
+            item = self._queue.peek()
+            seconds = (item.duetime - time).total_seconds()
+            if seconds > 0:
+                log.debug("timeout: %s", seconds)
+                self._condition.wait(seconds)
+            return False
+
+        if self._exit_if_empty:
+            self._thread = None
+            return True
+
+        self._condition.wait()
+        return False
 
     def dispose(self) -> None:
         """Ends the thread associated with this scheduler. All

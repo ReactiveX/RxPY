@@ -1,7 +1,10 @@
 import unittest
+from typing import Any
 
 import reactivex
+from reactivex import ConnectableObservable, Observable, abc
 from reactivex import operators as ops
+from reactivex.abc import DisposableBase
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -15,9 +18,9 @@ created = ReactiveTest.created
 
 class TestPublishValue(unittest.TestCase):
     def test_publishwithinitialvalue_basic(self):
-        subscription = [None]
-        connection = [None]
-        ys = [None]
+        subscription: list[DisposableBase | None] = [None]
+        connection: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
 
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -38,47 +41,55 @@ class TestPublishValue(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(_scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.publish_value(1979))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -99,9 +110,9 @@ class TestPublishValue(unittest.TestCase):
         ]
 
     def test_publish_with_initial_value_error(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[DisposableBase | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
 
         ex = "ex"
         scheduler = TestScheduler()
@@ -123,37 +134,43 @@ class TestPublishValue(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(_scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.publish_value(1979))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -172,9 +189,9 @@ class TestPublishValue(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_publish_with_initial_value_complete(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[DisposableBase | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -194,37 +211,43 @@ class TestPublishValue(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(_scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.publish_value(1979))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -243,9 +266,9 @@ class TestPublishValue(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_publish_with_initial_value_dispose(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[DisposableBase | None] = [None]
+        subscription: list[DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
 
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -267,47 +290,55 @@ class TestPublishValue(unittest.TestCase):
 
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(_scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.publish_value(1979))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(350, action2)
 
-        def action3(scheduler, state):
+        def action3(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect()
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(_scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -326,6 +357,8 @@ class TestPublishValue(unittest.TestCase):
         connection1 = ys.connect()
         connection2 = ys.connect()
         assert connection1 == connection2
+        assert connection1 is not None
+        assert connection2 is not None
         connection1.dispose()
         connection2.dispose()
         connection3 = ys.connect()
@@ -351,7 +384,7 @@ class TestPublishValue(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
                     ops.map(sum),
@@ -399,7 +432,7 @@ class TestPublishValue(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
                     ops.map(sum),
@@ -446,7 +479,7 @@ class TestPublishValue(unittest.TestCase):
         )
 
         def create():
-            def mapper(_xs):
+            def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
                     ops.map(sum),

@@ -1,13 +1,16 @@
 import unittest
-from typing import NoReturn
+from typing import Any
 
 import pytest
 
 import reactivex
+from reactivex import Observable, abc
 from reactivex import operators as ops
+from reactivex.notification import OnError
 from reactivex.scheduler import ImmediateScheduler
 from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.coldobservable import ColdObservable
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -18,22 +21,13 @@ disposed = ReactiveTest.disposed
 created = ReactiveTest.created
 
 
-class RxException(Exception):
-    pass
-
-
-# Helper function for raising exceptions within lambdas
-def _raise(ex: Exception) -> NoReturn:
-    raise RxException(ex)
-
-
 class TestTimeoutWithSelector(unittest.TestCase):
     def test_timeout_duration_simple_never(self):
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
-        ys = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
 
         def create():
             return xs.pipe(ops.timeout_with_mapper(ys, lambda _: ys))
@@ -60,7 +54,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
         ys = scheduler.create_cold_observable(on_next(100, "boo!"))
-        zs = scheduler.create_cold_observable()
+        zs: ColdObservable[Any] = scheduler.create_cold_observable()
 
         def create():
             return xs.pipe(ops.timeout_with_mapper(ys, lambda _: zs))
@@ -68,6 +62,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         results = scheduler.start(create)
 
         self.assertEqual(1, len(results.messages))
+        assert isinstance(results.messages[0].value, OnError)
         assert results.messages[0].time == 300 and results.messages[0].value.exception
         assert xs.subscriptions == [subscribe(200, 300)]
         assert ys.subscriptions == [subscribe(200, 300)]
@@ -78,7 +73,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
-        ys = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
         zs = scheduler.create_cold_observable(on_next(50, "boo!"))
 
         def create():
@@ -89,6 +84,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         self.assertEqual(3, len(results.messages))
         assert on_next(310, 1).equals(results.messages[0])
         assert on_next(350, 2).equals(results.messages[1])
+        assert isinstance(results.messages[2].value, OnError)
         assert results.messages[2].time == 400 and results.messages[2].value.exception
         assert xs.subscriptions == [subscribe(200, 400)]
         assert ys.subscriptions == [subscribe(200, 310)]
@@ -99,7 +95,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
-        ys = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
         zs = scheduler.create_cold_observable(on_completed(50))
 
         def create():
@@ -110,6 +106,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         self.assertEqual(3, len(results.messages))
         assert on_next(310, 1).equals(results.messages[0])
         assert on_next(350, 2).equals(results.messages[1])
+        assert isinstance(results.messages[2].value, OnError)
         assert results.messages[2].time == 400 and results.messages[2].value.exception
         assert xs.subscriptions == [subscribe(200, 400)]
         assert ys.subscriptions == [subscribe(200, 310)]
@@ -121,11 +118,11 @@ class TestTimeoutWithSelector(unittest.TestCase):
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
-        ys = scheduler.create_cold_observable()
-        zs = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
+        zs: ColdObservable[Any] = scheduler.create_cold_observable()
 
         def create():
-            def mapper(x):
+            def mapper(x: int) -> ColdObservable[Any]:
                 if x < 3:
                     return zs
                 else:
@@ -151,7 +148,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
-        ys = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
         zs = scheduler.create_cold_observable(on_error(50, ex))
 
         def create():
@@ -171,7 +168,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_completed(450)
         )
         ys = scheduler.create_cold_observable(on_error(50, ex))
-        zs = scheduler.create_cold_observable()
+        zs: ColdObservable[Any] = scheduler.create_cold_observable()
 
         def create():
             return xs.pipe(ops.timeout_with_mapper(ys, lambda _: zs))
@@ -189,8 +186,8 @@ class TestTimeoutWithSelector(unittest.TestCase):
         xs = scheduler.create_hot_observable(
             on_next(310, 1), on_next(350, 2), on_next(420, 3), on_error(450, ex)
         )
-        ys = scheduler.create_cold_observable()
-        zs = scheduler.create_cold_observable()
+        ys: ColdObservable[Any] = scheduler.create_cold_observable()
+        zs: ColdObservable[Any] = scheduler.create_cold_observable()
 
         def create():
             return xs.pipe(ops.timeout_with_mapper(ys, lambda _: zs))
@@ -293,7 +290,7 @@ def test_timeout_ignores_source_notifications_during_fallback_subscription(
     fallback = scheduler.create_cold_observable(on_next(10, 42), on_completed(20))
     source_error = RuntimeError("source error after timeout")
 
-    def create_fallback(_scheduler):
+    def create_fallback(_scheduler: abc.SchedulerBase | None) -> Observable[int]:
         # The source subscription is still being replaced when this runs.
         source.on_next(99)
         if source_errors:
@@ -302,7 +299,10 @@ def test_timeout_ignores_source_notifications_during_fallback_subscription(
             source.on_completed()
         return fallback
 
-    scheduler.schedule_absolute(210, lambda *_: source.on_next(1))
+    def emit_one(_scheduler: abc.SchedulerBase, _state: Any) -> None:
+        source.on_next(1)
+
+    scheduler.schedule_absolute(210, emit_one)
     results = scheduler.start(
         lambda: source.pipe(
             ops.timeout_with_mapper(

@@ -1,5 +1,4 @@
 import unittest
-from typing import NoReturn
 
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -13,17 +12,8 @@ disposed = ReactiveTest.disposed
 created = ReactiveTest.created
 
 
-class RxException(Exception):
-    pass
-
-
-# Helper function for raising exceptions within lambdas
-def _raise(ex: Exception) -> NoReturn:
-    raise RxException(ex)
-
-
 class TestFirst_or_default(unittest.TestCase):
-    def test_first_or_default_async_empty(self):
+    def test_first_or_default_async_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
@@ -35,7 +25,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_next(250, 0), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_first_or_default_async_one(self):
+    def test_first_or_default_async_one(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_completed(250)
@@ -49,7 +39,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_next(210, 2), on_completed(210)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_first_or_default_async_many(self):
+    def test_first_or_default_async_many(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_next(220, 3), on_completed(250)
@@ -63,7 +53,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_next(210, 2), on_completed(210)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_first_or_default_async_error(self):
+    def test_first_or_default_async_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
@@ -76,7 +66,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_error(210, ex)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_first_or_default_async_predicate(self):
+    def test_first_or_default_async_predicate(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -88,7 +78,7 @@ class TestFirst_or_default(unittest.TestCase):
         )
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 return x % 2 == 1
 
             return xs.pipe(ops.first_or_default(predicate, 0))
@@ -98,7 +88,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_next(220, 3), on_completed(220)]
         assert xs.subscriptions == [subscribe(200, 220)]
 
-    def test_first_or_default_async_predicate_none(self):
+    def test_first_or_default_async_predicate_none(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -110,7 +100,7 @@ class TestFirst_or_default(unittest.TestCase):
         )
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 return x > 10
 
             return xs.pipe(ops.first_or_default(predicate, 0))
@@ -120,7 +110,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_next(250, 0), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_first_or_default_async_predicate_on_error(self):
+    def test_first_or_default_async_predicate_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -128,7 +118,7 @@ class TestFirst_or_default(unittest.TestCase):
         )
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 return x % 2 == 1
 
             return xs.pipe(ops.first_or_default(predicate, 0))
@@ -138,7 +128,7 @@ class TestFirst_or_default(unittest.TestCase):
         assert res.messages == [on_error(220, ex)]
         assert xs.subscriptions == [subscribe(200, 220)]
 
-    def test_first_or_default_async_predicate_throws(self):
+    def test_first_or_default_async_predicate_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -151,7 +141,7 @@ class TestFirst_or_default(unittest.TestCase):
         )
 
         def create():
-            def predicate(x):
+            def predicate(x: int) -> bool:
                 if x < 4:
                     return False
                 else:

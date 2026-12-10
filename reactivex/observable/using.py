@@ -40,7 +40,7 @@ def using_(
                 disp = resource
 
             source = observable_factory(resource)
-        except Exception as exception:  # pylint: disable=broad-except
+        except Exception as exception:
             source = reactivex.throw(exception)
 
         try:

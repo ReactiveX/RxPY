@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, Generic, NamedTuple, TypeVar
 
 from reactivex import Observable, abc
 from reactivex.disposable import CompositeDisposable, SingleAssignmentDisposable
@@ -9,6 +9,73 @@ from reactivex.operators import take
 
 _T1 = TypeVar("_T1")
 _T2 = TypeVar("_T2")
+_TOwn = TypeVar("_TOwn")
+_TOther = TypeVar("_TOther")
+
+
+class _JoinContext(NamedTuple):
+    """Collaborators shared by both sides of a join."""
+
+    observer: abc.ObserverBase[Any]
+    group: CompositeDisposable
+    scheduler: abc.SchedulerBase | None
+
+
+class _JoinSide(Generic[_TOwn, _TOther]):
+    """State and behavior for one side of a join."""
+
+    def __init__(
+        self,
+        context: _JoinContext,
+        duration_mapper: Callable[[Any], Observable[Any]],
+        pair: Callable[[_TOwn, _TOther], Any],
+    ) -> None:
+        self.observer = context.observer
+        self.group = context.group
+        self.scheduler = context.scheduler
+        self.duration_mapper = duration_mapper
+        self.pair = pair
+        self.done = False
+        self.values: OrderedDict[int, _TOwn] = OrderedDict()
+        self.next_id = 0
+        self.other: _JoinSide[_TOther, _TOwn]
+
+    def _expire(self, current_id: int, md: SingleAssignmentDisposable) -> None:
+        if current_id in self.values:
+            del self.values[current_id]
+        if not len(self.values) and self.done:
+            self.observer.on_completed()
+
+        self.group.remove(md)
+
+    def on_next(self, value: _TOwn) -> None:
+        current_id = self.next_id
+        self.next_id += 1
+        md = SingleAssignmentDisposable()
+
+        self.values[current_id] = value
+        self.group.add(md)
+
+        try:
+            duration = self.duration_mapper(value)
+        except Exception as exception:
+            self.observer.on_error(exception)
+            return
+
+        md.disposable = duration.pipe(take(1)).subscribe(
+            noop,
+            self.observer.on_error,
+            lambda: self._expire(current_id, md),
+            scheduler=self.scheduler,
+        )
+
+        for val in list(self.other.values.values()):
+            self.observer.on_next(self.pair(value, val))
+
+    def on_completed(self) -> None:
+        self.done = True
+        if self.other.done or not len(self.values):
+            self.observer.on_completed()
 
 
 def join_(
@@ -36,102 +103,29 @@ def join_(
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
             group = CompositeDisposable()
-            left_done = False
-            left_map: OrderedDict[int, _T1] = OrderedDict()
-            left_id = 0
-            right_done = False
-            right_map: OrderedDict[int, _T2] = OrderedDict()
-            right_id = 0
-
-            def on_next_left(value: _T1):
-                nonlocal left_id
-                duration = None
-                current_id = left_id
-                left_id += 1
-                md = SingleAssignmentDisposable()
-
-                left_map[current_id] = value
-                group.add(md)
-
-                def expire():
-                    if current_id in left_map:
-                        del left_map[current_id]
-                    if not len(left_map) and left_done:
-                        observer.on_completed()
-
-                    group.remove(md)
-
-                try:
-                    duration = left_duration_mapper(value)
-                except Exception as exception:
-                    observer.on_error(exception)
-                    return
-
-                md.disposable = duration.pipe(take(1)).subscribe(
-                    noop, observer.on_error, lambda: expire(), scheduler=scheduler
-                )
-
-                for val in list(right_map.values()):
-                    result = (value, val)
-                    observer.on_next(result)
-
-            def on_completed_left() -> None:
-                nonlocal left_done
-                left_done = True
-                if right_done or not len(left_map):
-                    observer.on_completed()
+            context = _JoinContext(observer, group, scheduler)
+            left_side: _JoinSide[_T1, _T2] = _JoinSide(
+                context, left_duration_mapper, lambda v, o: (v, o)
+            )
+            right_side: _JoinSide[_T2, _T1] = _JoinSide(
+                context, right_duration_mapper, lambda v, o: (o, v)
+            )
+            left_side.other = right_side
+            right_side.other = left_side
 
             group.add(
                 left.subscribe(
-                    on_next_left,
+                    left_side.on_next,
                     observer.on_error,
-                    on_completed_left,
+                    left_side.on_completed,
                     scheduler=scheduler,
                 )
             )
-
-            def on_next_right(value: _T2):
-                nonlocal right_id
-                duration = None
-                current_id = right_id
-                right_id += 1
-                md = SingleAssignmentDisposable()
-                right_map[current_id] = value
-                group.add(md)
-
-                def expire():
-                    if current_id in right_map:
-                        del right_map[current_id]
-                    if not len(right_map) and right_done:
-                        observer.on_completed()
-
-                    group.remove(md)
-
-                try:
-                    duration = right_duration_mapper(value)
-                except Exception as exception:
-                    observer.on_error(exception)
-                    return
-
-                md.disposable = duration.pipe(take(1)).subscribe(
-                    noop, observer.on_error, lambda: expire(), scheduler=scheduler
-                )
-
-                for val in list(left_map.values()):
-                    result = (val, value)
-                    observer.on_next(result)
-
-            def on_completed_right():
-                nonlocal right_done
-                right_done = True
-                if left_done or not len(right_map):
-                    observer.on_completed()
-
             group.add(
                 right.subscribe(
-                    on_next_right,
+                    right_side.on_next,
                     observer.on_error,
-                    on_completed_right,
+                    right_side.on_completed,
                     scheduler=scheduler,
                 )
             )

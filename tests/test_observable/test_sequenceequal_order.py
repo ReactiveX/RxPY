@@ -9,7 +9,9 @@ from reactivex.testing import ReactiveTest, TestScheduler
     [([210, 220], [230, 240]), ([230, 240], [210, 220]), ([210, 240], [220, 230])],
 )
 @pytest.mark.parametrize("matches", [True, False])
-def test_comparer_always_receives_source_value_first(left_times, right_times, matches):
+def test_comparer_always_receives_source_value_first(
+    left_times: list[int], right_times: list[int], matches: bool
+) -> None:
     scheduler = TestScheduler()
     left = scheduler.create_hot_observable(
         *(ReactiveTest.on_next(t, v) for t, v in zip(left_times, ["left:1", "left:2"])),
@@ -24,9 +26,9 @@ def test_comparer_always_receives_source_value_first(left_times, right_times, ma
         ),
         ReactiveTest.on_completed(310),
     )
-    calls = []
+    calls: list[tuple[str, str]] = []
 
-    def comparer(source_value, second_value):
+    def comparer(source_value: str, second_value: str) -> bool:
         calls.append((source_value, second_value))
         return source_value.removeprefix("left:") == second_value.removeprefix("right:")
 
@@ -43,14 +45,16 @@ def test_comparer_always_receives_source_value_first(left_times, right_times, ma
 
 
 @pytest.mark.parametrize("left_time,right_time", [(210, 220), (220, 210)])
-def test_comparer_exception_propagates_with_consistent_arguments(left_time, right_time):
+def test_comparer_exception_propagates_with_consistent_arguments(
+    left_time: int, right_time: int
+) -> None:
     scheduler = TestScheduler()
     left = scheduler.create_hot_observable(ReactiveTest.on_next(left_time, "left"))
     right = scheduler.create_hot_observable(ReactiveTest.on_next(right_time, "right"))
     error = ValueError("comparison failed")
-    calls = []
+    calls: list[tuple[str, str]] = []
 
-    def comparer(source_value, second_value):
+    def comparer(source_value: str, second_value: str) -> bool:
         calls.append((source_value, second_value))
         raise error
 

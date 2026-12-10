@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from typing import Any, Generic, NamedTuple, TypeVar, cast
 
 from reactivex import GroupedObservable, Observable, abc
 from reactivex import operators as ops
@@ -16,6 +16,103 @@ from reactivex.typing import Mapper
 _T = TypeVar("_T")
 _TKey = TypeVar("_TKey")
 _TValue = TypeVar("_TValue")
+
+
+class _Mappers(NamedTuple, Generic[_T, _TKey, _TValue]):
+    """The user-supplied mappers driving a group_by_until subscription."""
+
+    key: Mapper[_T, _TKey]
+    element: Mapper[_T, _TValue]
+    duration: Callable[[GroupedObservable[_TKey, _TValue]], Observable[Any]]
+    subject: Callable[[], Subject[_TValue]]
+
+
+class _GroupByUntil(Generic[_T, _TKey, _TValue]):
+    """Per-subscription state and handlers for group_by_until."""
+
+    def __init__(
+        self,
+        observer: abc.ObserverBase[GroupedObservable[_TKey, _TValue]],
+        scheduler: abc.SchedulerBase | None,
+        mappers: _Mappers[_T, _TKey, _TValue],
+    ) -> None:
+        self.observer = observer
+        self.scheduler = scheduler
+        self.mappers = mappers
+        # Snapshot writers when notifying: terminal handlers can expire groups.
+        self.writers: OrderedDict[_TKey, Subject[_TValue]] = OrderedDict()
+        self.group_disposable = CompositeDisposable()
+        self.ref_count_disposable = RefCountDisposable(self.group_disposable)
+
+    def on_error(self, error: Exception) -> None:
+        for wrt in list(self.writers.values()):
+            wrt.on_error(error)
+
+        self.observer.on_error(error)
+
+    def on_completed(self) -> None:
+        for wrt in list(self.writers.values()):
+            wrt.on_completed()
+
+        self.observer.on_completed()
+
+    def _open_group(self, key: _TKey, writer: Subject[_TValue]) -> bool:
+        """Announce a new group; return False if the duration mapper failed."""
+        group: GroupedObservable[_TKey, _TValue] = GroupedObservable(
+            key, writer, self.ref_count_disposable
+        )
+        duration_group: GroupedObservable[_TKey, Any] = GroupedObservable(key, writer)
+        try:
+            duration = self.mappers.duration(duration_group)
+        except Exception as e:
+            self.on_error(e)
+            return False
+
+        self.observer.on_next(group)
+        sad = SingleAssignmentDisposable()
+        self.group_disposable.add(sad)
+
+        def expire() -> None:
+            if self.writers[key]:
+                del self.writers[key]
+                writer.on_completed()
+
+            self.group_disposable.remove(sad)
+
+        def on_next(value: Any) -> None:
+            pass
+
+        sad.disposable = duration.pipe(
+            ops.take(1),
+        ).subscribe(on_next, self.on_error, expire, scheduler=self.scheduler)
+        return True
+
+    def on_next(self, x: _T) -> None:
+        try:
+            key = self.mappers.key(x)
+        except Exception as e:
+            self.on_error(e)
+            return
+
+        writer = self.writers.get(key)
+        if not writer:
+            try:
+                writer = self.mappers.subject()
+            except Exception as e:
+                self.on_error(e)
+                return
+
+            self.writers[key] = writer
+            if not self._open_group(key, writer):
+                return
+
+        try:
+            element = self.mappers.element(x)
+        except Exception as error:
+            self.on_error(error)
+            return
+
+        writer.on_next(element)
 
 
 def group_by_until_(
@@ -73,108 +170,22 @@ def group_by_until_(
             observer: abc.ObserverBase[GroupedObservable[_TKey, _TValue]],
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
-            # Snapshot writers when notifying: terminal handlers can expire groups.
-            writers: OrderedDict[_TKey, Subject[_TValue]] = OrderedDict()
-            group_disposable = CompositeDisposable()
-            ref_count_disposable = RefCountDisposable(group_disposable)
-
-            def on_next(x: _T) -> None:
-                writer = None
-                key = None
-
-                try:
-                    key = key_mapper(x)
-                except Exception as e:
-                    for wrt in list(writers.values()):
-                        wrt.on_error(e)
-
-                    observer.on_error(e)
-                    return
-
-                fire_new_map_entry = False
-                writer = writers.get(key)
-                if not writer:
-                    try:
-                        writer = subject_mapper_()
-                    except Exception as e:
-                        for wrt in list(writers.values()):
-                            wrt.on_error(e)
-
-                        observer.on_error(e)
-                        return
-
-                    writers[key] = writer
-                    fire_new_map_entry = True
-
-                if fire_new_map_entry:
-                    group: GroupedObservable[_TKey, _TValue] = GroupedObservable(
-                        key, writer, ref_count_disposable
-                    )
-                    duration_group: GroupedObservable[_TKey, Any] = GroupedObservable(
-                        key, writer
-                    )
-                    try:
-                        duration = duration_mapper(duration_group)
-                    except Exception as e:
-                        for wrt in list(writers.values()):
-                            wrt.on_error(e)
-
-                        observer.on_error(e)
-                        return
-
-                    observer.on_next(group)
-                    sad = SingleAssignmentDisposable()
-                    group_disposable.add(sad)
-
-                    def expire() -> None:
-                        if writers[key]:
-                            del writers[key]
-                            writer.on_completed()
-
-                        group_disposable.remove(sad)
-
-                    def on_next(value: Any) -> None:
-                        pass
-
-                    def on_error(exn: Exception) -> None:
-                        for wrt in list(writers.values()):
-                            wrt.on_error(exn)
-                        observer.on_error(exn)
-
-                    def on_completed() -> None:
-                        expire()
-
-                    sad.disposable = duration.pipe(
-                        ops.take(1),
-                    ).subscribe(on_next, on_error, on_completed, scheduler=scheduler)
-
-                try:
-                    element = element_mapper_(x)
-                except Exception as error:
-                    for wrt in list(writers.values()):
-                        wrt.on_error(error)
-
-                    observer.on_error(error)
-                    return
-
-                writer.on_next(element)
-
-            def on_error(ex: Exception) -> None:
-                for wrt in list(writers.values()):
-                    wrt.on_error(ex)
-
-                observer.on_error(ex)
-
-            def on_completed() -> None:
-                for wrt in list(writers.values()):
-                    wrt.on_completed()
-
-                observer.on_completed()
-
-            group_disposable.add(
-                source.subscribe(on_next, on_error, on_completed, scheduler=scheduler)
+            state: _GroupByUntil[_T, _TKey, _TValue] = _GroupByUntil(
+                observer,
+                scheduler,
+                _Mappers[_T, _TKey, _TValue](
+                    key_mapper, element_mapper_, duration_mapper, subject_mapper_
+                ),
             )
-            return ref_count_disposable
+            state.group_disposable.add(
+                source.subscribe(
+                    state.on_next,
+                    state.on_error,
+                    state.on_completed,
+                    scheduler=scheduler,
+                )
+            )
+            return state.ref_count_disposable
 
         return Observable(subscribe)
 

@@ -1,7 +1,9 @@
 import unittest
 
 import reactivex
+from reactivex import Notification
 from reactivex import operators as _
+from reactivex.notification import OnError
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -32,6 +34,8 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 2
+        assert isinstance(results[0].value, Notification)
+        assert isinstance(results[1].value, Notification)
         assert (
             results[0].value.kind == "N"
             and results[0].value.value.kind == "C"
@@ -50,6 +54,9 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 3
+        assert isinstance(results[0].value, Notification)
+        assert isinstance(results[1].value, Notification)
+        assert isinstance(results[2].value, Notification)
         assert (
             results[0].value.kind == "N"
             and results[0].value.value.kind == "N"
@@ -73,6 +80,9 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 2
+        assert isinstance(results[0].value, Notification)
+        assert isinstance(results[1].value, Notification)
+        assert isinstance(results[0].value.value, OnError)
         assert (
             results[0].value.kind == "N"
             and results[0].value.value.kind == "E"
@@ -98,6 +108,7 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 1
+        assert isinstance(results[0].value, Notification)
         assert results[0].value.kind == "C" and results[0].time == 250
 
     def test_materialize_dematerialize_return(self):
@@ -111,6 +122,8 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 2
+        assert isinstance(results[0].value, Notification)
+        assert isinstance(results[1].value, Notification)
         assert (
             results[0].value.kind == "N"
             and results[0].value.value == 2
@@ -128,6 +141,8 @@ class TestMaterialize(unittest.TestCase):
 
         results = scheduler.start(create).messages
         assert len(results) == 1
+        assert isinstance(results[0].value, Notification)
+        assert isinstance(results[0].value, OnError)
         assert (
             results[0].value.kind == "E"
             and str(results[0].value.exception) == ex

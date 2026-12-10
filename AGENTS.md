@@ -22,7 +22,6 @@ RxPY is [ReactiveX](http://reactivex.io) for Python — a library for composing 
 ```
 reactivex/           # Main library package
   abc/               # Abstract base classes (Observable, Observer, Disposable, etc.)
-  asyncrx/           # Async/await native reactive extensions (in development)
   disposable/        # Disposable implementations
   internal/          # Internal utilities (not public API)
   observable/        # Observable creation functions (rx.of, rx.from_, etc.)
@@ -52,6 +51,9 @@ just test -- -n auto
 
 # Run linting, formatting checks, type checks, and tests
 just check
+
+# Scan reactivex/ with Energy State Analyzer (needs Node)
+just analyze
 
 # Build source and wheel distributions
 just build
@@ -86,7 +88,7 @@ Schedulers control concurrency and time. They implement `abc.SchedulerBase`. Tes
 
 ### Typing
 
-The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds public type aliases. Pyright in `strict` mode is the authoritative type checker (see `pyrightconfig` in `pyproject.toml`). Mypy is run as a secondary check.
+The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds public type aliases. [Pyrefly](https://pyrefly.org) is the type checker (configured in `pyrefly.toml`, run with `just typecheck`).
 
 ## Coding Conventions
 
@@ -100,7 +102,6 @@ The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds pub
 
 - Use `TestScheduler` for time-based operator tests — do not use `time.sleep`.
 - Use `pytest-asyncio` (strict mode) for async tests.
-- Tests excluded from ruff/pyright (see `pyproject.toml`) are being migrated — fix them rather than expanding the exclude list.
 - Coverage target: maintain or improve existing coverage.
 
 ## Labels
@@ -108,6 +109,14 @@ The library ships `py.typed` and is fully typed. `reactivex/typing.py` holds pub
 When labelling issues and PRs, use:
 
 `bug`, `documentation`, `enhancement`, `help wanted`, `good first issue`, `question`, `duplicate`, `wontfix`, `invalid`, `dependencies`, `operators`, `schedulers`, `subjects`, `asyncio`, `typing`, `examples`, `tests`, `ci`
+
+## Energy State Analyzer
+
+`just analyze` scans `reactivex/` with [Energy State Analyzer](https://github.com/cardamomcode/energy-state-analyzer).
+CI posts its diff as a pull-request comment and fails when a changed file scores worse
+than on `master`. The full-library scan is report-only until the existing findings are
+resolved. Test files are excluded via `.esaignore`. Fix a valid finding without changing behavior, evaluation order, or public
+signatures; add a reasoned `esa-ignore` only for a reviewed exception.
 
 ## Public API Stability
 

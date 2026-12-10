@@ -1,5 +1,7 @@
 import unittest
+from typing import NoReturn
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -83,7 +85,7 @@ class TestFind(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, i, source):
+            def predicate(x: int, i: int, source: Observable[int]) -> NoReturn:
                 raise Exception(ex)
 
             return xs.pipe(ops.find(predicate))

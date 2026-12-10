@@ -1,0 +1,3 @@
+# Test files are not analyzed: strict typing makes typed test callbacks look like
+# interchangeable primitives, and test code is not part of the shipped library.
+tests

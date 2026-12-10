@@ -1,19 +1,21 @@
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from reactivex import Observable, abc
 from reactivex.disposable import Disposable
 from reactivex.notification import Notification
-from reactivex.scheduler import VirtualTimeScheduler
 
 from .recorded import Recorded
 from .subscription import Subscription
+
+if TYPE_CHECKING:
+    from .testscheduler import TestScheduler
 
 _T = TypeVar("_T")
 
 
 class HotObservable(Observable[_T]):
     def __init__(
-        self, scheduler: VirtualTimeScheduler, messages: list[Recorded[_T]]
+        self, scheduler: "TestScheduler", messages: list[Recorded[_T]]
     ) -> None:
         super().__init__()
 

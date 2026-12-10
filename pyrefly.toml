@@ -1,0 +1,7 @@
+project-includes = ["reactivex", "tests"]
+python-version = "3.11.0"
+# Resolve dependencies from the project environment.
+python-interpreter-path = ".venv/bin/python"
+
+[errors]
+missing-import = "ignore"

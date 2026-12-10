@@ -39,7 +39,7 @@ def find_value_(
             should_run = False
             try:
                 should_run = predicate(x, index, source)
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 observer.on_error(ex)
                 return
 

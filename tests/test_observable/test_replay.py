@@ -1,7 +1,10 @@
 import unittest
+from typing import Any
 
 import reactivex
+from reactivex import abc
 from reactivex import operators as ops
+from reactivex.observable import ConnectableObservable
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -15,9 +18,9 @@ created = ReactiveTest.created
 
 class TestReplay(unittest.TestCase):
     def test_replay_count_basic(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
 
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -38,47 +41,55 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(buffer_size=3, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
-            subscription[0] = ys[0].subscribe(results, scheduler)
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
+            subscription[0] = ys[0].subscribe(results, scheduler=scheduler)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -97,9 +108,9 @@ class TestReplay(unittest.TestCase):
         ]
 
     def test_replay_count_error(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -120,37 +131,43 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(buffer_size=3, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -167,9 +184,9 @@ class TestReplay(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_replay_count_complete(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -189,37 +206,43 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(buffer_size=3, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scehduler, state):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action(scheduler, state):
+        def action(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action)
@@ -236,9 +259,9 @@ class TestReplay(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_replay_count_dispose(self):
-        connection = [None]
-        subscription = [None]
-        ys = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -258,47 +281,55 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(buffer_size=3, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(475, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -317,6 +348,8 @@ class TestReplay(unittest.TestCase):
         connection1 = ys.connect()
         connection2 = ys.connect()
         assert connection1 == connection2
+        assert connection1 is not None
+        assert connection2 is not None
         connection1.dispose()
         connection2.dispose()
         connection3 = ys.connect()
@@ -366,9 +399,9 @@ class TestReplay(unittest.TestCase):
     #     assert xs.subscriptions == [subscribe(200, 470)]
 
     def test_replay_time_basic(self):
-        subscription = [None]
-        connection = [None]
-        ys = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -388,47 +421,55 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(window=150, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             subscription[0] = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -448,9 +489,9 @@ class TestReplay(unittest.TestCase):
         ]
 
     def test_replay_time_error(self):
-        subscription = [None]
-        connection = [None]
-        ys = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -471,37 +512,43 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(window=75, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
-            subscription[0] = ys[0].subscribe(results, scheduler)
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
+            subscription[0] = ys[0].subscribe(results, scheduler=scheduler)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -516,9 +563,9 @@ class TestReplay(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_replay_time_complete(self):
-        subscription = [None]
-        connection = [None]
-        ys = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -538,37 +585,43 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(window=85, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
-            subscription[0] = ys[0].subscribe(results, scheduler)
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
+            subscription[0] = ys[0].subscribe(results, scheduler=scheduler)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(disposed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action6)
@@ -584,9 +637,9 @@ class TestReplay(unittest.TestCase):
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
     def test_replay_time_dispose(self):
-        subscription = [None]
-        connection = [None]
-        ys = [None]
+        subscription: list[abc.DisposableBase | None] = [None]
+        connection: list[abc.DisposableBase | None] = [None]
+        ys: list[ConnectableObservable[int] | None] = [None]
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -606,47 +659,55 @@ class TestReplay(unittest.TestCase):
         )
         results = scheduler.create_observer()
 
-        def action0(scheduler, state):
+        def action0(scheduler: abc.SchedulerBase, state: Any) -> None:
             ys[0] = xs.pipe(ops.replay(window=100, scheduler=scheduler))
 
         scheduler.schedule_absolute(created, action0)
 
-        def action1(scheduler, state):
-            subscription[0] = ys[0].subscribe(results, scheduler)
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
+            subscription[0] = ys[0].subscribe(results, scheduler=scheduler)
 
         scheduler.schedule_absolute(450, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert subscription[0] is not None
             subscription[0].dispose()
 
         scheduler.schedule_absolute(475, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(300, action3)
 
-        def action4(scheduler, state):
+        def action4(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(400, action4)
 
-        def action5(scheduler, state):
+        def action5(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(500, action5)
 
-        def action6(scheduler, state):
+        def action6(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(550, action6)
 
-        def action7(scheduler, state):
+        def action7(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert ys[0] is not None
             connection[0] = ys[0].connect(scheduler)
 
         scheduler.schedule_absolute(650, action7)
 
-        def action8(scheduler, state):
+        def action8(scheduler: abc.SchedulerBase, state: Any) -> None:
+            assert connection[0] is not None
             connection[0].dispose()
 
         scheduler.schedule_absolute(800, action8)
@@ -665,6 +726,8 @@ class TestReplay(unittest.TestCase):
         connection1 = ys.connect()
         connection2 = ys.connect()
         assert connection1 == connection2
+        assert connection1 is not None
+        assert connection2 is not None
         connection1.dispose()
         connection2.dispose()
         connection3 = ys.connect()

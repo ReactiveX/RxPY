@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import TypeVar, Union
 
 from reactivex import Observable, abc, from_future
@@ -6,6 +7,43 @@ from reactivex.internal import curry_flip, is_future
 from reactivex.typing import AnyFuture
 
 _T = TypeVar("_T")
+
+
+_LEFT = "L"
+_RIGHT = "R"
+
+
+def _side_handlers(
+    lock_source: Observable[_T],
+    observer: abc.ObserverBase[_T],
+    choice: list[str | None],
+    side: str,
+    other_subscription: SingleAssignmentDisposable,
+) -> tuple[Callable[[_T], None], Callable[[Exception], None], Callable[[], None]]:
+    """Build observer callbacks for one side of an amb race."""
+
+    def claim() -> None:
+        with lock_source.lock:
+            if not choice[0]:
+                choice[0] = side
+                other_subscription.dispose()
+
+    def on_next(value: _T) -> None:
+        claim()
+        if choice[0] == side:
+            observer.on_next(value)
+
+    def on_error(err: Exception) -> None:
+        claim()
+        if choice[0] == side:
+            observer.on_error(err)
+
+    def on_completed() -> None:
+        claim()
+        if choice[0] == side:
+            observer.on_completed()
+
+    return on_next, on_error, on_completed
 
 
 @curry_flip
@@ -37,66 +75,22 @@ def amb_(
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
         choice: list[str | None] = [None]
-        left_choice = "L"
-        right_choice = "R"
         left_subscription = SingleAssignmentDisposable()
         right_subscription = SingleAssignmentDisposable()
 
-        def choice_left():
-            if not choice[0]:
-                choice[0] = left_choice
-                right_subscription.dispose()
-
-        def choice_right():
-            if not choice[0]:
-                choice[0] = right_choice
-                left_subscription.dispose()
-
-        def on_next_left(value: _T) -> None:
-            with left_source.lock:
-                choice_left()
-            if choice[0] == left_choice:
-                observer.on_next(value)
-
-        def on_error_left(err: Exception) -> None:
-            with left_source.lock:
-                choice_left()
-            if choice[0] == left_choice:
-                observer.on_error(err)
-
-        def on_completed_left() -> None:
-            with left_source.lock:
-                choice_left()
-            if choice[0] == left_choice:
-                observer.on_completed()
-
-        left_d = left_source.subscribe(
-            on_next_left, on_error_left, on_completed_left, scheduler=scheduler
+        left_handlers = _side_handlers(
+            left_source, observer, choice, _LEFT, right_subscription
         )
-        left_subscription.disposable = left_d
-
-        def send_right(value: _T) -> None:
-            with left_source.lock:
-                choice_right()
-            if choice[0] == right_choice:
-                observer.on_next(value)
-
-        def on_error_right(err: Exception) -> None:
-            with left_source.lock:
-                choice_right()
-            if choice[0] == right_choice:
-                observer.on_error(err)
-
-        def on_completed_right() -> None:
-            with left_source.lock:
-                choice_right()
-            if choice[0] == right_choice:
-                observer.on_completed()
-
-        right_d = obs.subscribe(
-            send_right, on_error_right, on_completed_right, scheduler=scheduler
+        left_subscription.disposable = left_source.subscribe(
+            *left_handlers, scheduler=scheduler
         )
-        right_subscription.disposable = right_d
+
+        right_handlers = _side_handlers(
+            left_source, observer, choice, _RIGHT, left_subscription
+        )
+        right_subscription.disposable = obs.subscribe(
+            *right_handlers, scheduler=scheduler
+        )
         return CompositeDisposable(left_subscription, right_subscription)
 
     return Observable(subscribe)

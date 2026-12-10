@@ -54,7 +54,7 @@ def from_callable_(
             try:
                 observer.on_next(supplier())
                 observer.on_completed()
-            except Exception as e:  # pylint: disable=broad-except
+            except Exception as e:
                 observer.on_error(e)
 
         return _scheduler.schedule(action)

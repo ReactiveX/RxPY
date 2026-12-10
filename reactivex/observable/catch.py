@@ -58,7 +58,7 @@ def catch_with_iterable_(sources: Iterable[Observable[_T]]) -> Observable[_T]:
                     observer.on_error(last_exception)
                 else:
                     observer.on_completed()
-            except Exception as ex:  # pylint: disable=broad-except
+            except Exception as ex:
                 observer.on_error(ex)
             else:
                 d = SingleAssignmentDisposable()

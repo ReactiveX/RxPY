@@ -1,6 +1,7 @@
 import unittest
+from typing import Any
 
-from reactivex import Observable
+from reactivex import Observable, abc
 from reactivex.disposable import SerialDisposable
 from reactivex.operators import filter, filter_indexed
 from reactivex.testing import ReactiveTest, TestScheduler, is_prime
@@ -273,8 +274,8 @@ class TestFilter(unittest.TestCase):
         results = scheduler.create_observer()
         d = SerialDisposable()
 
-        def action(scheduler, state):
-            def predicate(x):
+        def action(scheduler: abc.SchedulerBase, state: Any) -> None:
+            def predicate(x: int) -> bool:
                 invoked[0] += 1
                 if x == 8:
                     d.dispose()
@@ -285,13 +286,13 @@ class TestFilter(unittest.TestCase):
 
         scheduler.schedule_absolute(created, action)
 
-        def action1(scheduler, state):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
             assert ys[0] is not None
             d.disposable = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
             d.dispose()
 
         scheduler.schedule_absolute(disposed, action2)
@@ -323,7 +324,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
 
@@ -353,7 +354,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return True
 
@@ -394,7 +395,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return False
 
@@ -425,7 +426,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
 
@@ -459,7 +460,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
 
@@ -494,7 +495,7 @@ class TestFilter(unittest.TestCase):
         )
 
         def create():
-            def predicate(x, index):
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 if x > 5:
                     raise Exception(ex)
@@ -532,8 +533,8 @@ class TestFilter(unittest.TestCase):
         results = scheduler.create_observer()
         d = SerialDisposable()
 
-        def action1(scheduler, state):
-            def predicate(x, index):
+        def action1(scheduler: abc.SchedulerBase, state: Any) -> None:
+            def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 if x == 8:
                     d.dispose()
@@ -544,13 +545,13 @@ class TestFilter(unittest.TestCase):
 
         scheduler.schedule_absolute(created, action1)
 
-        def action2(scheduler, state):
+        def action2(scheduler: abc.SchedulerBase, state: Any) -> None:
             assert ys[0] is not None
             d.disposable = ys[0].subscribe(results)
 
         scheduler.schedule_absolute(subscribed, action2)
 
-        def action3(scheduler, state):
+        def action3(scheduler: abc.SchedulerBase, state: Any) -> None:
             d.dispose()
 
         scheduler.schedule_absolute(disposed, action3)

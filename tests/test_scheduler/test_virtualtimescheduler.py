@@ -1,4 +1,6 @@
+import threading
 import unittest
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -8,6 +10,7 @@ from reactivex import typing as rx_typing
 from reactivex.internal import ArgumentOutOfRangeException
 from reactivex.internal.constants import DELTA_ZERO, UTC_ZERO
 from reactivex.scheduler import VirtualTimeScheduler
+from reactivex.scheduler.virtualtimescheduler import MAX_SPINNING
 
 
 class VirtualSchedulerTestScheduler(VirtualTimeScheduler):
@@ -76,3 +79,24 @@ class TestVirtualTimeScheduler(unittest.TestCase):
 
         with pytest.raises(ArgumentOutOfRangeException):
             scheduler.advance_to(scheduler._clock - 1)  # type: ignore[operator]
+
+
+def test_datetime_clock_advances_when_spinning() -> None:
+    """More than MAX_SPINNING items at one instant must not hang on a datetime clock."""
+    start = datetime(2000, 1, 1)
+    scheduler = VirtualTimeScheduler(start)
+    ran: list[int] = []
+
+    def action(_: abc.SchedulerBase, state: Any) -> None:
+        ran.append(state)
+
+    for i in range(MAX_SPINNING + 2):
+        scheduler.schedule_absolute(start, action, state=i)
+
+    worker = threading.Thread(target=scheduler.start, daemon=True)
+    worker.start()
+    worker.join(timeout=10)
+
+    assert not worker.is_alive(), "scheduler deadlocked while spinning"
+    assert ran == list(range(MAX_SPINNING + 2))
+    assert scheduler.now > start

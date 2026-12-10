@@ -52,23 +52,24 @@ def distinct_until_changed_(
         has_current_key = False
         current_key: _TKey = cast(_TKey, None)
 
+        def is_equal_to_current(key: _TKey) -> bool:
+            return has_current_key and comparer_(current_key, key)
+
         def on_next(value: _T) -> None:
             nonlocal has_current_key, current_key
-            comparer_equals = False
             try:
                 key = key_mapper_(value)
-            except Exception as exception:  # pylint: disable=broad-except
+            except Exception as exception:
                 observer.on_error(exception)
                 return
 
-            if has_current_key:
-                try:
-                    comparer_equals = comparer_(current_key, key)
-                except Exception as exception:  # pylint: disable=broad-except
-                    observer.on_error(exception)
-                    return
+            try:
+                comparer_equals = is_equal_to_current(key)
+            except Exception as exception:
+                observer.on_error(exception)
+                return
 
-            if not has_current_key or not comparer_equals:
+            if not comparer_equals:
                 has_current_key = True
                 current_key = key
                 observer.on_next(value)

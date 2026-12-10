@@ -10,6 +10,10 @@ from .subscription import Subscription
 
 _T = TypeVar("_T")
 
+CREATED_TICKS = 100
+SUBSCRIBED_TICKS = 200
+DISPOSED_TICKS = 1000
+
 
 def is_prime(i: int) -> bool:
     """Tests if number is prime or not"""
@@ -55,9 +59,9 @@ class OnErrorPredicate(Generic[_T]):
 
 
 class ReactiveTest:
-    created = 100
-    subscribed = 200
-    disposed = 1000
+    created = CREATED_TICKS
+    subscribed = SUBSCRIBED_TICKS
+    disposed = DISPOSED_TICKS
 
     @staticmethod
     def on_next(ticks: int, value: _T) -> Recorded[_T]:

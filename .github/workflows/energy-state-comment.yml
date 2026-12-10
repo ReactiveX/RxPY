@@ -1,0 +1,77 @@
+name: Comment energy state diff
+
+on:
+  workflow_run:
+    workflows: [Energy state]
+    types: [completed]
+
+jobs:
+  comment:
+    # A cancelled or skipped run produced no report to comment on.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.conclusion == 'success' ||
+      github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+      pull-requests: write
+    steps:
+      # The report job fails on purpose when it finds a regression, but it can also
+      # die before it uploads anything; the later steps then have nothing to post.
+      - name: Download energy state diff
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: energy-state-diff
+          path: ${{ runner.temp }}/energy-state-diff
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # The artifact comes from the pull request's own copy of the report workflow, so
+      # a fork controls every byte of it. Nothing in it may choose where the comment
+      # goes: the pull request is looked up from the trusted head SHA of the run.
+      # (`workflow_run.pull_requests` is empty for fork PRs, so it cannot be used.)
+      - name: Find pull request
+        id: pull-request
+        if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" |
+            jq -r --arg sha "$HEAD_SHA" \
+              '[.[] | select(.state == "open" and .head.sha == $sha)] | first | .number // empty')"
+          case "$number" in
+            '' | *[!0-9]*) echo "No open pull request has head $HEAD_SHA."; exit 1 ;;
+          esac
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      # Treat the report as untrusted text: take a regular file only, and cap its size
+      # below GitHub's comment limit.
+      - name: Prepare comment
+        id: report
+        if: steps.download.outcome == 'success'
+        run: |
+          source="$RUNNER_TEMP/energy-state-diff/energy-diff.md"
+          comment="$RUNNER_TEMP/energy-state-comment.md"
+          if [ -f "$source" ] && [ ! -L "$source" ]; then
+            head -c 60000 "$source" > "$comment"
+          else
+            printf '# Energy State Report\n\nThe report could not be read. See the workflow logs.\n' > "$comment"
+          fi
+          echo "path=$comment" >> "$GITHUB_OUTPUT"
+
+      # Write credentials live only here: this workflow never checks out or runs
+      # pull-request code, and the target pull request is not taken from the artifact.
+      - name: Comment on PR
+        if: steps.download.outcome == 'success'
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3
+        with:
+          header: energy-state-diff
+          number: ${{ steps.pull-request.outputs.number }}
+          path: ${{ steps.report.outputs.path }}

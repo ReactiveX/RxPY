@@ -1,12 +1,24 @@
 import asyncio
 from asyncio import Future
 from collections.abc import Callable
-from typing import TypeVar, cast
+from typing import Any, TypeVar, cast
 
 from reactivex import Observable, abc
 from reactivex.internal.exceptions import SequenceContainsNoElementsError
 
 _T = TypeVar("_T")
+
+
+def _default_ctor() -> Callable[[], Future[Any]]:
+    """Use the running loop's future factory, or a plain Future without one."""
+    try:
+        return asyncio.get_running_loop().create_future
+    except RuntimeError:
+
+        def create_future() -> Future[Any]:
+            return Future()
+
+        return create_future  # If no running loop
 
 
 def to_future_(
@@ -29,17 +41,11 @@ def to_future_(
         Returns:
             A future with the last value from the observable sequence.
         """
-        if future_ctor is not None:
-            future_ctor_ = future_ctor
-        else:
-            try:
-                future_ctor_ = asyncio.get_running_loop().create_future
-            except RuntimeError:
-
-                def create_future() -> Future[_T]:
-                    return Future()  # Explicitly using Future[_T]
-
-                future_ctor_ = create_future  # If no running loop
+        future_ctor_ = (
+            future_ctor
+            if future_ctor is not None
+            else cast(Callable[[], Future[_T]], _default_ctor())
+        )
 
         future: Future[_T] = future_ctor_()
 
@@ -58,11 +64,13 @@ def to_future_(
 
         def on_completed() -> None:
             nonlocal last_value
-            if not future.cancelled():
-                if has_value:
-                    future.set_result(cast(_T, last_value))
-                else:
-                    future.set_exception(SequenceContainsNoElementsError())
+            if future.cancelled():
+                last_value = None
+                return
+            if has_value:
+                future.set_result(cast(_T, last_value))
+            else:
+                future.set_exception(SequenceContainsNoElementsError())
             last_value = None
 
         dis = source.subscribe(on_next, on_error, on_completed, scheduler=scheduler)
