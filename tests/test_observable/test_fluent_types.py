@@ -50,3 +50,5 @@ def test_start_with_widens() -> None:
     result: list[int] = []
     xs.start_with(0).subscribe(result.append)
     assert result == [0, 1, 2, 3]
+
+    assert_type(xs.start_with("a"), Observable[int | str])

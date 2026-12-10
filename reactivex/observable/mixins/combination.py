@@ -245,13 +245,11 @@ class CombinationMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
-        # start_with widens the element type, so the operator is applied to a
-        # source viewed as Observable[_T | _U].
-        source = cast("Observable[_T | _U]", self._as_observable())
-        op = cast(
-            "Callable[[Observable[_T | _U]], Observable[_T | _U]]",
-            ops.start_with(*args),
-        )
+        # start_with widens the element type. Observable is covariant, so both
+        # the source and the operator can be annotated with the wider type.
+        source: Observable[_T | _U] = self._as_observable()
+        op: Callable[[Observable[_T | _U]], Observable[_T | _U]] = ops.start_with(*args)
+
         return source.pipe(op)
 
     def fork_join(self, *others: Observable[Any]) -> Observable[tuple[Any, ...]]:
