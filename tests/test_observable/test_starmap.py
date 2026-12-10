@@ -1,6 +1,6 @@
 import unittest
 from collections.abc import Callable
-from typing import Any, NoReturn, cast
+from typing import Any, NoReturn
 
 from reactivex import abc, create, empty, return_value, throw
 from reactivex import operators as ops
@@ -110,7 +110,7 @@ class TestSelect(unittest.TestCase):
 
         def mapper(x: int, y: int) -> int:
             invoked[0] += 1
-            if cast(float, scheduler.clock) > 250:
+            if scheduler.clock > 250:
                 d.dispose()
             return x + y
 
@@ -455,7 +455,7 @@ class TestStarmapIndexed(unittest.TestCase):
 
         def projection(x: int, y: int, index: int) -> int:
             invoked[0] += 1
-            if cast(float, scheduler.clock) > 400:
+            if scheduler.clock > 400:
                 d.dispose()
             return x + y + index * 100
 

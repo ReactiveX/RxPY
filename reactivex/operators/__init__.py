@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -2267,7 +2267,7 @@ def partition_indexed(
 
 def pluck(
     key: _TKey,
-) -> Callable[[Observable[dict[_TKey, _TValue]]], Observable[_TValue]]:
+) -> Callable[[Observable[Mapping[_TKey, _TValue]]], Observable[_TValue]]:
     """Retrieves the value of a specified key using dict-like access (as in
     element[key]) from all elements in the Observable sequence.
 
