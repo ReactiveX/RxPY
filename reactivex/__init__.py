@@ -1269,6 +1269,28 @@ def using(
     return using_(resource_factory, observable_factory)
 
 
+@overload
+def with_latest_from(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Observable[tuple[_A, _B]]: ...
+
+
+@overload
+def with_latest_from(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Observable[tuple[_A, _B, _C]]: ...
+
+
+@overload
+def with_latest_from(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C], __d: Observable[_D]
+) -> Observable[tuple[_A, _B, _C, _D]]: ...
+
+
+@overload
+def with_latest_from(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
+
+
 def with_latest_from(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]:
     """Merges the specified observable sequences into one observable
     sequence by creating a :class:`tuple` only when the first
@@ -1296,6 +1318,26 @@ def with_latest_from(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]:
     from .observable.withlatestfrom import with_latest_from_
 
     return with_latest_from_(*sources)
+
+
+@overload
+def zip(__a: Observable[_A], __b: Observable[_B]) -> Observable[tuple[_A, _B]]: ...
+
+
+@overload
+def zip(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Observable[tuple[_A, _B, _C]]: ...
+
+
+@overload
+def zip(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C], __d: Observable[_D]
+) -> Observable[tuple[_A, _B, _C, _D]]: ...
+
+
+@overload
+def zip(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
 
 
 def zip(*args: Observable[Any]) -> Observable[tuple[Any, ...]]:

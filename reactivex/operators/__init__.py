@@ -31,6 +31,9 @@ from reactivex.typing import (
     PredicateIndexed,
 )
 
+_A = TypeVar("_A")
+_B = TypeVar("_B")
+_C = TypeVar("_C")
 _T = TypeVar("_T")
 _T1 = TypeVar("_T1")
 _T2 = TypeVar("_T2")
@@ -389,9 +392,33 @@ def catch(
     return catch_(handler)
 
 
+@overload
+def combine_latest(
+    __a: Observable[_A],
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A]]]: ...
+
+
+@overload
+def combine_latest(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B]]]: ...
+
+
+@overload
+def combine_latest(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B, _C]]]: ...
+
+
+@overload
 def combine_latest(
     *others: Observable[Any],
-) -> Callable[[Observable[Any]], Observable[Any]]:
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]: ...
+
+
+def combine_latest(
+    *others: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]:
     """Merges the specified observable sequences into one observable
     sequence by creating a tuple whenever any of the
     observable sequences produces an element.
@@ -4260,9 +4287,33 @@ def window_with_time_or_count(
     return window_with_time_or_count_(timespan, count, scheduler)
 
 
+@overload
+def with_latest_from(
+    __a: Observable[_A],
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A]]]: ...
+
+
+@overload
+def with_latest_from(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B]]]: ...
+
+
+@overload
+def with_latest_from(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B, _C]]]: ...
+
+
+@overload
 def with_latest_from(
     *sources: Observable[Any],
-) -> Callable[[Observable[Any]], Observable[Any]]:
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]: ...
+
+
+def with_latest_from(
+    *sources: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]:
     """The `with_latest_from` operator.
 
     Merges the specified observable sequences into one observable
@@ -4292,7 +4343,33 @@ def with_latest_from(
     return with_latest_from_(*sources)
 
 
-def zip(*args: Observable[Any]) -> Callable[[Observable[Any]], Observable[Any]]:
+@overload
+def zip(
+    __a: Observable[_A],
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A]]]: ...
+
+
+@overload
+def zip(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B]]]: ...
+
+
+@overload
+def zip(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Callable[[Observable[_T]], Observable[tuple[_T, _A, _B, _C]]]: ...
+
+
+@overload
+def zip(
+    *args: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]: ...
+
+
+def zip(
+    *args: Observable[Any],
+) -> Callable[[Observable[Any]], Observable[tuple[Any, ...]]]:
     """Merges the specified observable sequences into one observable
     sequence by creating a tuple whenever all of the
     observable sequences have produced an element at a corresponding

@@ -5,7 +5,7 @@ runtime they only make sure the chains execute.
 """
 
 from types import MappingProxyType
-from typing import assert_type
+from typing import Any, assert_type
 
 import reactivex as rx
 from reactivex import Observable
@@ -57,3 +57,27 @@ def test_start_with_widens() -> None:
     assert result == [0, 1, 2, 3]
 
     assert_type(xs.start_with("a"), Observable[int | str])
+
+
+def test_combining_operators() -> None:
+    xs: Observable[int] = rx.of(1)
+    ys: Observable[str] = rx.of("a")
+    zs: Observable[bool] = rx.of(True)
+
+    assert_type(xs.zip(ys), Observable[tuple[int, str]])
+    assert_type(xs.zip(ys, zs), Observable[tuple[int, str, bool]])
+    assert_type(xs.combine_latest(ys), Observable[tuple[int, str]])
+    assert_type(xs.with_latest_from(ys, zs), Observable[tuple[int, str, bool]])
+
+    assert_type(xs.pipe(ops.zip(ys)), Observable[tuple[int, str]])
+    assert_type(xs.pipe(ops.combine_latest(ys, zs)), Observable[tuple[int, str, bool]])
+    assert_type(xs.pipe(ops.with_latest_from(ys)), Observable[tuple[int, str]])
+
+    assert_type(rx.zip(xs, ys), Observable[tuple[int, str]])
+    assert_type(rx.with_latest_from(xs, ys), Observable[tuple[int, str]])
+
+    assert_type(xs.zip(ys, ys, ys, ys), Observable[tuple[Any, ...]])
+
+    result: list[tuple[int, str]] = []
+    xs.zip(ys).subscribe(result.append)
+    assert result == [(1, "a")]
