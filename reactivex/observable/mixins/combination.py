@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 
 if TYPE_CHECKING:
     from reactivex.observable import Observable
     from reactivex.typing import AnyFuture
 
 
+_A = TypeVar("_A")
+_B = TypeVar("_B")
+_C = TypeVar("_C")
 _T = TypeVar("_T", covariant=True)
 _T2 = TypeVar("_T2")
 _U = TypeVar("_U")
@@ -100,6 +103,22 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.concat(*sources))
 
+    @overload
+    def zip(self, __a: Observable[_A]) -> Observable[tuple[_T, _A]]: ...
+
+    @overload
+    def zip(
+        self, __a: Observable[_A], __b: Observable[_B]
+    ) -> Observable[tuple[_T, _A, _B]]: ...
+
+    @overload
+    def zip(
+        self, __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+    ) -> Observable[tuple[_T, _A, _B, _C]]: ...
+
+    @overload
+    def zip(self, *sources: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
+
     def zip(self, *sources: Observable[Any]) -> Observable[Any]:
         """Zip with other observables.
 
@@ -160,6 +179,24 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.zip_latest(*sources))
 
+    @overload
+    def combine_latest(self, __a: Observable[_A]) -> Observable[tuple[_T, _A]]: ...
+
+    @overload
+    def combine_latest(
+        self, __a: Observable[_A], __b: Observable[_B]
+    ) -> Observable[tuple[_T, _A, _B]]: ...
+
+    @overload
+    def combine_latest(
+        self, __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+    ) -> Observable[tuple[_T, _A, _B, _C]]: ...
+
+    @overload
+    def combine_latest(
+        self, *sources: Observable[Any]
+    ) -> Observable[tuple[Any, ...]]: ...
+
     def combine_latest(self, *sources: Observable[Any]) -> Observable[Any]:
         """Combine latest values from observables.
 
@@ -190,6 +227,24 @@ class CombinationMixin(Generic[_T]):
         from reactivex import operators as ops
 
         return self._as_observable().pipe(ops.combine_latest(*sources))
+
+    @overload
+    def with_latest_from(self, __a: Observable[_A]) -> Observable[tuple[_T, _A]]: ...
+
+    @overload
+    def with_latest_from(
+        self, __a: Observable[_A], __b: Observable[_B]
+    ) -> Observable[tuple[_T, _A, _B]]: ...
+
+    @overload
+    def with_latest_from(
+        self, __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+    ) -> Observable[tuple[_T, _A, _B, _C]]: ...
+
+    @overload
+    def with_latest_from(
+        self, *sources: Observable[Any]
+    ) -> Observable[tuple[Any, ...]]: ...
 
     def with_latest_from(self, *sources: Observable[Any]) -> Observable[Any]:
         """Combine with latest values from other observables.
