@@ -137,10 +137,10 @@ class TestWindowWithCount(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
 
     def test_window_with_count_subscriber_raises_on_window_close(self) -> None:
-        # (count, skip, expected buffers) for the source values 1, 2, 3
+        # (count, skip, expected buffers) for the source values 1, 2, 3, 4
         cases = [
-            (1, 1, [[1], [2], [3]]),
-            (2, 1, [[1, 2], [2, 3]]),
+            (1, 1, [[1], [2], [3], [4]]),
+            (2, 1, [[1, 2], [2, 3], [3, 4]]),
             (1, 2, [[1], [3]]),
         ]
         for count, skip, expected in cases:
@@ -155,7 +155,7 @@ class TestWindowWithCount(unittest.TestCase):
 
                 source.pipe(ops.buffer_with_count(count, skip)).subscribe(receive)
                 errors: list[Exception] = []
-                for value in (1, 2, 3):
+                for value in (1, 2, 3, 4):
                     try:
                         source.on_next(value)
                     except Exception as ex:
