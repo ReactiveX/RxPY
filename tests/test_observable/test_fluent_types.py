@@ -81,3 +81,26 @@ def test_combining_operators() -> None:
     result: list[tuple[int, str]] = []
     xs.zip(ys).subscribe(result.append)
     assert result == [(1, "a")]
+
+
+def test_fork_join_and_zip_latest() -> None:
+    xs: Observable[int] = rx.of(1)
+    ys: Observable[str] = rx.of("a")
+    zs: Observable[bool] = rx.of(True)
+
+    assert_type(xs.fork_join(ys), Observable[tuple[int, str]])
+    assert_type(xs.fork_join(ys, zs), Observable[tuple[int, str, bool]])
+    assert_type(xs.zip_latest(ys), Observable[tuple[int, str]])
+
+    assert_type(xs.pipe(ops.fork_join(ys)), Observable[tuple[int, str]])
+    assert_type(xs.pipe(ops.zip_latest(ys, zs)), Observable[tuple[int, str, bool]])
+
+    assert_type(rx.fork_join(xs, ys), Observable[tuple[int, str]])
+    assert_type(rx.zip_latest(xs, ys), Observable[tuple[int, str]])
+
+    assert_type(xs.fork_join(ys, ys, ys, ys), Observable[tuple[Any, ...]])
+    assert_type(xs.zip_latest(ys, ys, ys, ys), Observable[tuple[Any, ...]])
+
+    result: list[tuple[int, str]] = []
+    xs.fork_join(ys).subscribe(result.append)
+    assert result == [(1, "a")]

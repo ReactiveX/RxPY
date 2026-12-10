@@ -229,6 +229,28 @@ def combine_latest(*__sources: Observable[Any]) -> Observable[Any]:
     return combine_latest_(*__sources)
 
 
+@overload
+def zip_latest(
+    __a: Observable[_A], __b: Observable[_B]
+) -> Observable[tuple[_A, _B]]: ...
+
+
+@overload
+def zip_latest(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+) -> Observable[tuple[_A, _B, _C]]: ...
+
+
+@overload
+def zip_latest(
+    __a: Observable[_A], __b: Observable[_B], __c: Observable[_C], __d: Observable[_D]
+) -> Observable[tuple[_A, _B, _C, _D]]: ...
+
+
+@overload
+def zip_latest(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
+
+
 def zip_latest(*sources: Observable[Any]) -> Observable[tuple[Any, ...]]:
     """Zip the latest pending value from each source.
 

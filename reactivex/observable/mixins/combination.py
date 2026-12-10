@@ -150,6 +150,22 @@ class CombinationMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.zip(*sources))
 
+    @overload
+    def zip_latest(self, __a: Observable[_A]) -> Observable[tuple[_T, _A]]: ...
+
+    @overload
+    def zip_latest(
+        self, __a: Observable[_A], __b: Observable[_B]
+    ) -> Observable[tuple[_T, _A, _B]]: ...
+
+    @overload
+    def zip_latest(
+        self, __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+    ) -> Observable[tuple[_T, _A, _B, _C]]: ...
+
+    @overload
+    def zip_latest(self, *sources: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
+
     def zip_latest(self, *sources: Observable[Any]) -> Observable[tuple[Any, ...]]:
         """Pair the latest pending value from every source in each round.
 
@@ -306,6 +322,22 @@ class CombinationMixin(Generic[_T]):
         op: Callable[[Observable[_T | _U]], Observable[_T | _U]] = ops.start_with(*args)
 
         return source.pipe(op)
+
+    @overload
+    def fork_join(self, __a: Observable[_A]) -> Observable[tuple[_T, _A]]: ...
+
+    @overload
+    def fork_join(
+        self, __a: Observable[_A], __b: Observable[_B]
+    ) -> Observable[tuple[_T, _A, _B]]: ...
+
+    @overload
+    def fork_join(
+        self, __a: Observable[_A], __b: Observable[_B], __c: Observable[_C]
+    ) -> Observable[tuple[_T, _A, _B, _C]]: ...
+
+    @overload
+    def fork_join(self, *others: Observable[Any]) -> Observable[tuple[Any, ...]]: ...
 
     def fork_join(self, *others: Observable[Any]) -> Observable[tuple[Any, ...]]:
         """Wait for all observables to complete and combine last values.
