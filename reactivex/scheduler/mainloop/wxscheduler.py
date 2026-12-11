@@ -68,6 +68,8 @@ class WxScheduler(PeriodicScheduler):
             if periodic:
                 state = cast(typing.ScheduledPeriodicAction[_TState], action)(state)
             else:
+                # A one-shot timer is spent once it fires.
+                scheduler._timers.discard(timer)
                 sad.disposable = cast(typing.ScheduledAction[_TState], action)(
                     scheduler, state
                 )
@@ -88,7 +90,7 @@ class WxScheduler(PeriodicScheduler):
 
         def dispose() -> None:
             timer.Stop()
-            self._timers.remove(timer)
+            self._timers.discard(timer)
 
         return CompositeDisposable(sad, Disposable(dispose))
 
