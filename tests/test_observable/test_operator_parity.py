@@ -28,7 +28,6 @@ KNOWN_DIFFERENCES: dict[str, str] = {
     "do": "the operator takes an observer; the method takes callbacks (see tap)",
     "filter_indexed": "the operator accepts None; the method requires a predicate",
     "map": "the operator accepts None (identity); the method requires a mapper",
-    "multicast": "the method does not expose subject_factory and mapper",
     "pluck_attr": "the parameter is named prop on the operator and attr on the method",
     "skip_while_indexed": "the parameter is named predicate on the operator and "
     "predicate_indexed on the method",

@@ -5,9 +5,15 @@ MulticastingMixin, ensuring they produce identical results to the pipe-based
 functional syntax.
 """
 
+from typing import assert_type
+
+import pytest
+
 import reactivex as rx
-from reactivex import Observable
+from reactivex import Observable, abc
 from reactivex import operators as ops
+from reactivex.observable.connectableobservable import ConnectableObservable
+from reactivex.subject import Subject
 
 
 class TestShareMethodChaining:
@@ -84,3 +90,54 @@ class TestPublishValueMethodChaining:
 
         # Should get initial value (0) and first source value (1)
         assert fluent_values == pipe_values == [0, 1]
+
+
+class TestMulticastMethodChaining:
+    """Tests for multicast() method."""
+
+    def test_multicast_with_subject(self) -> None:
+        """A subject receives the source once connected."""
+        source: Observable[int] = rx.of(1, 2, 3)
+        subject: Subject[int] = Subject()
+        values: list[int] = []
+        subject.subscribe(values.append)
+
+        connectable = source.multicast(subject)
+        assert_type(connectable, ConnectableObservable[int])
+        connectable.connect()
+
+        assert values == [1, 2, 3]
+
+    def test_multicast_with_subject_factory_and_mapper(self) -> None:
+        """The mapper sees the multicasted source of a per-subscription subject."""
+        source: Observable[int] = rx.of(1, 2, 3)
+        created: list[Subject[int]] = []
+
+        def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
+            subject: Subject[int] = Subject()
+            created.append(subject)
+            return subject
+
+        def mapper(shared: Observable[int]) -> Observable[str]:
+            return shared.map(str)
+
+        fluent_result = source.multicast(subject_factory=subject_factory, mapper=mapper)
+        assert_type(fluent_result, Observable[str])
+        pipe_result = source.pipe(
+            ops.multicast(subject_factory=subject_factory, mapper=mapper)
+        )
+
+        fluent_values: list[str] = []
+        pipe_values: list[str] = []
+        fluent_result.subscribe(fluent_values.append)
+        pipe_result.subscribe(pipe_values.append)
+
+        assert fluent_values == pipe_values == ["1", "2", "3"]
+        assert len(created) == 2
+
+    def test_multicast_without_subject_raises(self) -> None:
+        """Like the operator, multicast needs a subject or a subject factory."""
+        source: Observable[int] = rx.of(1, 2, 3)
+
+        with pytest.raises(ValueError):
+            source.multicast()  # type: ignore[call-overload]
