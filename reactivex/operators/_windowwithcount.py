@@ -1,6 +1,7 @@
 import logging
 from collections import deque
 from collections.abc import Callable
+from threading import Lock
 from typing import NamedTuple, TypeVar
 
 from reactivex import Observable, abc
@@ -19,25 +20,50 @@ def _drain(q: list[Subject[_T]], notify: Callable[[Subject[_T]], None]) -> None:
         notify(q.pop(0))
 
 
+def _deliver_pending(
+    take_next: Callable[[], Notification[_T] | None],
+    deliver: Callable[[Notification[_T]], None],
+) -> None:
+    """Finish delivering pending notifications before re-raising the first error."""
+    first_error: BaseException | None = None
+    while (queued := take_next()) is not None:
+        try:
+            deliver(queued)
+        except BaseException as error:
+            if first_error is None:
+                first_error = error
+
+    if first_error is not None:
+        raise first_error
+
+
 def _serialize_notifications(
     deliver: Callable[[Notification[_T]], None],
 ) -> Callable[[Notification[_T]], None]:
     """Queue reentrant notifications until the current delivery finishes."""
     pending: deque[Notification[_T]] = deque()
+    lock = Lock()
     draining = False
+
+    def take_next() -> Notification[_T] | None:
+        nonlocal draining
+        with lock:
+            if pending:
+                return pending.popleft()
+
+            draining = False
+            return None
 
     def enqueue(notification: Notification[_T]) -> None:
         nonlocal draining
-        pending.append(notification)
-        if draining:
-            return
+        with lock:
+            pending.append(notification)
+            if draining:
+                return
 
-        draining = True
-        try:
-            while pending:
-                deliver(pending.popleft())
-        finally:
-            draining = False
+            draining = True
+
+        _deliver_pending(take_next, deliver)
 
     return enqueue
 
