@@ -120,6 +120,9 @@ html_theme_options = {"projectlink": url}
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
+# Copied to the root of the built site, where tools look for llms.txt.
+html_extra_path = ["llms.txt"]
+
 # Custom sidebar templates, must be a dictionary that maps document names
 # to template names.
 #
