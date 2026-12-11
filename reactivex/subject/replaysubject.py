@@ -14,7 +14,7 @@ _T = TypeVar("_T")
 
 
 class RemovableDisposable(abc.DisposableBase, Generic[_T]):
-    def __init__(self, subject: Subject[_T], observer: Observer[_T]):
+    def __init__(self, subject: Subject[_T], observer: Observer[_T]) -> None:
         self.subject = subject
         self.observer = observer
 

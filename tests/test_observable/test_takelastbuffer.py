@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestTakeLastBuffer(unittest.TestCase):
-    def test_take_last_buffer_zero_completed(self):
+    def test_take_last_buffer_zero_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -28,7 +29,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(0))
 
         res = scheduler.start(create)
@@ -39,7 +40,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert [on_next(650, predicate), on_completed(650)] == res.messages
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_take_last_buffer_zero_error(self):
+    def test_take_last_buffer_zero_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -55,7 +56,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_error(650, ex),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(0))
 
         res = scheduler.start(create)
@@ -63,7 +64,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert res.messages == [on_error(650, ex)]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_take_last_buffer_zero_disposed(self):
+    def test_take_last_buffer_zero_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -77,7 +78,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_next(590, 9),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(0))
 
         res = scheduler.start(create)
@@ -85,7 +86,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert res.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_take_last_buffer_one_completed(self):
+    def test_take_last_buffer_one_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -100,7 +101,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(1))
 
         res = scheduler.start(create)
@@ -111,7 +112,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert [on_next(650, predicate), on_completed(650)] == res.messages
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_take_last_buffer_one_error(self):
+    def test_take_last_buffer_one_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -127,7 +128,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_error(650, ex),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(1))
 
         res = scheduler.start(create)
@@ -135,7 +136,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert res.messages == [on_error(650, ex)]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_take_last_buffer_one_disposed(self):
+    def test_take_last_buffer_one_disposed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -150,7 +151,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_next(590, 9),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(1))
 
         res = scheduler.start(create)
@@ -158,7 +159,7 @@ class TestTakeLastBuffer(unittest.TestCase):
         assert res.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_take_last_buffer_three_completed(self):
+    def test_take_last_buffer_three_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -173,7 +174,7 @@ class TestTakeLastBuffer(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.take_last_buffer(3))
 
         res = scheduler.start(create)

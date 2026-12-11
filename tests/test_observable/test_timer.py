@@ -1,6 +1,7 @@
 import unittest
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -23,37 +24,37 @@ def _raise(ex: Exception) -> None:
 
 
 class TestTimer(unittest.TestCase):
-    def test_oneshot_timer_date_basic(self):
+    def test_oneshot_timer_date_basic(self) -> None:
         scheduler = TestScheduler()
         date = scheduler.to_datetime(250.0)
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(duetime=date)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(250, 0), on_completed(250)]
 
-    def test_oneshot_timer_date_passed(self):
+    def test_oneshot_timer_date_passed(self) -> None:
         scheduler = TestScheduler()
         date = scheduler.to_datetime(90.0)
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(date)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(200, 0), on_completed(200)]
 
-    def test_oneshot_timer_date_disposed(self):
+    def test_oneshot_timer_date_disposed(self) -> None:
         scheduler = TestScheduler()
         date = scheduler.to_datetime(1010.0)
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(date)
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_oneshot_timer_date_observer_throws(self):
+    def test_oneshot_timer_date_observer_throws(self) -> None:
         scheduler = TestScheduler()
         date = scheduler.to_datetime(250.0)
         xs = reactivex.timer(date)
@@ -61,43 +62,43 @@ class TestTimer(unittest.TestCase):
 
         self.assertRaises(RxException, scheduler.start)
 
-    def test_oneshot_timer_timespan_basic(self):
+    def test_oneshot_timer_timespan_basic(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(duetime=300)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(500, 0), on_completed(500)]
 
-    def test_oneshot_timer_timespan_zero(self):
+    def test_oneshot_timer_timespan_zero(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(0)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(200, 0), on_completed(200)]
 
-    def test_oneshot_timer_timespan_negative(self):
+    def test_oneshot_timer_timespan_negative(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(-1)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(200, 0), on_completed(200)]
 
-    def test_oneshot_timer_timespan_disposed(self):
+    def test_oneshot_timer_timespan_disposed(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(1000)
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_oneshot_timer_timespan_observer_throws(self):
+    def test_oneshot_timer_timespan_observer_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.timer(11)
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)
@@ -110,25 +111,25 @@ class TestTimer(unittest.TestCase):
 
         self.assertRaises(RxException, scheduler2.start)
 
-    def test_periodic_timer_basic(self):
+    def test_periodic_timer_basic(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(duetime=300, period=400)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(500, 0), on_next(900, 1)]
 
-    def test_periodic_timer_equal_time_and_period(self):
+    def test_periodic_timer_equal_time_and_period(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.timer(duetime=300, period=300)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(500, 0), on_next(800, 1)]
 
-    def test_periodic_timer_resubscription_respects_duetime(self):
+    def test_periodic_timer_resubscription_respects_duetime(self) -> None:
         """Regression test for #697: timer with period should respect duetime on
         each resubscription (e.g. via repeat), not reuse stale absolute time."""
         scheduler = TestScheduler()

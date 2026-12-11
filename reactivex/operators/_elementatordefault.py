@@ -58,7 +58,7 @@ def element_at_or_default_(
                 observer.on_next(x)
                 observer.on_completed()
 
-        def on_completed():
+        def on_completed() -> None:
             if not has_default:
                 observer.on_error(ArgumentOutOfRangeException())
             else:

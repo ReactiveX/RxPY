@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as _
 from reactivex.notification import OnError
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -14,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestAverage(unittest.TestCase):
-    def test_average_int32_empty(self):
+    def test_average_int32_empty(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
@@ -24,18 +25,18 @@ class TestAverage(unittest.TestCase):
         assert isinstance(res[0].value, OnError) and res[0].value.exception is not None
         assert res[0].time == 250
 
-    def test_average_int32_return(self):
+    def test_average_int32_return(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_next(210, 2), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(_.average())
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, 2.0), on_completed(250)]
 
-    def test_average_int32_some(self):
+    def test_average_int32_some(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, 1),
@@ -46,36 +47,36 @@ class TestAverage(unittest.TestCase):
         ]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(_.average())
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, 3.0), on_completed(250)]
 
-    def test_average_int32_on_error(self):
+    def test_average_int32_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_error(210, ex)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(_.average())
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_average_int32_never(self):
+    def test_average_int32_never(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(_.average())
 
         res = scheduler.start(create=create).messages
         assert res == []
 
-    def test_average_mapper_regular_int32(self):
+    def test_average_mapper_regular_int32(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, "b"),
@@ -84,7 +85,7 @@ class TestAverage(unittest.TestCase):
             on_completed(240),
         )
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(_.average(len))
 
         res = scheduler.start(create=create)

@@ -2,7 +2,7 @@ import unittest
 from typing import Any, NoReturn
 
 import reactivex
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex.disposable import SerialDisposable
 from reactivex.testing import ReactiveTest, TestScheduler
 from reactivex.testing.mockobserver import MockObserver
@@ -26,25 +26,25 @@ def _raise(ex: Exception) -> NoReturn:
 
 
 class TestReturnValue(unittest.TestCase):
-    def test_return_basic(self):
+    def test_return_basic(self) -> None:
         scheduler = TestScheduler()
 
-        def factory():
+        def factory() -> Observable[int]:
             return reactivex.return_value(42)
 
         results = scheduler.start(factory)
         assert results.messages == [on_next(200, 42), on_completed(200)]
 
-    def test_return_disposed(self):
+    def test_return_disposed(self) -> None:
         scheduler = TestScheduler()
 
-        def factory():
+        def factory() -> Observable[int]:
             return reactivex.return_value(42)
 
         results = scheduler.start(factory, disposed=200)
         assert results.messages == []
 
-    def test_return_disposed_after_next(self):
+    def test_return_disposed_after_next(self) -> None:
         scheduler = TestScheduler()
         d = SerialDisposable()
         xs = reactivex.return_value(42)
@@ -71,7 +71,7 @@ class TestReturnValue(unittest.TestCase):
         scheduler.start()
         assert results.messages == [on_next(100, 42)]
 
-    def test_return_observer_throws(self):
+    def test_return_observer_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.return_value(1)
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)

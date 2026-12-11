@@ -2,6 +2,7 @@ import unittest
 from typing import Any, NoReturn
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -27,10 +28,10 @@ _INITIAL: int = 0
 
 
 class TestGenerate(unittest.TestCase):
-    def test_generate_finite(self):
+    def test_generate_finite(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.generate(
                 _INITIAL,
                 lambda x: x <= 3,
@@ -47,11 +48,11 @@ class TestGenerate(unittest.TestCase):
             on_completed(200),
         ]
 
-    def test_generate_throw_condition(self):
+    def test_generate_throw_condition(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.generate(
                 _INITIAL,
                 lambda x: _raise("ex"),
@@ -62,11 +63,11 @@ class TestGenerate(unittest.TestCase):
 
         assert results.messages == [on_error(200, ex)]
 
-    def test_generate_throw_iterate(self):
+    def test_generate_throw_iterate(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.generate(
                 0,
                 lambda x: True,
@@ -77,10 +78,10 @@ class TestGenerate(unittest.TestCase):
 
         assert results.messages == [on_next(200, 0), on_error(200, ex)]
 
-    def test_generate_dispose(self):
+    def test_generate_dispose(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.generate(
                 _INITIAL,
                 lambda x: True,
@@ -90,10 +91,10 @@ class TestGenerate(unittest.TestCase):
         results = scheduler.start(create, disposed=200)
         assert results.messages == []
 
-    def test_generate_repeat(self):
+    def test_generate_repeat(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.generate(
                 _INITIAL,
                 lambda x: x <= 3,

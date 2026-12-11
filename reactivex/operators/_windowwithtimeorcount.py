@@ -51,13 +51,13 @@ def window_with_time_or_count_(
         group_disposable = CompositeDisposable(timer_d)
         ref_count_disposable = RefCountDisposable(group_disposable)
 
-        def create_timer(_id: int):
+        def create_timer(_id: int) -> None:
             nonlocal n, s, window_id
             m = SingleAssignmentDisposable()
             timer_d.disposable = m
 
             @synchronized(source.lock)
-            def action(scheduler: abc.SchedulerBase, state: Any = None):
+            def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
                 nonlocal n, s, window_id
                 if _id != window_id:
                     return

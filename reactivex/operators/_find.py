@@ -49,7 +49,7 @@ def find_value_(
             else:
                 index += 1
 
-        def on_completed():
+        def on_completed() -> None:
             observer.on_next(-1 if yield_index else None)
             observer.on_completed()
 

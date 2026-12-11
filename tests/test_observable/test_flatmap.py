@@ -25,7 +25,7 @@ def inner(xs: HotObservable[ColdObservable[int]], index: int) -> ColdObservable[
 
 
 class TestFlatMap(unittest.TestCase):
-    def test_flat_map_then_complete_complete(self):
+    def test_flat_map_then_complete_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 4),
@@ -74,7 +74,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(600, 850),
         ]
 
-    def test_flat_map_then_complete_complete_2(self):
+    def test_flat_map_then_complete_complete_2(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 4),
@@ -123,7 +123,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(600, 850),
         ]
 
-    def test_flat_map_then_never_complete(self):
+    def test_flat_map_then_never_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 4),
@@ -175,7 +175,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(900, 1000),
         ]
 
-    def test_flat_map_then_complete_never(self):
+    def test_flat_map_then_complete_never(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 4),
@@ -218,7 +218,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(600, 1000),
         ]
 
-    def test_flat_map_then_complete_error(self):
+    def test_flat_map_then_complete_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
@@ -256,7 +256,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(600, 600),
         ]
 
-    def test_flat_map_then_error_complete(self):
+    def test_flat_map_then_error_complete(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
@@ -298,7 +298,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(600, 700),
         ]
 
-    def test_flat_map_then_error_error(self):
+    def test_flat_map_then_error_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
@@ -333,7 +333,7 @@ class TestFlatMap(unittest.TestCase):
             subscribe(500, 550),
         ]
 
-    def test_flat_map_complete(self):
+    def test_flat_map_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(5, scheduler.create_cold_observable(on_error(1, "ex1"))),
@@ -405,7 +405,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
         assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
-    def test_flat_map_complete_inner_not_complete(self):
+    def test_flat_map_complete_inner_not_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(5, scheduler.create_cold_observable(on_error(1, "ex1"))),
@@ -474,7 +474,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
         assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
-    def test_flat_map_complete_outer_not_complete(self):
+    def test_flat_map_complete_outer_not_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(5, scheduler.create_cold_observable(on_error(1, "ex1"))),
@@ -544,7 +544,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
         assert inner(xs, 6).subscriptions == [subscribe(850, 950)]
 
-    def test_flat_map_error_outer(self):
+    def test_flat_map_error_outer(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -615,7 +615,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == [subscribe(750, 790)]
         assert inner(xs, 6).subscriptions == [subscribe(850, 900)]
 
-    def test_flat_map_error_inner(self):
+    def test_flat_map_error_inner(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -684,7 +684,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == [subscribe(750, 760)]
         assert inner(xs, 6).subscriptions == []
 
-    def test_flat_map_dispose(self):
+    def test_flat_map_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(5, scheduler.create_cold_observable(on_error(1, "ex1"))),
@@ -750,7 +750,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == []
         assert inner(xs, 6).subscriptions == []
 
-    def test_flat_map_on_error(self):
+    def test_flat_map_on_error(self) -> None:
         invoked = [0]
         ex = "ex"
         scheduler = TestScheduler()
@@ -820,7 +820,7 @@ class TestFlatMap(unittest.TestCase):
         assert inner(xs, 5).subscriptions == []
         assert inner(xs, 6).subscriptions == []
 
-    def test_flat_map_use_function(self):
+    def test_flat_map_use_function(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 4),
@@ -858,7 +858,7 @@ class TestFlatMap(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 290)]
 
-    def test_flat_map_iterable_complete(self):
+    def test_flat_map_iterable_complete(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(

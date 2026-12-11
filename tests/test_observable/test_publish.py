@@ -62,7 +62,7 @@ class MySubject(Observable[_T], SubjectBase[_T], Generic[_T]):
 
 
 class TestPublish(unittest.TestCase):
-    def test_publish_cold_zip(self):
+    def test_publish_cold_zip(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -76,7 +76,7 @@ class TestPublish(unittest.TestCase):
             on_completed(390),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(ys: Observable[int]) -> Observable[int]:
                 return ys.pipe(
                     ops.zip(ys),
@@ -97,7 +97,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 390)]
 
-    def test_ref_count_connects_on_first(self):
+    def test_ref_count_connects_on_first(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1),
@@ -109,7 +109,7 @@ class TestPublish(unittest.TestCase):
         subject = MySubject[int]()
         conn = ConnectableObservable(xs, subject)
 
-        def create():
+        def create() -> Observable[int]:
             return ops.ref_count()(conn)
 
         res = scheduler.start(create)
@@ -123,7 +123,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert subject.disposed
 
-    def test_ref_count_notconnected(self):
+    def test_ref_count_notconnected(self) -> None:
         disconnected = [False]
         count = [0]
 
@@ -167,7 +167,7 @@ class TestPublish(unittest.TestCase):
         dis3.dispose()
         assert disconnected[0]
 
-    def test_publish_basic(self):
+    def test_publish_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -257,7 +257,7 @@ class TestPublish(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_publish_error(self):
+    def test_publish_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -335,7 +335,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_publish_complete(self):
+    def test_publish_complete(self) -> None:
         connection: list[DisposableBase | None] = [None]
         subscription: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -412,7 +412,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_publish_dispose(self):
+    def test_publish_dispose(self) -> None:
         connection: list[DisposableBase | None] = [None]
         subscription: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -497,7 +497,7 @@ class TestPublish(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_publish_multipleconnections(self):
+    def test_publish_multipleconnections(self) -> None:
         xs = reactivex.never()
         ys = xs.pipe(ops.publish())
         connection1 = ys.connect()
@@ -512,7 +512,7 @@ class TestPublish(unittest.TestCase):
         assert connection1 != connection3
         connection3.dispose()
 
-    def test_publish_lambda_zip_complete(self):
+    def test_publish_lambda_zip_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -531,7 +531,7 @@ class TestPublish(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
@@ -558,7 +558,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_publish_lambda_zip_error(self):
+    def test_publish_lambda_zip_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -578,7 +578,7 @@ class TestPublish(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
@@ -605,7 +605,7 @@ class TestPublish(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_publish_lambda_zip_dispose(self):
+    def test_publish_lambda_zip_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -624,7 +624,7 @@ class TestPublish(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(ops.zip(_xs.pipe(ops.skip(1))), ops.map(sum))
 

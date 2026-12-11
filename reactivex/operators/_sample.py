@@ -27,12 +27,12 @@ def sample_observable(
             if at_end:
                 observer.on_completed()
 
-        def on_next(new_value: _T):
+        def on_next(new_value: _T) -> None:
             nonlocal has_value, value
             has_value = True
             value = new_value
 
-        def on_completed():
+        def on_completed() -> None:
             nonlocal at_end
             at_end = True
 

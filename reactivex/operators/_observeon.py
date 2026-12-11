@@ -51,7 +51,7 @@ def observe_on_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         subscribe_scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         return source.subscribe(
             ObserveOnObserver(scheduler, observer), scheduler=subscribe_scheduler
         )

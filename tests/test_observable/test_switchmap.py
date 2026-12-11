@@ -1,8 +1,10 @@
 import unittest
+from typing import Any
 
-from reactivex import interval
+from reactivex import Observable, interval
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.testing.coldobservable import ColdObservable
 from reactivex.testing.marbles import marbles_testing
 from reactivex.testing.subscription import Subscription
 
@@ -16,7 +18,7 @@ created = ReactiveTest.created
 
 
 class TestSwitchMap(unittest.TestCase):
-    def test_switch_map(self):
+    def test_switch_map(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(300, "a"),
@@ -24,13 +26,13 @@ class TestSwitchMap(unittest.TestCase):
             on_next(500, "c"),
         )
 
-        def create_inner(x: str):
-            def create_changing(j: int):
+        def create_inner(x: str) -> Observable[tuple[int, str]]:
+            def create_changing(j: int) -> tuple[int, str]:
                 return (j, x)
 
             return interval(20).pipe(ops.map(create_changing))
 
-        def create():
+        def create() -> Observable[tuple[int, str]]:
             return xs.pipe(ops.switch_map(project=create_inner))
 
         results = scheduler.start(create, disposed=580)
@@ -52,7 +54,7 @@ class TestSwitchMap(unittest.TestCase):
         ]
         assert xs.subscriptions == [Subscription(200, 580)]
 
-    def test_switch_map_inner_throws(self):
+    def test_switch_map_inner_throws(self) -> None:
         """Inner throwing causes outer to throw"""
         ex = "ex"
         scheduler = TestScheduler()
@@ -75,10 +77,10 @@ class TestSwitchMap(unittest.TestCase):
             ),
         )
 
-        def create_inner(x: int):
+        def create_inner(x: int) -> ColdObservable[str]:
             return sources[x]
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(ops.switch_map(create_inner))
 
         results = scheduler.start(create)
@@ -91,7 +93,7 @@ class TestSwitchMap(unittest.TestCase):
         assert sources[1].subscriptions == [Subscription(400, 520)]
         assert sources[2].subscriptions == []
 
-    def test_switch_map_outer_throws(self):
+    def test_switch_map_outer_throws(self) -> None:
         """Outer throwing unsubscribes from all"""
         ex = "ABC"
         scheduler = TestScheduler()
@@ -111,10 +113,10 @@ class TestSwitchMap(unittest.TestCase):
             on_error(430, ex),
         )
 
-        def create_inner(x: int):
+        def create_inner(x: int) -> ColdObservable[str]:
             return sources[x]
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(ops.switch_map(create_inner))
 
         results = scheduler.start(create)
@@ -126,16 +128,16 @@ class TestSwitchMap(unittest.TestCase):
         assert sources[1].subscriptions == [Subscription(400, 430)]
         assert sources[2].subscriptions == []
 
-    def test_switch_map_no_inner(self):
+    def test_switch_map_no_inner(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_completed(500))
         # Fake inner which should never be subscribed to
         sources = [scheduler.create_cold_observable(on_next(20, 2))]
 
-        def create_inner(_x: int):
+        def create_inner(_x: int) -> ColdObservable[int]:
             return sources.pop(0)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.switch_map(create_inner))
 
         results = scheduler.start(create)
@@ -143,7 +145,7 @@ class TestSwitchMap(unittest.TestCase):
         assert xs.subscriptions == [Subscription(200, 500)]
         assert sources[0].subscriptions == []
 
-    def test_switch_map_inner_completes(self):
+    def test_switch_map_inner_completes(self) -> None:
         """Inner completions do not affect outer"""
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -152,11 +154,11 @@ class TestSwitchMap(unittest.TestCase):
             on_completed(540),
         )
 
-        def create_inner(x: str):
+        def create_inner(x: str) -> Observable[Any]:
             """An observable which will complete after 40 ticks"""
             return interval(20).pipe(ops.map(lambda j: (j, x)), ops.take(2))
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.switch_map(create_inner))
 
         results = scheduler.start(create)
@@ -169,7 +171,7 @@ class TestSwitchMap(unittest.TestCase):
             on_completed(540),  # only outer completion affects
         ]
 
-    def test_switch_map_default_mapper(self):
+    def test_switch_map_default_mapper(self) -> None:
         with marbles_testing(timespan=10) as (start, cold, hot, exp):
             xs = hot(
                 "               ---a---b------c-----",

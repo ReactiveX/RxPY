@@ -19,7 +19,7 @@ class RxException(Exception):
 
 
 class TestConcatMap(unittest.TestCase):
-    def test_concat_map_and_flatten_each_item(self):
+    def test_concat_map_and_flatten_each_item(self) -> None:
         scheduler = TestScheduler()
         e1 = scheduler.create_hot_observable(
             on_next(220, 1),
@@ -34,7 +34,7 @@ class TestConcatMap(unittest.TestCase):
         def create_inner(x: int) -> Observable[int]:
             return e2.pipe(operators.map(lambda i: i * x))
 
-        def test_create():
+        def test_create() -> Observable[int]:
             return e1.pipe(operators.concat_map(create_inner))
 
         results = scheduler.start(test_create)
@@ -57,7 +57,7 @@ class TestConcatMap(unittest.TestCase):
             Subscription(330, 360),
         ]
 
-    def test_concat_map_many_inner_inner_never_completes(self):
+    def test_concat_map_many_inner_inner_never_completes(self) -> None:
         """should concat_ap many outer to many inner, inner never completes"""
         scheduler = TestScheduler()
         e1 = scheduler.create_hot_observable(
@@ -72,7 +72,7 @@ class TestConcatMap(unittest.TestCase):
         def create_inner(x: int) -> Observable[int]:
             return e2.pipe(operators.take(x))
 
-        def test_create():
+        def test_create() -> Observable[int]:
             return e1.pipe(operators.concat_map(create_inner))
 
         results = scheduler.start(test_create)
@@ -88,7 +88,7 @@ class TestConcatMap(unittest.TestCase):
             Subscription(300, 1000),  # unsubs when we dispose of e1 at end of test
         ]
 
-    def test_concat_map_finalize_before_next(self):
+    def test_concat_map_finalize_before_next(self) -> None:
         """should finalize before moving to the next observable"""
         scheduler = TestScheduler()
         e1 = scheduler.create_hot_observable(
@@ -103,7 +103,7 @@ class TestConcatMap(unittest.TestCase):
         def create_inner(x: int) -> Observable[int]:
             return e2.pipe(operators.map(lambda i: i * x))
 
-        def test_create():
+        def test_create() -> Observable[int]:
             return e1.pipe(operators.concat_map(create_inner))
 
         results = scheduler.start(test_create)
@@ -122,7 +122,7 @@ class TestConcatMap(unittest.TestCase):
             Subscription(600, 700),
         ]
 
-    def test_concat_map_inner_errors(self):
+    def test_concat_map_inner_errors(self) -> None:
         """should propagate errors if the mapped inner throws"""
         scheduler = TestScheduler()
         e1 = scheduler.create_cold_observable(
@@ -146,7 +146,7 @@ class TestConcatMap(unittest.TestCase):
         def create_inner(x: int) -> Observable[int]:
             return inners[x]
 
-        def test_create():
+        def test_create() -> Observable[int]:
             return e1.pipe(operators.concat_map(create_inner))
 
         results = scheduler.start(test_create)
@@ -166,7 +166,7 @@ class TestConcatMap(unittest.TestCase):
         ]
         assert e4.subscriptions == []
 
-    def test_concat_map_outer_errors(self):
+    def test_concat_map_outer_errors(self) -> None:
         scheduler = TestScheduler()
         e1 = scheduler.create_hot_observable(
             on_next(210, 2),
@@ -178,7 +178,7 @@ class TestConcatMap(unittest.TestCase):
         def create_inner(x: int) -> Observable[int]:
             return e2.pipe(operators.map(lambda i: i * x))
 
-        def test_create():
+        def test_create() -> Observable[int]:
             return e1.pipe(operators.concat_map(create_inner))
 
         results = scheduler.start(test_create)

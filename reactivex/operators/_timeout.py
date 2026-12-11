@@ -37,7 +37,7 @@ class _TimeoutState(Generic[_T]):
     def create_timer(self) -> None:
         my_id = self.id
 
-        def action(scheduler: abc.SchedulerBase, state: Any = None):
+        def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             self.switched = self.id == my_id
             if self.switched:
                 self.subscription.disposable = self.other.subscribe(

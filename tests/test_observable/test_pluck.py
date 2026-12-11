@@ -13,7 +13,7 @@ created = ReactiveTest.created
 
 
 class TestPluck(unittest.TestCase):
-    def test_pluck_completed(self):
+    def test_pluck_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -40,7 +40,7 @@ class TestPluck(unittest.TestCase):
 
 
 class TestPluckAttr(unittest.TestCase):
-    def test_pluck_attr_completed(self):
+    def test_pluck_attr_completed(self) -> None:
         scheduler = TestScheduler()
 
         class DummyClass:

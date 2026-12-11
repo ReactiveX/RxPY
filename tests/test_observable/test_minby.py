@@ -2,7 +2,7 @@ import unittest
 from collections.abc import Callable
 from typing import Any, NoReturn, cast
 
-from reactivex import Notification
+from reactivex import Notification, Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 from reactivex.typing import Comparer
@@ -32,13 +32,13 @@ def _raise(ex: Exception) -> NoReturn:
 
 
 class TestMinBy(unittest.TestCase):
-    def test_min_by_empty(self):
+    def test_min_by_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, {"key": 1, "value": "z"}), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
@@ -48,7 +48,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_return(self):
+    def test_min_by_return(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, {"key": 1, "value": "z"}),
@@ -56,7 +56,7 @@ class TestMinBy(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
@@ -69,7 +69,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_some(self):
+    def test_min_by_some(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, {"key": 1, "value": "z"}),
@@ -81,7 +81,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
@@ -95,7 +95,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_multiple(self):
+    def test_min_by_multiple(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, {"key": 1, "value": "z"}),
@@ -109,7 +109,7 @@ class TestMinBy(unittest.TestCase):
         ]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
@@ -125,31 +125,31 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_on_error(self):
+    def test_min_by_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"}), on_error(210, ex)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_min_by_never(self):
+    def test_min_by_never(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"})]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
 
         assert res == []
 
-    def test_min_by_comparer_empty(self):
+    def test_min_by_comparer_empty(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"}), on_completed(250)]
 
@@ -163,7 +163,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )
@@ -175,7 +175,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_comparer_return(self):
+    def test_min_by_comparer_return(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, {"key": 1, "value": "z"}),
@@ -193,7 +193,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )
@@ -208,7 +208,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_comparer_some(self):
+    def test_min_by_comparer_some(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, {"key": 1, "value": "z"}),
@@ -228,7 +228,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )
@@ -243,7 +243,7 @@ class TestMinBy(unittest.TestCase):
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 
-    def test_min_by_comparer_on_error(self):
+    def test_min_by_comparer_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"}), on_error(210, ex)]
@@ -257,7 +257,7 @@ class TestMinBy(unittest.TestCase):
 
             return 1
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )
@@ -266,7 +266,7 @@ class TestMinBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_min_by_comparer_never(self):
+    def test_min_by_comparer_never(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, {"key": 1, "value": "z"})]
 
@@ -281,7 +281,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )
@@ -289,7 +289,7 @@ class TestMinBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
         assert res == []
 
-    def test_min_by_mapper_throws(self):
+    def test_min_by_mapper_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs = [
@@ -311,7 +311,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(
                     lambda x: _raise(Exception(ex)), _as_comparer(reverse_comparer)
@@ -321,7 +321,7 @@ class TestMinBy(unittest.TestCase):
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_min_by_comparer_throws(self):
+    def test_min_by_comparer_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs = [
@@ -337,7 +337,7 @@ class TestMinBy(unittest.TestCase):
 
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(
                 ops.min_by(lambda x: x["key"], _as_comparer(reverse_comparer))
             )

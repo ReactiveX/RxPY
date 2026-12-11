@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestDebounce(unittest.TestCase):
-    def test_debounce_timespan_allpass(self):
+    def test_debounce_timespan_allpass(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -29,7 +29,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.debounce(40))
 
         results = scheduler.start(create)
@@ -44,7 +44,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         ]
 
-    def test_debounce_timespan_allpass_error_end(self):
+    def test_debounce_timespan_allpass_error_end(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -59,7 +59,7 @@ class TestDebounce(unittest.TestCase):
             on_error(550, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.debounce(40))
 
         results = scheduler.start(create)
@@ -73,7 +73,7 @@ class TestDebounce(unittest.TestCase):
             on_error(550, ex),
         ]
 
-    def test_debounce_timespan_alldrop(self):
+    def test_debounce_timespan_alldrop(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -87,13 +87,13 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.debounce(60))
 
         results = scheduler.start(create)
         assert results.messages == [on_next(550, 8), on_completed(550)]
 
-    def test_debounce_timespan_alldrop_error_end(self):
+    def test_debounce_timespan_alldrop_error_end(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -108,13 +108,13 @@ class TestDebounce(unittest.TestCase):
             on_error(550, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.debounce(60))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(550, ex)]
 
-    def test_debounce_timespan_some_drop(self):
+    def test_debounce_timespan_some_drop(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -128,7 +128,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.debounce(50))
 
         results = scheduler.start(create)
@@ -140,36 +140,36 @@ class TestDebounce(unittest.TestCase):
             on_completed(600),
         ]
 
-    def test_debounce_empty(self):
+    def test_debounce_empty(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return empty().pipe(_.debounce(10))
 
         results = scheduler.start(create)
 
         assert results.messages == [on_completed(200)]
 
-    def test_debounce_error(self):
+    def test_debounce_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return throw(ex).pipe(_.debounce(10))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_debounce_never(self):
+    def test_debounce_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return never().pipe(_.debounce(10))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_debounce_duration_delay_behavior(self):
+    def test_debounce_duration_delay_behavior(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, -1),
@@ -188,7 +188,7 @@ class TestDebounce(unittest.TestCase):
             scheduler.create_cold_observable(on_next(20, 42), on_next(25, 99)),
         ]
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return ys[x]
 
@@ -211,7 +211,7 @@ class TestDebounce(unittest.TestCase):
         assert ys[3].subscriptions == [subscribe(350, 350 + 20)]
         assert ys[4].subscriptions == [subscribe(400, 400 + 20)]
 
-    def test_debounce_duration_throttle_behavior(self):
+    def test_debounce_duration_throttle_behavior(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, -1),
@@ -230,7 +230,7 @@ class TestDebounce(unittest.TestCase):
             scheduler.create_cold_observable(on_next(20, 42), on_next(25, 99)),
         ]
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return ys[x]
 
@@ -251,7 +251,7 @@ class TestDebounce(unittest.TestCase):
         assert ys[3].subscriptions == [subscribe(350, 400)]
         assert ys[4].subscriptions == [subscribe(400, 400 + 20)]
 
-    def test_debounce_duration_early_completion(self):
+    def test_debounce_duration_early_completion(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, -1),
@@ -270,7 +270,7 @@ class TestDebounce(unittest.TestCase):
             scheduler.create_cold_observable(on_next(20, 42), on_next(25, 99)),
         ]
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return ys[x]
 
@@ -291,7 +291,7 @@ class TestDebounce(unittest.TestCase):
         assert ys[3].subscriptions == [subscribe(350, 400)]
         assert ys[4].subscriptions == [subscribe(400, 410)]
 
-    def test_debounce_duration_inner_error(self):
+    def test_debounce_duration_inner_error(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -302,7 +302,7 @@ class TestDebounce(unittest.TestCase):
         )
         ex = "ex"
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 if x < 4:
                     return scheduler.create_cold_observable(
@@ -322,7 +322,7 @@ class TestDebounce(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 490)]
 
-    def test_debounce_duration_outer_error(self):
+    def test_debounce_duration_outer_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -333,7 +333,7 @@ class TestDebounce(unittest.TestCase):
             on_error(460, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return scheduler.create_cold_observable(
                     on_next(x * 10, "Ignore"), on_next(x * 10 + 5, "Aargh!")
@@ -350,7 +350,7 @@ class TestDebounce(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 460)]
 
-    def test_debounce_duration_mapper_throws(self):
+    def test_debounce_duration_mapper_throws(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -361,7 +361,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 if x < 4:
                     return scheduler.create_cold_observable(
@@ -381,7 +381,7 @@ class TestDebounce(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_debounce_duration_inner_done_delay_behavior(self):
+    def test_debounce_duration_inner_done_delay_behavior(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -391,7 +391,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return scheduler.create_cold_observable(on_completed(x * 10))
 
@@ -407,7 +407,7 @@ class TestDebounce(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 550)]
 
-    def test_debounce_duration_inner_done_throttle_behavior(self):
+    def test_debounce_duration_inner_done_throttle_behavior(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -419,7 +419,7 @@ class TestDebounce(unittest.TestCase):
             on_completed(550),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return scheduler.create_cold_observable(on_completed(x * 10))
 

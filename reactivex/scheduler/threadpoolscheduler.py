@@ -14,7 +14,7 @@ class ThreadPoolScheduler(NewThreadScheduler):
 
         def __init__(
             self, executor: ThreadPoolExecutor, target: typing.StartableTarget
-        ):
+        ) -> None:
             self.executor: ThreadPoolExecutor = executor
             self.target: typing.StartableTarget = target
             self.future: Future[Any] | None = None

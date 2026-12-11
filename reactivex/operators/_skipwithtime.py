@@ -46,7 +46,7 @@ def skip_with_time_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler_: abc.SchedulerBase | None = None,
-    ):
+    ) -> CompositeDisposable:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
         open = [False]
 
@@ -55,7 +55,7 @@ def skip_with_time_(
 
         t = _scheduler.schedule_relative(duration, action)
 
-        def on_next(x: _T):
+        def on_next(x: _T) -> None:
             if open[0]:
                 observer.on_next(x)
 

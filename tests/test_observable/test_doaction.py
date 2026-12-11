@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestDo(unittest.TestCase):
-    def test_do_should_see_all_values(self):
+    def test_do_should_see_all_values(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -28,7 +28,7 @@ class TestDo(unittest.TestCase):
         i = [0]
         sum = [2 + 3 + 4 + 5]
 
-        def create():
+        def create() -> Observable[int]:
             def action(x: int) -> None:
                 i[0] += 1
                 sum[0] -= x
@@ -40,7 +40,7 @@ class TestDo(unittest.TestCase):
         self.assertEqual(4, i[0])
         self.assertEqual(0, sum[0])
 
-    def test_do_plain_action(self):
+    def test_do_plain_action(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -52,7 +52,7 @@ class TestDo(unittest.TestCase):
         )
         i = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def action(x: int) -> None:
                 i[0] += 1
 
@@ -62,7 +62,7 @@ class TestDo(unittest.TestCase):
 
         self.assertEqual(4, i[0])
 
-    def test_do_next_completed(self):
+    def test_do_next_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -76,7 +76,7 @@ class TestDo(unittest.TestCase):
         sum = [2 + 3 + 4 + 5]
         completed = [False]
 
-        def create():
+        def create() -> Observable[int]:
             def on_next(x: int) -> None:
                 i[0] += 1
                 sum[0] -= x
@@ -92,12 +92,12 @@ class TestDo(unittest.TestCase):
         self.assertEqual(0, sum[0])
         assert completed[0]
 
-    def test_do_next_completed_never(self):
+    def test_do_next_completed_never(self) -> None:
         scheduler = TestScheduler()
         i = [0]
         completed = False
 
-        def create():
+        def create() -> Observable[int]:
             nonlocal completed
 
             def on_next(x: int) -> None:
@@ -116,15 +116,15 @@ class TestDo(unittest.TestCase):
         self.assertEqual(0, i[0])
         assert not completed
 
-    def test_do_action_without_next(self):
+    def test_do_action_without_next(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_completed(250)
         )
         completed = [False]
 
-        def create():
-            def on_completed():
+        def create() -> Observable[int]:
+            def on_completed() -> None:
                 completed[0] = True
 
             return xs.pipe(_.do_action(on_completed=on_completed))

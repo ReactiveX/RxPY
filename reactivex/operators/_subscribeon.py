@@ -41,12 +41,14 @@ def subscribe_on_(
         un-subscriptions happen on the specified scheduler.
     """
 
-    def subscribe(observer: abc.ObserverBase[_T], _: abc.SchedulerBase | None = None):
+    def subscribe(
+        observer: abc.ObserverBase[_T], _: abc.SchedulerBase | None = None
+    ) -> SerialDisposable:
         m = SingleAssignmentDisposable()
         d = SerialDisposable()
         d.disposable = m
 
-        def action(scheduler: abc.SchedulerBase, state: Any | None = None):
+        def action(scheduler: abc.SchedulerBase, state: Any | None = None) -> None:
             d.disposable = ScheduledDisposable(
                 scheduler, source.subscribe(observer, scheduler=scheduler)
             )

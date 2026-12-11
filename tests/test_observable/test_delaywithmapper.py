@@ -18,7 +18,7 @@ created = ReactiveTest.created
 
 class TestDelayWithMapper(unittest.TestCase):
     # Delay with mapper
-    def test_delay_duration_simple1(self):
+    def test_delay_duration_simple1(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -30,7 +30,7 @@ class TestDelayWithMapper(unittest.TestCase):
             on_completed(260),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(x: int) -> Observable[Any]:
                 return scheduler.create_cold_observable(on_next(x, "!"))
 
@@ -48,7 +48,7 @@ class TestDelayWithMapper(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 260)]
 
-    def test_delay_duration_simple2(self):
+    def test_delay_duration_simple2(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -61,7 +61,7 @@ class TestDelayWithMapper(unittest.TestCase):
         )
         ys = scheduler.create_cold_observable(on_next(10, "!"))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.delay_with_mapper(lambda _: ys))
 
         results = scheduler.start(create)
@@ -83,7 +83,7 @@ class TestDelayWithMapper(unittest.TestCase):
             subscribe(250, 260),
         ]
 
-    def test_delay_duration_simple3(self):
+    def test_delay_duration_simple3(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -96,7 +96,7 @@ class TestDelayWithMapper(unittest.TestCase):
         )
         ys = scheduler.create_cold_observable(on_next(100, "!"))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.delay_with_mapper(lambda _: ys))
 
         results = scheduler.start(create)
@@ -118,7 +118,7 @@ class TestDelayWithMapper(unittest.TestCase):
             subscribe(250, 350),
         ]
 
-    def test_delay_duration_simple4_inner_empty(self):
+    def test_delay_duration_simple4_inner_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -131,7 +131,7 @@ class TestDelayWithMapper(unittest.TestCase):
         )
         ys = scheduler.create_cold_observable(on_completed(100))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.delay_with_mapper(lambda _: ys))
 
         results = scheduler.start(create)
@@ -153,7 +153,7 @@ class TestDelayWithMapper(unittest.TestCase):
             subscribe(250, 350),
         ]
 
-    def test_delay_duration_dispose1(self):
+    def test_delay_duration_dispose1(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -166,7 +166,7 @@ class TestDelayWithMapper(unittest.TestCase):
         )
         ys = scheduler.create_cold_observable(on_next(200, "!"))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.delay_with_mapper(lambda _: ys))
 
         results = scheduler.start(create, disposed=425)
@@ -180,14 +180,14 @@ class TestDelayWithMapper(unittest.TestCase):
             subscribe(250, 425),
         ]
 
-    def test_delay_duration_dispose2(self):
+    def test_delay_duration_dispose2(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_next(400, 3), on_completed(500)
         )
         ys = scheduler.create_cold_observable(on_next(50, "!"))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.delay_with_mapper(lambda _: ys))
 
         results = scheduler.start(create, disposed=300)
@@ -229,13 +229,13 @@ class TestDelayWithMapper(unittest.TestCase):
 
         assert captured["scheduler"] is expected
 
-    def test_delay_with_mapper_synchronous_value_and_completion(self):
+    def test_delay_with_mapper_synchronous_value_and_completion(self) -> None:
         self.check_synchronous_duration([0])
 
-    def test_delay_with_mapper_synchronous_multiple_values(self):
+    def test_delay_with_mapper_synchronous_multiple_values(self) -> None:
         self.check_synchronous_duration([0, 1, 2])
 
-    def test_delay_with_mapper_synchronous_empty_duration(self):
+    def test_delay_with_mapper_synchronous_empty_duration(self) -> None:
         self.check_synchronous_duration([])
 
     def check_synchronous_duration(self, signals: list[int]) -> None:
@@ -262,7 +262,7 @@ class TestDelayWithMapper(unittest.TestCase):
         ]
         assert source.subscriptions == [subscribe(200, 230)]
 
-    def test_delay_with_mapper_ignores_error_after_synchronous_signal(self):
+    def test_delay_with_mapper_ignores_error_after_synchronous_signal(self) -> None:
         scheduler = TestScheduler()
         source = scheduler.create_hot_observable(on_next(210, 1), on_completed(220))
 

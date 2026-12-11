@@ -16,7 +16,7 @@ created = ReactiveTest.created
 
 
 class TestBuffer(unittest.TestCase):
-    def test_buffer_simple(self):
+    def test_buffer_simple(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -42,7 +42,7 @@ class TestBuffer(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer(ys))
 
         res = scheduler.start(create=create)
@@ -61,7 +61,7 @@ class TestBuffer(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 590)]
 
-    def test_buffer_closeboundaries(self):
+    def test_buffer_closeboundaries(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -85,7 +85,7 @@ class TestBuffer(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer(ys))
 
         res = scheduler.start(create=create)
@@ -102,7 +102,7 @@ class TestBuffer(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_buffer_throwsource(self):
+    def test_buffer_throwsource(self) -> None:
         ex = "ex"
 
         scheduler = TestScheduler()
@@ -125,7 +125,7 @@ class TestBuffer(unittest.TestCase):
             on_completed(500),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer(ys))
 
         res = scheduler.start(create=create)
@@ -141,7 +141,7 @@ class TestBuffer(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_buffer_throwboundaries(self):
+    def test_buffer_throwboundaries(self) -> None:
         ex = "ex"
 
         scheduler = TestScheduler()
@@ -167,7 +167,7 @@ class TestBuffer(unittest.TestCase):
             on_error(400, ex),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer(ys))
 
         res = scheduler.start(create=create)
@@ -183,7 +183,7 @@ class TestBuffer(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_when_closing_with_empty_observable(self):
+    def test_when_closing_with_empty_observable(self) -> None:
         with marbles_testing(timespan=1.0) as (start, cold, hot, exp):
 
             def closing_mapper() -> Observable[Any]:
@@ -209,7 +209,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_when_closing_only_on_first_item(self):
+    def test_when_closing_only_on_first_item(self) -> None:
         with marbles_testing(timespan=1.0) as (start, cold, hot, exp):
 
             def closing_mapper() -> Observable[Any]:
@@ -234,7 +234,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_when_source_on_error(self):
+    def test_when_source_on_error(self) -> None:
         class TestException(Exception):
             pass
 
@@ -266,7 +266,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_when_closing_on_error(self):
+    def test_when_closing_on_error(self) -> None:
         class TestException(Exception):
             pass
 
@@ -286,7 +286,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_toggle_closing_with_empty_observable(self):
+    def test_toggle_closing_with_empty_observable(self) -> None:
         with marbles_testing(timespan=1.0) as (start, cold, hot, exp):
             lookup: dict[str | float, Any] = {
                 "a": [2, 3],
@@ -313,7 +313,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_toggle_closing_with_only_first_item(self):
+    def test_toggle_closing_with_only_first_item(self) -> None:
         with marbles_testing(timespan=1.0) as (start, cold, hot, exp):
             lookup: dict[str | float, Any] = {
                 "a": [2, 3],
@@ -340,7 +340,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_toggle_source_on_error(self):
+    def test_toggle_source_on_error(self) -> None:
         class TestException(Exception):
             pass
 
@@ -372,7 +372,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_toggle_openings_on_error(self):
+    def test_toggle_openings_on_error(self) -> None:
         class TestException(Exception):
             pass
 
@@ -404,7 +404,7 @@ class TestBuffer(unittest.TestCase):
             results = start(obs)
             assert results == expected
 
-    def test_toggle_closing_mapper_on_error(self):
+    def test_toggle_closing_mapper_on_error(self) -> None:
         class TestException(Exception):
             pass
 

@@ -41,7 +41,7 @@ class TimeInterval:
 
 
 class TestJoin(unittest.TestCase):
-    def test_join_op_normal_i(self):
+    def test_join_op_normal_i(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -71,7 +71,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -111,7 +111,7 @@ class TestJoin(unittest.TestCase):
             on_completed(900),
         ]
 
-    def test_join_op_normal_ii(self):
+    def test_join_op_normal_ii(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -140,7 +140,7 @@ class TestJoin(unittest.TestCase):
             on_completed(990),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -179,7 +179,7 @@ class TestJoin(unittest.TestCase):
             on_completed(910),
         ]
 
-    def test_join_op_normal_iii(self):
+    def test_join_op_normal_iii(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -208,7 +208,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -252,7 +252,7 @@ class TestJoin(unittest.TestCase):
             on_completed(900),
         ]
 
-    def test_join_op_normal_iv(self):
+    def test_join_op_normal_iv(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -280,7 +280,7 @@ class TestJoin(unittest.TestCase):
             on_completed(980),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -320,7 +320,7 @@ class TestJoin(unittest.TestCase):
             on_completed(980),
         ]
 
-    def test_join_op_normal_v(self):
+    def test_join_op_normal_v(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -348,7 +348,7 @@ class TestJoin(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -388,7 +388,7 @@ class TestJoin(unittest.TestCase):
             on_completed(922),
         ]
 
-    def test_join_op_normal_vi(self):
+    def test_join_op_normal_vi(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -417,7 +417,7 @@ class TestJoin(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -457,7 +457,7 @@ class TestJoin(unittest.TestCase):
             on_completed(900),
         ]
 
-    def test_join_op_normal_vii(self):
+    def test_join_op_normal_vii(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, TimeInterval(0, 10)),
@@ -486,7 +486,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -517,7 +517,7 @@ class TestJoin(unittest.TestCase):
             on_next(712, "7man"),
         ]
 
-    def test_join_op_error_i(self):
+    def test_join_op_error_i(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -541,7 +541,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -566,7 +566,7 @@ class TestJoin(unittest.TestCase):
             on_error(310, ex),
         ]
 
-    def test_join_op_error_ii(self):
+    def test_join_op_error_ii(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -594,7 +594,7 @@ class TestJoin(unittest.TestCase):
             on_error(722, ex),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -629,7 +629,7 @@ class TestJoin(unittest.TestCase):
             on_error(722, ex),
         ]
 
-    def test_join_op_error_iii(self):
+    def test_join_op_error_iii(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -659,7 +659,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -701,7 +701,7 @@ class TestJoin(unittest.TestCase):
             on_error(725, ex),
         ]
 
-    def test_join_op_error_iv(self):
+    def test_join_op_error_iv(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -731,7 +731,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
                 return f"{x.value}{y.value}"
@@ -772,7 +772,7 @@ class TestJoin(unittest.TestCase):
             on_error(721, ex),
         ]
 
-    def test_join_op_error_v(self):
+    def test_join_op_error_v(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -802,7 +802,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def left_duration_mapper(x: TimeInterval) -> Observable[Any]:
                 if x.value >= 0:
                     raise Exception(ex)
@@ -826,7 +826,7 @@ class TestJoin(unittest.TestCase):
 
         assert results.messages == [on_error(210, ex)]
 
-    def test_join_op_error_vi(self):
+    def test_join_op_error_vi(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -856,7 +856,7 @@ class TestJoin(unittest.TestCase):
             on_completed(800),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def right_duration_mapper(y: TimeInterval) -> Observable[Any]:
                 if len(y.value) >= 0:
                     raise Exception(ex)
@@ -880,7 +880,7 @@ class TestJoin(unittest.TestCase):
 
         assert results.messages == [on_error(215, ex)]
 
-    def test_join_op_forward_scheduler(self):
+    def test_join_op_forward_scheduler(self) -> None:
         scheduler = TestScheduler()
 
         subscribe_schedulers: dict[str, abc.SchedulerBase | str | None] = {
@@ -923,7 +923,7 @@ class TestJoin(unittest.TestCase):
         duration_x = reactivex.create(cast("Subscription[Any]", subscribe_duration_x))
         duration_y = reactivex.create(cast("Subscription[Any]", subscribe_duration_y))
 
-        def create():
+        def create() -> Observable[tuple[str, str]]:
             return xs.pipe(
                 ops.join(
                     ys,
@@ -938,7 +938,7 @@ class TestJoin(unittest.TestCase):
         assert subscribe_schedulers["duration_x"] is scheduler
         assert subscribe_schedulers["duration_y"] is scheduler
 
-    def test_join_op_forward_scheduler_None(self):
+    def test_join_op_forward_scheduler_None(self) -> None:
         subscribe_schedulers: dict[str, abc.SchedulerBase | str | None] = {
             "x": "unknown",
             "y": "unknown",

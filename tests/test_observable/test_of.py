@@ -15,14 +15,14 @@ created = ReactiveTest.created
 
 
 class TestOf(unittest.TestCase):
-    def test_of(self):
+    def test_of(self) -> None:
         results: list[int] = []
 
         reactivex.of(1, 2, 3, 4, 5).subscribe(results.append)
 
         assert str([1, 2, 3, 4, 5]) == str(results)
 
-    def test_of_empty(self):
+    def test_of_empty(self) -> None:
         results: list[Any] = []
 
         obs: Observable[Any] = reactivex.of()
@@ -30,7 +30,7 @@ class TestOf(unittest.TestCase):
 
         assert len(results) == 0
 
-    def teest_of_with_scheduler(self):
+    def teest_of_with_scheduler(self) -> None:
         scheduler = TestScheduler()
 
         def create() -> Observable[Any]:
@@ -47,7 +47,7 @@ class TestOf(unittest.TestCase):
             on_completed(206),
         ]
 
-    def teest_of_with_scheduler_empty(self):
+    def teest_of_with_scheduler_empty(self) -> None:
         scheduler = TestScheduler()
 
         def create() -> Observable[Any]:

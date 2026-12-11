@@ -26,7 +26,7 @@ def filter_(source: Observable[_T], predicate: Predicate[_T]) -> Observable[_T]:
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None
     ) -> abc.DisposableBase:
-        def on_next(value: _T):
+        def on_next(value: _T) -> None:
             try:
                 should_run = predicate(value)
             except Exception as ex:
@@ -63,10 +63,12 @@ def filter_indexed_(
         A filtered observable sequence.
     """
 
-    def subscribe(observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None):
+    def subscribe(
+        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None
+    ) -> abc.DisposableBase:
         count = 0
 
-        def on_next(value: _T):
+        def on_next(value: _T) -> None:
             nonlocal count
             should_run = True
 

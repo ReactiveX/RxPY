@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -17,11 +18,11 @@ class RxException(Exception):
 
 
 class TestSingleOrDefault(unittest.TestCase):
-    def test_single_or_default_async_empty(self):
+    def test_single_or_default_async_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.single_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -29,13 +30,13 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_next(250, 0), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_single_or_default_async_one(self):
+    def test_single_or_default_async_one(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.single_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -43,13 +44,13 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_next(250, 2), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_single_or_default_async_many(self):
+    def test_single_or_default_async_many(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_next(220, 3), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.single_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -61,12 +62,12 @@ class TestSingleOrDefault(unittest.TestCase):
         assert [on_error(220, predicate)] == res.messages
         assert xs.subscriptions == [subscribe(200, 220)]
 
-    def test_single_or_default_async_error(self):
+    def test_single_or_default_async_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.single_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -74,7 +75,7 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_error(210, ex)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_single_or_default_async_predicate(self):
+    def test_single_or_default_async_predicate(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -85,7 +86,7 @@ class TestSingleOrDefault(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x % 2 == 1
 
@@ -99,11 +100,11 @@ class TestSingleOrDefault(unittest.TestCase):
         assert [on_error(240, predicate)] == res.messages
         assert xs.subscriptions == [subscribe(200, 240)]
 
-    def test_single_or_default_async_predicate_empty(self):
+    def test_single_or_default_async_predicate_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x % 2 == 1
 
@@ -114,7 +115,7 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_next(250, 0), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_single_or_default_async_predicate_one(self):
+    def test_single_or_default_async_predicate_one(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -125,7 +126,7 @@ class TestSingleOrDefault(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x == 4
 
@@ -136,7 +137,7 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_next(250, 4), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_single_or_default_async_predicate_none(self):
+    def test_single_or_default_async_predicate_none(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -147,7 +148,7 @@ class TestSingleOrDefault(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x > 10
 
@@ -158,12 +159,12 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_next(250, 0), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_single_or_default_async_predicate_on_error(self):
+    def test_single_or_default_async_predicate_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x > 10
 
@@ -174,7 +175,7 @@ class TestSingleOrDefault(unittest.TestCase):
         assert res.messages == [on_error(210, ex)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_single_or_default_async_predicate_throws(self):
+    def test_single_or_default_async_predicate_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -186,7 +187,7 @@ class TestSingleOrDefault(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 if x < 4:
                     return False

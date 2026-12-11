@@ -13,7 +13,7 @@ created = ReactiveTest.created
 
 
 class TestNever(unittest.TestCase):
-    def test_never_basic(self):
+    def test_never_basic(self) -> None:
         scheduler = TestScheduler()
         xs = never()
         results = scheduler.create_observer()

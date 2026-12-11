@@ -148,7 +148,7 @@ class TestBufferWithCount(unittest.TestCase):
         self.assertFalse(other.is_alive())
         self.assertEqual(buffers, [[1], [2]])
 
-    def test_buffer_with_count_basic(self):
+    def test_buffer_with_count_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -163,7 +163,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(ops.buffer_with_count(3, 2), ops.map(lambda x: str(x)))
 
         results = scheduler.start(create)
@@ -177,7 +177,7 @@ class TestBufferWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_buffer_with_count_disposed(self):
+    def test_buffer_with_count_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -192,7 +192,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(ops.buffer_with_count(3, 2), ops.map(lambda x: str(x)))
 
         results = scheduler.start(create, disposed=370)
@@ -203,7 +203,7 @@ class TestBufferWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 370)]
 
-    def test_buffer_count_partial_window(self):
+    def test_buffer_count_partial_window(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -214,7 +214,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(5))
 
         results = scheduler.start(create).messages
@@ -227,7 +227,7 @@ class TestBufferWithCount(unittest.TestCase):
         )
         assert results[1].value.kind == "C" and results[1].time == 250
 
-    def test_buffer_count_full_windows(self):
+    def test_buffer_count_full_windows(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -238,7 +238,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(2))
 
         results = scheduler.start(create).messages
@@ -250,7 +250,7 @@ class TestBufferWithCount(unittest.TestCase):
         assert sequence_equal(results[1].value.value, [4, 5]) and results[1].time == 240
         assert results[2].value.kind == "C" and results[2].time == 250
 
-    def test_buffer_count_full_and_partial_windows(self):
+    def test_buffer_count_full_and_partial_windows(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -261,7 +261,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(3))
 
         results = scheduler.start(create).messages
@@ -275,7 +275,7 @@ class TestBufferWithCount(unittest.TestCase):
         assert sequence_equal(results[1].value.value, [5]) and results[1].time == 250
         assert results[2].value.kind == "C" and results[2].time == 250
 
-    def test_buffer_count_error(self):
+    def test_buffer_count_error(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -286,7 +286,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_error(250, "ex"),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(5))
 
         results = scheduler.start(create).messages
@@ -294,7 +294,7 @@ class TestBufferWithCount(unittest.TestCase):
         assert isinstance(results[0].value, Notification)
         assert results[0].value.kind == "E" and results[0].time == 250
 
-    def test_buffer_count_skip_less(self):
+    def test_buffer_count_skip_less(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -305,7 +305,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(3, 1))
 
         results = scheduler.start(create).messages
@@ -325,7 +325,7 @@ class TestBufferWithCount(unittest.TestCase):
         assert sequence_equal(results[3].value.value, [5]) and results[3].time == 250
         assert results[4].value.kind == "C" and results[4].time == 250
 
-    def test_buffer_count_skip_more(self):
+    def test_buffer_count_skip_more(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -336,7 +336,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[list[int]]:
             return xs.pipe(ops.buffer_with_count(2, 3))
 
         results = scheduler.start(create).messages

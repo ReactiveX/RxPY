@@ -19,7 +19,7 @@ class TestScan(unittest.TestCase):
         scheduler = TestScheduler()
         seed = 42
 
-        def create():
+        def create() -> Observable[int]:
             def func(acc: int, x: int) -> int:
                 return acc + x
 
@@ -33,7 +33,7 @@ class TestScan(unittest.TestCase):
         seed = 42
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.scan(lambda acc, x: acc + x, seed=seed))
 
         results = scheduler.start(create).messages
@@ -51,7 +51,7 @@ class TestScan(unittest.TestCase):
             on_next(150, 1), on_next(220, 2), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.scan(lambda acc, x: acc + x, seed=seed))
 
         results = scheduler.start(create).messages
@@ -98,7 +98,7 @@ class TestScan(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(_.scan(lambda acc, x: acc + x, seed=seed))
 
         results = scheduler.start(create).messages

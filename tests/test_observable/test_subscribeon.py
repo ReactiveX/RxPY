@@ -1,6 +1,6 @@
 import unittest
 
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex import create as rx_create
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestSubscribeOn(unittest.TestCase):
-    def test_subscribe_on_normal(self):
+    def test_subscribe_on_normal(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -23,14 +23,14 @@ class TestSubscribeOn(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.subscribe_on(scheduler))
 
         results = scheduler.start(create)
         assert results.messages == [on_next(210, 2), on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_subscribe_on_error(self):
+    def test_subscribe_on_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         xs = scheduler.create_hot_observable(
@@ -38,7 +38,7 @@ class TestSubscribeOn(unittest.TestCase):
             on_error(210, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.subscribe_on(scheduler))
 
         results = scheduler.start(create)
@@ -46,14 +46,14 @@ class TestSubscribeOn(unittest.TestCase):
         assert results.messages == [on_error(210, ex)]
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_subscribe_on_empty(self):
+    def test_subscribe_on_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.subscribe_on(scheduler))
 
         results = scheduler.start(create)
@@ -61,11 +61,11 @@ class TestSubscribeOn(unittest.TestCase):
         assert results.messages == [on_completed(250)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_subscribe_on_never(self):
+    def test_subscribe_on_never(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.subscribe_on(scheduler))
 
         results = scheduler.start(create)
@@ -73,11 +73,11 @@ class TestSubscribeOn(unittest.TestCase):
         assert results.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_subscribe_on_scheduler_forwarding(self):
+    def test_subscribe_on_scheduler_forwarding(self) -> None:
         scheduler = TestScheduler()
         forwarded_sheduler: abc.SchedulerBase | None = None
 
-        def source():
+        def source() -> Observable[int]:
             def subscribe(
                 observer: abc.ObserverBase[int],
                 _scheduler: abc.SchedulerBase | None = None,
@@ -93,7 +93,7 @@ class TestSubscribeOn(unittest.TestCase):
 
             return rx_create(subscribe)
 
-        def create():
+        def create() -> Observable[int]:
             return source().pipe(ops.subscribe_on(scheduler))
 
         results = scheduler.start(create)

@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -17,7 +18,7 @@ class TestFirst_or_default(unittest.TestCase):
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.first_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -31,7 +32,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_next(150, 1), on_next(210, 2), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.first_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -45,7 +46,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_next(150, 1), on_next(210, 2), on_next(220, 3), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.first_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -58,7 +59,7 @@ class TestFirst_or_default(unittest.TestCase):
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.first_or_default(None, 0))
 
         res = scheduler.start(create=create)
@@ -77,7 +78,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x % 2 == 1
 
@@ -99,7 +100,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x > 10
 
@@ -117,7 +118,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_next(150, 1), on_next(210, 2), on_error(220, ex)
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 return x % 2 == 1
 
@@ -140,7 +141,7 @@ class TestFirst_or_default(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 if x < 4:
                     return False

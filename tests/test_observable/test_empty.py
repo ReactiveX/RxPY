@@ -1,6 +1,7 @@
 import unittest
+from typing import Any
 
-from reactivex import empty
+from reactivex import Observable, empty
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -22,26 +23,26 @@ def _raise(ex: Exception) -> None:
 
 
 class TestEmpty(unittest.TestCase):
-    def test_empty_basic(self):
+    def test_empty_basic(self) -> None:
         scheduler = TestScheduler()
 
-        def factory():
+        def factory() -> Observable[Any]:
             return empty()
 
         results = scheduler.start(factory)
 
         assert results.messages == [on_completed(200)]
 
-    def test_empty_disposed(self):
+    def test_empty_disposed(self) -> None:
         scheduler = TestScheduler()
 
-        def factory():
+        def factory() -> Observable[Any]:
             return empty()
 
         results = scheduler.start(factory, disposed=200)
         assert results.messages == []
 
-    def test_empty_observer_throw_exception(self):
+    def test_empty_observer_throw_exception(self) -> None:
         scheduler = TestScheduler()
         xs = empty()
         xs.subscribe(

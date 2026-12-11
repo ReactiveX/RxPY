@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestFinally(unittest.TestCase):
-    def test_finally_only_called_once_empty(self):
+    def test_finally_only_called_once_empty(self) -> None:
         invasserte_count = [0]
 
         def action() -> None:
@@ -28,7 +28,7 @@ class TestFinally(unittest.TestCase):
         d.dispose()
         self.assertEqual(1, invasserte_count[0])
 
-    def test_finally_empty(self):
+    def test_finally_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
         invasserted = [False]
@@ -44,7 +44,7 @@ class TestFinally(unittest.TestCase):
         assert isinstance(results[0].value, OnCompleted) and results[0].time == 250
         assert invasserted[0]
 
-    def test_finally_return(self):
+    def test_finally_return(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_completed(250)
@@ -67,7 +67,7 @@ class TestFinally(unittest.TestCase):
         assert isinstance(results[1].value, OnCompleted) and results[1].time == 250
         assert invasserted[0]
 
-    def test_finally_on_error(self):
+    def test_finally_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(250, ex))

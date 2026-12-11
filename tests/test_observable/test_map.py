@@ -28,7 +28,7 @@ def _raise(ex: Any) -> NoReturn:
 
 
 class TestSelect(unittest.TestCase):
-    def test_map_throws(self):
+    def test_map_throws(self) -> None:
         def identity(x: Any) -> Any:
             return x
 
@@ -53,7 +53,7 @@ class TestSelect(unittest.TestCase):
         with self.assertRaises(RxException):
             create(subscribe).pipe(map(lambda x: x)).subscribe()
 
-    def test_map_disposeinsidemapper(self):
+    def test_map_disposeinsidemapper(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1), on_next(200, 2), on_next(500, 3), on_next(600, 4)
@@ -82,7 +82,7 @@ class TestSelect(unittest.TestCase):
 
         assert invoked[0] == 3
 
-    def test_map_completed(self):
+    def test_map_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -97,7 +97,7 @@ class TestSelect(unittest.TestCase):
         )
         invoked = [0]
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
@@ -115,7 +115,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [ReactiveTest.subscribe(200, 400)]
         assert invoked[0] == 4
 
-    def test_map_default_mapper(self):
+    def test_map_default_mapper(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -129,7 +129,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             default_mapper: Callable[[Observable[int]], Observable[int]] = map()
             return xs.pipe(default_mapper)
 
@@ -143,7 +143,7 @@ class TestSelect(unittest.TestCase):
         ]
         assert xs.subscriptions == [ReactiveTest.subscribe(200, 400)]
 
-    def test_map_completed_two(self):
+    def test_map_completed_two(self) -> None:
         for _ in range(100):
             scheduler = TestScheduler()
             invoked = [0]
@@ -160,7 +160,7 @@ class TestSelect(unittest.TestCase):
                 on_error(430, "ex"),
             )
 
-            def factory():
+            def factory() -> Observable[int]:
                 def projection(x: int) -> int:
                     invoked[0] += 1
                     return x + 1
@@ -178,7 +178,7 @@ class TestSelect(unittest.TestCase):
             assert xs.subscriptions == [subscribe(200, 400)]
             assert invoked[0] == 4
 
-    def test_map_not_completed(self):
+    def test_map_not_completed(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -189,7 +189,7 @@ class TestSelect(unittest.TestCase):
             on_next(350, 5),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
@@ -206,7 +206,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 1000)]
         assert invoked[0] == 4
 
-    def test_map_error(self):
+    def test_map_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         invoked = [0]
@@ -222,7 +222,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int) -> int:
                 invoked[0] += 1
                 return x + 1
@@ -240,7 +240,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 400)]
         assert invoked[0] == 4
 
-    def test_map_mapper_throws(self):
+    def test_map_mapper_throws(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -256,7 +256,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int) -> int:
                 invoked[0] += 1
                 if invoked[0] == 3:
@@ -271,7 +271,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 290)]
         assert invoked[0] == 3
 
-    def test_map_with_index_throws(self):
+    def test_map_with_index_throws(self) -> abc.DisposableBase | None:
         def identity(x: Any, index: int) -> Any:
             return x
 
@@ -305,7 +305,7 @@ class TestSelect(unittest.TestCase):
         with self.assertRaises(RxException):
             return create(failing_subscribe).pipe(mapper).subscribe()
 
-    def test_map_with_index_dispose_inside_mapper(self):
+    def test_map_with_index_dispose_inside_mapper(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 4), on_next(200, 3), on_next(500, 2), on_next(600, 1)
@@ -332,7 +332,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(0, 500)]
         assert invoked[0] == 3
 
-    def test_map_with_index_completed(self):
+    def test_map_with_index_completed(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -347,7 +347,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
@@ -365,7 +365,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 400)]
         assert invoked[0] == 4
 
-    def test_map_with_index_default_mapper(self):
+    def test_map_with_index_default_mapper(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 5),
@@ -379,7 +379,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             default_mapper: Callable[[Observable[int]], Observable[int]] = map_indexed()
             return xs.pipe(default_mapper)
 
@@ -394,7 +394,7 @@ class TestSelect(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 400)]
 
-    def test_map_with_index_not_completed(self):
+    def test_map_with_index_not_completed(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -405,7 +405,7 @@ class TestSelect(unittest.TestCase):
             on_next(350, 1),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
@@ -422,7 +422,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 1000)]
         assert invoked[0] == 4
 
-    def test_map_with_index_error(self):
+    def test_map_with_index_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         invoked = [0]
@@ -438,7 +438,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 return (x + 1) + (index * 10)
@@ -457,7 +457,7 @@ class TestSelect(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 400)]
         assert invoked[0] == 4
 
-    def test_map_with_index_mapper_throws(self):
+    def test_map_with_index_mapper_throws(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -473,7 +473,7 @@ class TestSelect(unittest.TestCase):
             on_error(430, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[int]:
             def projection(x: int, index: int) -> int:
                 invoked[0] += 1
                 if invoked[0] == 3:

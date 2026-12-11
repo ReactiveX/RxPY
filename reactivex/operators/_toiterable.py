@@ -26,15 +26,15 @@ def to_iterable_(source: Observable[_T]) -> Observable[list[_T]]:
     def subscribe(
         observer: abc.ObserverBase[list[_T]],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         nonlocal source
 
         queue: list[_T] = []
 
-        def on_next(item: _T):
+        def on_next(item: _T) -> None:
             queue.append(item)
 
-        def on_completed():
+        def on_completed() -> None:
             nonlocal queue
             observer.on_next(queue)
             queue = []

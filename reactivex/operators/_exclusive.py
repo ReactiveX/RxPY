@@ -54,7 +54,7 @@ def exclusive_(source: Observable[Observable[_T]]) -> Observable[_T]:
             inner_subscription = SingleAssignmentDisposable()
             g.add(inner_subscription)
 
-            def on_completed_inner():
+            def on_completed_inner() -> None:
                 g.remove(inner_subscription)
                 has_current[0] = False
                 if is_stopped[0] and len(g) == 1:

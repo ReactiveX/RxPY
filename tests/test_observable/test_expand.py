@@ -19,7 +19,7 @@ class RxException(Exception):
 
 
 class TestExpand(unittest.TestCase):
-    def test_expand_empty(self):
+    def test_expand_empty(self) -> None:
         scheduler = TestScheduler()
         xs: HotObservable[int] = scheduler.create_hot_observable(on_completed(300))
 
@@ -36,7 +36,7 @@ class TestExpand(unittest.TestCase):
         assert results.messages == [on_completed(300)]
         assert xs.subscriptions == [subscribe(200, 300)]
 
-    def test_expand_error(self):
+    def test_expand_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         xs: HotObservable[int] = scheduler.create_hot_observable(on_error(300, ex))
@@ -56,7 +56,7 @@ class TestExpand(unittest.TestCase):
         assert results.messages == [on_error(300, ex)]
         assert xs.subscriptions == [subscribe(200, 300)]
 
-    def test_expand_never(self):
+    def test_expand_never(self) -> None:
         scheduler = TestScheduler()
         xs: HotObservable[int] = scheduler.create_hot_observable()
 
@@ -75,7 +75,7 @@ class TestExpand(unittest.TestCase):
         assert results.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_expand_basic(self):
+    def test_expand_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(550, 1), on_next(850, 2), on_completed(950)
@@ -109,7 +109,7 @@ class TestExpand(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 950)]
 
-    def test_expand_on_error(self):
+    def test_expand_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(

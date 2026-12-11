@@ -43,7 +43,7 @@ def skip_until_with_time_(
         def subscribe(
             observer: abc.ObserverBase[_T],
             scheduler_: abc.SchedulerBase | None = None,
-        ):
+        ) -> CompositeDisposable:
             _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
             open = [False]
@@ -56,7 +56,7 @@ def skip_until_with_time_(
                 on_next, observer.on_error, observer.on_completed, scheduler=scheduler_
             )
 
-            def action(scheduler: abc.SchedulerBase, state: Any):
+            def action(scheduler: abc.SchedulerBase, state: Any) -> None:
                 open[0] = True
 
             disp = getattr(_scheduler, scheduler_method)(start_time, action)

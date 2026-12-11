@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestBufferWithCount(unittest.TestCase):
-    def test_buffer_with_time_or_count_basic(self):
+    def test_buffer_with_time_or_count_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(205, 1),
@@ -28,7 +29,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(
                 ops.buffer_with_time_or_count(70, 3),
                 ops.map(lambda x: ",".join([str(a) for a in x])),
@@ -48,7 +49,7 @@ class TestBufferWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_buffer_with_time_or_count_error(self):
+    def test_buffer_with_time_or_count_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -64,7 +65,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(
                 ops.buffer_with_time_or_count(70, 3),
                 ops.map(lambda x: ",".join([str(a) for a in x])),
@@ -82,7 +83,7 @@ class TestBufferWithCount(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_buffer_with_time_or_count_disposed(self):
+    def test_buffer_with_time_or_count_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(205, 1),
@@ -97,7 +98,7 @@ class TestBufferWithCount(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[str]:
             return xs.pipe(
                 ops.buffer_with_time_or_count(70, 3),
                 ops.map(lambda x: ",".join([str(a) for a in x])),

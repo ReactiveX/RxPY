@@ -17,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestWindowWithTime(unittest.TestCase):
-    def test_window_with_time_or_count_basic(self):
+    def test_window_with_time_or_count_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(205, 1),
@@ -60,7 +60,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_window_with_time_or_count_error(self):
+    def test_window_with_time_or_count_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -105,7 +105,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_window_with_time_or_count_disposed(self):
+    def test_window_with_time_or_count_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(205, 1),

@@ -38,7 +38,7 @@ def take_until_with_time_(
     ) -> abc.DisposableBase:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
-        def action(scheduler: abc.SchedulerBase, state: Any = None):
+        def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
             observer.on_completed()
 
         if isinstance(end_time, datetime):

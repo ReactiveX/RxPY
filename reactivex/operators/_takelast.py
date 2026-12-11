@@ -41,7 +41,7 @@ def take_last_(source: Observable[_T], count: int) -> Observable[_T]:
             if len(q) > count:
                 q.pop(0)
 
-        def on_completed():
+        def on_completed() -> None:
             while q:
                 observer.on_next(q.pop(0))
             observer.on_completed()

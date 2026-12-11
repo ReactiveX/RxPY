@@ -17,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestPublishValue(unittest.TestCase):
-    def test_publishwithinitialvalue_basic(self):
+    def test_publishwithinitialvalue_basic(self) -> None:
         subscription: list[DisposableBase | None] = [None]
         connection: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -109,7 +109,7 @@ class TestPublishValue(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_publish_with_initial_value_error(self):
+    def test_publish_with_initial_value_error(self) -> None:
         connection: list[DisposableBase | None] = [None]
         subscription: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -188,7 +188,7 @@ class TestPublishValue(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_publish_with_initial_value_complete(self):
+    def test_publish_with_initial_value_complete(self) -> None:
         connection: list[DisposableBase | None] = [None]
         subscription: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -265,7 +265,7 @@ class TestPublishValue(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_publish_with_initial_value_dispose(self):
+    def test_publish_with_initial_value_dispose(self) -> None:
         connection: list[DisposableBase | None] = [None]
         subscription: list[DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -351,7 +351,7 @@ class TestPublishValue(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_publish_with_initial_value_multiple_connections(self):
+    def test_publish_with_initial_value_multiple_connections(self) -> None:
         xs = reactivex.never()
         ys = xs.pipe(ops.publish_value(1979))
         connection1 = ys.connect()
@@ -364,7 +364,7 @@ class TestPublishValue(unittest.TestCase):
         connection3 = ys.connect()
         assert connection1 != connection3
 
-    def test_publish_with_initial_value_lambda_zip_complete(self):
+    def test_publish_with_initial_value_lambda_zip_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -383,7 +383,7 @@ class TestPublishValue(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
@@ -411,7 +411,7 @@ class TestPublishValue(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_publish_with_initial_value_lambda_zip_error(self):
+    def test_publish_with_initial_value_lambda_zip_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -431,7 +431,7 @@ class TestPublishValue(unittest.TestCase):
             on_error(600, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),
@@ -459,7 +459,7 @@ class TestPublishValue(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_publish_with_initial_value_lambda_zip_dispose(self):
+    def test_publish_with_initial_value_lambda_zip_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 7),
@@ -478,7 +478,7 @@ class TestPublishValue(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def mapper(_xs: Observable[int]) -> Observable[int]:
                 return _xs.pipe(
                     ops.zip(_xs.pipe(ops.skip(1))),

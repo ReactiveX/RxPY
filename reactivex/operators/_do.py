@@ -109,7 +109,7 @@ def do_after_next(
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        def on_next(value: _T):
+        def on_next(value: _T) -> None:
             try:
                 observer.on_next(value)
                 after_next(value)
@@ -121,7 +121,9 @@ def do_after_next(
     return Observable(subscribe)
 
 
-def do_on_subscribe(source: Observable[Any], on_subscribe: typing.Action):
+def do_on_subscribe(
+    source: Observable[Any], on_subscribe: typing.Action
+) -> Observable[Any]:
     """Invokes an action on subscription.
 
     This can be helpful for debugging, logging, and other side effects
@@ -145,7 +147,9 @@ def do_on_subscribe(source: Observable[Any], on_subscribe: typing.Action):
     return Observable(subscribe)
 
 
-def do_on_dispose(source: Observable[Any], on_dispose: typing.Action):
+def do_on_dispose(
+    source: Observable[Any], on_dispose: typing.Action
+) -> Observable[Any]:
     """Invokes an action on disposal.
 
      This can be helpful for debugging, logging, and other side effects
@@ -176,7 +180,9 @@ def do_on_dispose(source: Observable[Any], on_dispose: typing.Action):
     return Observable(subscribe)
 
 
-def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
+def do_on_terminate(
+    source: Observable[Any], on_terminate: typing.Action
+) -> Observable[Any]:
     """Invokes an action on an on_complete() or on_error() event.
      This can be helpful for debugging, logging, and other side effects
      when completion or an error terminates an operation.
@@ -188,7 +194,7 @@ def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
     def subscribe(
         observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        def on_completed():
+        def on_completed() -> None:
             try:
                 on_terminate()
             except Exception as err:
@@ -196,7 +202,7 @@ def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
             else:
                 observer.on_completed()
 
-        def on_error(exception: Exception):
+        def on_error(exception: Exception) -> None:
             try:
                 on_terminate()
             except Exception as err:
@@ -211,7 +217,9 @@ def do_on_terminate(source: Observable[Any], on_terminate: typing.Action):
     return Observable(subscribe)
 
 
-def do_after_terminate(source: Observable[Any], after_terminate: typing.Action):
+def do_after_terminate(
+    source: Observable[Any], after_terminate: typing.Action
+) -> Observable[Any]:
     """Invokes an action after an on_complete() or on_error() event.
      This can be helpful for debugging, logging, and other side effects
      when completion or an error terminates an operation
@@ -223,7 +231,7 @@ def do_after_terminate(source: Observable[Any], after_terminate: typing.Action):
     def subscribe(
         observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        def on_completed():
+        def on_completed() -> None:
             observer.on_completed()
             try:
                 after_terminate()
@@ -272,7 +280,7 @@ def do_finally(
     """
 
     class OnDispose(abc.DisposableBase):
-        def __init__(self, was_invoked: list[bool]):
+        def __init__(self, was_invoked: list[bool]) -> None:
             self.was_invoked = was_invoked
 
         def dispose(self) -> None:
@@ -294,11 +302,11 @@ def do_finally(
             except Exception as err:
                 observer.on_error(err)
 
-        def on_completed():
+        def on_completed() -> None:
             observer.on_completed()
             run_finally()
 
-        def on_error(exception: Exception):
+        def on_error(exception: Exception) -> None:
             observer.on_error(exception)
             run_finally()
 

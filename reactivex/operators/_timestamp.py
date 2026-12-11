@@ -37,7 +37,9 @@ def timestamp_(
         An observable sequence with timestamp information on values.
     """
 
-    def factory(scheduler_: abc.SchedulerBase | None = None):
+    def factory(
+        scheduler_: abc.SchedulerBase | None = None,
+    ) -> Observable[Timestamp[_T]]:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
         def mapper(value: _T) -> Timestamp[_T]:

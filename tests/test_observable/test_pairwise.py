@@ -16,12 +16,12 @@ created = ReactiveTest.created
 
 
 class TestPairwise(unittest.TestCase):
-    def test_pairwise_empty(self):
+    def test_pairwise_empty(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(on_next(180, 5), on_completed(210))
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create)
@@ -30,14 +30,14 @@ class TestPairwise(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 210)]
 
-    def test_pairwise_single(self):
+    def test_pairwise_single(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
             on_next(180, 5), on_next(210, 4), on_completed(220)
         )
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create)
@@ -45,7 +45,7 @@ class TestPairwise(unittest.TestCase):
         assert results.messages == [on_completed(220)]
         assert xs.subscriptions == [subscribe(200, 220)]
 
-    def test_pairwise_completed(self):
+    def test_pairwise_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -57,7 +57,7 @@ class TestPairwise(unittest.TestCase):
             on_completed(360),
         )
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create)
@@ -71,7 +71,7 @@ class TestPairwise(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 360)]
 
-    def test_pairwise_not_completed(self):
+    def test_pairwise_not_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -82,7 +82,7 @@ class TestPairwise(unittest.TestCase):
             on_next(350, 1),
         )
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create)
@@ -95,7 +95,7 @@ class TestPairwise(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_pairwise_error(self):
+    def test_pairwise_error(self) -> None:
         error = Exception()
         scheduler = TestScheduler()
 
@@ -108,7 +108,7 @@ class TestPairwise(unittest.TestCase):
             on_completed(360),
         )
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create)
@@ -117,7 +117,7 @@ class TestPairwise(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 290)]
 
-    def test_pairwise_disposed(self):
+    def test_pairwise_disposed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -129,7 +129,7 @@ class TestPairwise(unittest.TestCase):
             on_completed(360),
         )
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return xs.pipe(ops.pairwise())
 
         results = scheduler.start(create, disposed=280)

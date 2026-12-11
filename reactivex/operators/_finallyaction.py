@@ -35,7 +35,7 @@ def finally_action_(
                 action()
                 raise
 
-            def dispose():
+            def dispose() -> None:
                 try:
                     subscription.dispose()
                 finally:

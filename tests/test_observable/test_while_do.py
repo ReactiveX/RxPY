@@ -2,7 +2,7 @@ import unittest
 from typing import Any
 
 import reactivex
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex import operators as ops
 from reactivex.disposable import Disposable
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -17,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestWhile(unittest.TestCase):
-    def test_while_always_false(self):
+    def test_while_always_false(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(50, 1),
@@ -27,7 +27,7 @@ class TestWhile(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.while_do(lambda _: False))
 
         results = scheduler.start(create)
@@ -35,7 +35,7 @@ class TestWhile(unittest.TestCase):
         assert results.messages == [on_completed(200)]
         assert xs.subscriptions == []
 
-    def test_while_always_true(self):
+    def test_while_always_true(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(50, 1),
@@ -45,7 +45,7 @@ class TestWhile(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.while_do(lambda _: True))
 
         results = scheduler.start(create)
@@ -71,12 +71,12 @@ class TestWhile(unittest.TestCase):
             subscribe(950, 1000),
         ]
 
-    def test_while_always_true_on_error(self):
+    def test_while_always_true_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(on_error(50, ex))
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.while_do(lambda _: True))
 
         results = scheduler.start(create)
@@ -84,11 +84,11 @@ class TestWhile(unittest.TestCase):
         assert results.messages == [on_error(250, ex)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_while_always_true_infinite(self):
+    def test_while_always_true_infinite(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(on_next(50, 1))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.while_do(lambda _: True))
 
         results = scheduler.start(create)
@@ -96,11 +96,11 @@ class TestWhile(unittest.TestCase):
         assert results.messages == [on_next(250, 1)]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_dowhile_always_true_infinite_with_create(self):
+    def test_dowhile_always_true_infinite_with_create(self) -> None:
         scheduler = TestScheduler()
         n = [0]
 
-        def create():
+        def create() -> Observable[Any]:
             def predicate(x: Any) -> bool:
                 n[0] += 1
                 return n[0] < 100
@@ -121,7 +121,7 @@ class TestWhile(unittest.TestCase):
             on_completed(200)
         ]
 
-    def test_while_sometimes_true(self):
+    def test_while_sometimes_true(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(50, 1),
@@ -132,7 +132,7 @@ class TestWhile(unittest.TestCase):
         )
         n = [0]
 
-        def create():
+        def create() -> Observable[Any]:
             def predicate(x: Any) -> bool:
                 n[0] += 1
                 return n[0] < 3
@@ -154,7 +154,7 @@ class TestWhile(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450), subscribe(450, 700)]
 
-    def test_while_sometimes_throws(self):
+    def test_while_sometimes_throws(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(50, 1),
@@ -166,7 +166,7 @@ class TestWhile(unittest.TestCase):
         n = [0]
         ex = "ex"
 
-        def create():
+        def create() -> Observable[Any]:
             def predicate(x: Any) -> bool:
                 n[0] += 1
                 if n[0] < 3:

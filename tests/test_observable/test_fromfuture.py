@@ -6,7 +6,7 @@ import reactivex
 
 
 class TestFromFuture(unittest.TestCase):
-    def test_future_success(self):
+    def test_future_success(self) -> None:
         loop = asyncio.new_event_loop()
         success = [False, True, False]
 
@@ -30,7 +30,7 @@ class TestFromFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert all(success)
 
-    def test_future_failure(self):
+    def test_future_failure(self) -> None:
         loop = asyncio.new_event_loop()
         success = [True, False, True]
 
@@ -56,7 +56,7 @@ class TestFromFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert all(success)
 
-    def test_future_cancel(self):
+    def test_future_cancel(self) -> None:
         loop = asyncio.new_event_loop()
         success = [True, False, True]
 
@@ -79,7 +79,7 @@ class TestFromFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert all(success)
 
-    def test_future_dispose(self):
+    def test_future_dispose(self) -> None:
         loop = asyncio.new_event_loop()
         success = [True, True, True]
 

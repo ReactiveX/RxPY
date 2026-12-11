@@ -1,5 +1,7 @@
 import unittest
+from typing import Any
 
+from reactivex import Observable
 from reactivex.testing.marbles import marbles_testing
 from reactivex.testing.reactivetest import ReactiveTest
 
@@ -49,7 +51,7 @@ class TestTestContext(unittest.TestCase):
             obs = cold("----", None, None)
             "           012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -61,7 +63,7 @@ class TestTestContext(unittest.TestCase):
             obs = cold("------|", None, None)
             "           012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -73,7 +75,7 @@ class TestTestContext(unittest.TestCase):
             obs = cold("12--3-|", None, None)
             "           012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -102,7 +104,7 @@ class TestTestContext(unittest.TestCase):
             obs = hot("------", None, None)
             "          012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -114,7 +116,7 @@ class TestTestContext(unittest.TestCase):
             obs = hot("---|", None, None)
             "          012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -128,7 +130,7 @@ class TestTestContext(unittest.TestCase):
             obs = hot("-12--3-|", None, None)
             "          012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -159,7 +161,7 @@ class TestTestContext(unittest.TestCase):
             expected = exp("--3--4--5-|", None, None)
             "               012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -171,7 +173,7 @@ class TestTestContext(unittest.TestCase):
             expected = exp(" 12--3--4--5-|", None, None)
             "                012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)
@@ -183,7 +185,7 @@ class TestTestContext(unittest.TestCase):
             expected = exp(" 12--(3,6.5)----(5,#)", None, None)
             "                012345678901234567890"
 
-            def create():
+            def create() -> Observable[Any]:
                 return obs
 
             results = start(create)

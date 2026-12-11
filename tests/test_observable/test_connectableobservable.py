@@ -62,7 +62,7 @@ class MySubject(Observable[_T], SubjectBase[_T], Generic[_T]):
 
 
 class TestConnectableObservable(unittest.TestCase):
-    def test_connectable_observable_creation(self):
+    def test_connectable_observable_creation(self) -> None:
         y = [0]
 
         s2: Subject[int] = Subject()
@@ -77,7 +77,7 @@ class TestConnectableObservable(unittest.TestCase):
         co2.connect()
         self.assertEqual(1, y[0])
 
-    def test_connectable_observable_connected(self):
+    def test_connectable_observable_connected(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -103,7 +103,7 @@ class TestConnectableObservable(unittest.TestCase):
             on_completed(250),
         ]
 
-    def test_connectable_observable_not_connected(self):
+    def test_connectable_observable_not_connected(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -122,7 +122,7 @@ class TestConnectableObservable(unittest.TestCase):
 
         assert res.messages == []
 
-    def test_connectable_observable_disconnected(self):
+    def test_connectable_observable_disconnected(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -144,7 +144,7 @@ class TestConnectableObservable(unittest.TestCase):
 
         assert res.messages == []
 
-    def test_connectable_observable_disconnect_future(self):
+    def test_connectable_observable_disconnect_future(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -166,7 +166,7 @@ class TestConnectableObservable(unittest.TestCase):
 
         assert res.messages == [on_next(210, 1), on_next(220, 2), on_next(230, 3)]
 
-    def test_connectable_observable_multiple_non_overlapped_connections(self):
+    def test_connectable_observable_multiple_non_overlapped_connections(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -271,7 +271,7 @@ class TestConnectableObservable(unittest.TestCase):
             subscribe(275, 295),
         ]
 
-    def test_connectable_observable_forward_scheduler(self):
+    def test_connectable_observable_forward_scheduler(self) -> None:
         scheduler = TestScheduler()
         subscribe_scheduler: Any = "unknown"
 

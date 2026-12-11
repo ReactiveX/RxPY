@@ -15,7 +15,7 @@ class RxException(Exception):
     pass
 
 
-def test_infinite():
+def test_infinite() -> None:
     subscription: list[DisposableBase | None] = [None]
     subscription1: list[DisposableBase | None] = [None]
     subscription2: list[DisposableBase | None] = [None]
@@ -108,7 +108,7 @@ def test_infinite():
     assert results3.messages == [on_next(940, 11)]
 
 
-def test_finite():
+def test_finite() -> None:
     scheduler = TestScheduler()
     subscription: list[DisposableBase | None] = [None]
     subscription1: list[DisposableBase | None] = [None]
@@ -200,7 +200,7 @@ def test_finite():
     assert results3.messages == [on_completed(900)]
 
 
-def test_error():
+def test_error() -> None:
     s: list[Subject[int] | None] = [None]
     subscription: list[DisposableBase | None] = [None]
     subscription1: list[DisposableBase | None] = [None]
@@ -294,7 +294,7 @@ def test_error():
     assert results3.messages == [on_error(900, ex)]
 
 
-def test_canceled():
+def test_canceled() -> None:
     s: list[Subject[int] | None] = [None]
     subscription: list[DisposableBase | None] = [None]
     subscription1: list[DisposableBase | None] = [None]

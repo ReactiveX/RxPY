@@ -1,6 +1,8 @@
 import unittest
+from typing import Any
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -18,7 +20,7 @@ class RxException(Exception):
 
 
 class TestSample(unittest.TestCase):
-    def test_sample_regular(self):
+    def test_sample_regular(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -31,7 +33,7 @@ class TestSample(unittest.TestCase):
             on_completed(390),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.sample(50))
 
         results = scheduler.start(create)
@@ -43,7 +45,7 @@ class TestSample(unittest.TestCase):
             on_completed(400),
         ]
 
-    def test_sample_error_in_flight(self):
+    def test_sample_error_in_flight(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -56,36 +58,36 @@ class TestSample(unittest.TestCase):
             on_error(330, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.sample(50))
 
         results = scheduler.start(create)
         assert results.messages == [on_next(250, 3), on_next(300, 5), on_error(330, ex)]
 
-    def test_sample_empty(self):
+    def test_sample_empty(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.empty().pipe(ops.sample(0))
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(200)]
 
-    def test_sample_error(self):
+    def test_sample_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.throw(ex).pipe(ops.sample(0))
 
         results = scheduler.start(create)
 
         assert results.messages == [on_error(200, ex)]
 
-    def test_sample_never(self):
+    def test_sample_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.never().pipe(ops.sample(1))
 
         results = scheduler.start(create)

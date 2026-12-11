@@ -22,7 +22,7 @@ class TestMax(unittest.TestCase):
         msgs = [on_next(150, 1), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.max())
 
         res = scheduler.start(create=create).messages
@@ -39,7 +39,7 @@ class TestMax(unittest.TestCase):
         msgs = [on_next(150, 1), on_next(210, 2), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.max())
 
         res = scheduler.start(create=create).messages
@@ -56,7 +56,7 @@ class TestMax(unittest.TestCase):
         ]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.max())
 
         res = scheduler.start(create=create).messages
@@ -68,7 +68,7 @@ class TestMax(unittest.TestCase):
         msgs = [on_next(150, 1), on_error(210, ex)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.max())
 
         res = scheduler.start(create=create).messages
@@ -79,7 +79,7 @@ class TestMax(unittest.TestCase):
         msgs = [on_next(150, 1)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.max())
 
         res = scheduler.start(create=create).messages

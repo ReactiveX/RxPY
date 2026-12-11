@@ -4,7 +4,7 @@ from reactivex import operators as ops
 from reactivex.subject import Subject
 
 
-def test_zip_iterable_next_error_uses_error_channel_and_disposes_source():
+def test_zip_iterable_next_error_uses_error_channel_and_disposes_source() -> None:
     error = ValueError("invalid record")
 
     def records() -> Iterator[int]:
@@ -28,7 +28,7 @@ def test_zip_iterable_next_error_uses_error_channel_and_disposes_source():
     assert source.observers == []
 
 
-def test_zip_iterable_iteration_error_can_be_recovered_with_catch():
+def test_zip_iterable_iteration_error_can_be_recovered_with_catch() -> None:
     error = ValueError("invalid record")
 
     def records() -> Iterator[int]:

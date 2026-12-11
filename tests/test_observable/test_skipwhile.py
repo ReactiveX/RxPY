@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler, is_prime
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestSkipWhile(unittest.TestCase):
-    def test_skip_while_complete_before(self):
+    def test_skip_while_complete_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -32,7 +33,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -45,7 +46,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 330)]
         assert invoked[0] == 4
 
-    def test_skip_while_complete_after(self):
+    def test_skip_while_complete_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -63,7 +64,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -82,7 +83,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 6
 
-    def test_skip_while_error_before(self):
+    def test_skip_while_error_before(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -102,7 +103,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -115,7 +116,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 270)]
         assert invoked[0] == 2
 
-    def test_skip_while_error_after(self):
+    def test_skip_while_error_after(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -134,7 +135,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -153,7 +154,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 6
 
-    def test_skip_while_dispose_before(self):
+    def test_skip_while_dispose_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -171,7 +172,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -184,7 +185,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 300)]
         assert invoked[0] == 3
 
-    def test_skip_while_dispose_after(self):
+    def test_skip_while_dispose_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -202,7 +203,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -215,7 +216,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 470)]
         assert invoked[0] == 6
 
-    def test_skip_while_zero(self):
+    def test_skip_while_zero(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -234,7 +235,7 @@ class TestSkipWhile(unittest.TestCase):
         )
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -259,7 +260,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 1
 
-    def test_skip_while_on_error(self):
+    def test_skip_while_on_error(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -278,7 +279,7 @@ class TestSkipWhile(unittest.TestCase):
         ex = "ex"
         invoked = [0]
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 if invoked[0] == 3:
@@ -294,7 +295,7 @@ class TestSkipWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 290)]
         assert invoked[0] == 3
 
-    def test_skip_while_index(self):
+    def test_skip_while_index(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -311,7 +312,7 @@ class TestSkipWhile(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, i: int) -> bool:
                 return i < 5
 

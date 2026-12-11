@@ -17,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestMulticast(unittest.TestCase):
-    def test_multicast_hot_1(self):
+    def test_multicast_hot_1(self) -> None:
         scheduler = TestScheduler()
 
         s: Subject[int] = Subject()
@@ -67,7 +67,7 @@ class TestMulticast(unittest.TestCase):
         assert obv.messages == [on_next(210, 3), on_next(240, 4), on_next(270, 5)]
         assert xs.subscriptions == [subscribe(200, 390)]
 
-    def test_multicast_hot_2(self):
+    def test_multicast_hot_2(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -113,7 +113,7 @@ class TestMulticast(unittest.TestCase):
         assert o.messages == [on_next(210, 3), on_next(240, 4), on_next(270, 5)]
         assert xs.subscriptions == [subscribe(100, 390)]
 
-    def test_multicast_hot_21(self):
+    def test_multicast_hot_21(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -159,7 +159,7 @@ class TestMulticast(unittest.TestCase):
         assert o.messages == [on_next(210, 3), on_next(240, 4), on_next(270, 5)]
         assert xs.subscriptions == [subscribe(100, 390)]
 
-    def test_multicast_hot_3(self):
+    def test_multicast_hot_3(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -217,7 +217,7 @@ class TestMulticast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(100, 300), subscribe(335, 390)]
 
-    def test_multicast_hot_4(self):
+    def test_multicast_hot_4(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -276,7 +276,7 @@ class TestMulticast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(100, 300), subscribe(335, 390)]
 
-    def test_multicast_hot_5(self):
+    def test_multicast_hot_5(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -317,7 +317,7 @@ class TestMulticast(unittest.TestCase):
         assert o.messages == [on_error(400, ex)]
         assert xs.subscriptions == [subscribe(100, 390)]
 
-    def test_multicast_hot_6(self):
+    def test_multicast_hot_6(self) -> None:
         c: list[ConnectableObservable[int] | None] = [None]
         d1: list[abc.DisposableBase | None] = [None]
         d2: list[abc.DisposableBase | None] = [None]
@@ -357,7 +357,7 @@ class TestMulticast(unittest.TestCase):
         assert o.messages == [on_completed(400)]
         assert xs.subscriptions == [subscribe(100, 390)]
 
-    def test_multicast_cold_completed(self):
+    def test_multicast_cold_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -371,7 +371,7 @@ class TestMulticast(unittest.TestCase):
             on_completed(390),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
@@ -394,7 +394,7 @@ class TestMulticast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 390)]
 
-    def test_multicast_cold_error(self):
+    def test_multicast_cold_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -409,7 +409,7 @@ class TestMulticast(unittest.TestCase):
             on_error(390, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
@@ -432,7 +432,7 @@ class TestMulticast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 390)]
 
-    def test_multicast_cold_dispose(self):
+    def test_multicast_cold_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -445,7 +445,7 @@ class TestMulticast(unittest.TestCase):
             on_next(340, 7),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 
@@ -467,7 +467,7 @@ class TestMulticast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_multicast_cold_zip(self):
+    def test_multicast_cold_zip(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(40, 0),
@@ -481,7 +481,7 @@ class TestMulticast(unittest.TestCase):
             on_completed(390),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def subject_factory(scheduler: abc.SchedulerBase | None) -> Subject[int]:
                 return Subject()
 

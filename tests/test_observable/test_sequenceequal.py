@@ -2,6 +2,7 @@ import unittest
 from collections.abc import Callable
 from typing import NoReturn
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -15,7 +16,7 @@ created = ReactiveTest.created
 
 
 class TestSequenceEqual(unittest.TestCase):
-    def test_sequence_equal_equal(self):
+    def test_sequence_equal_equal(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -44,7 +45,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 510)]
         assert ys.subscriptions == [subscribe(200, 720)]
 
-    def test_sequence_equal_equal_sym(self):
+    def test_sequence_equal_equal_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -73,7 +74,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 510)]
         assert ys.subscriptions == [subscribe(200, 720)]
 
-    def test_sequence_equal_not_equal_left(self):
+    def test_sequence_equal_not_equal_left(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -102,7 +103,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 310)]
         assert ys.subscriptions == [subscribe(200, 310)]
 
-    def test_sequence_equal_not_equal_left_sym(self):
+    def test_sequence_equal_not_equal_left_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -131,7 +132,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 310)]
         assert ys.subscriptions == [subscribe(200, 310)]
 
-    def test_sequence_equal_not_equal_right(self):
+    def test_sequence_equal_not_equal_right(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -160,7 +161,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 510)]
         assert ys.subscriptions == [subscribe(200, 510)]
 
-    def test_sequence_equal_not_equal_right_sym(self):
+    def test_sequence_equal_not_equal_right_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -189,7 +190,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 510)]
         assert ys.subscriptions == [subscribe(200, 510)]
 
-    def test_sequence_equal_not_equal_2(self):
+    def test_sequence_equal_not_equal_2(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -226,7 +227,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 490)]
         assert ys.subscriptions == [subscribe(200, 490)]
 
-    def test_sequence_equal_not_equal_2_sym(self):
+    def test_sequence_equal_not_equal_2_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -263,7 +264,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 490)]
         assert ys.subscriptions == [subscribe(200, 490)]
 
-    def test_sequence_equal_not_equal_3(self):
+    def test_sequence_equal_not_equal_3(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -282,7 +283,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 330)]
         assert ys.subscriptions == [subscribe(200, 420)]
 
-    def test_sequence_equal_not_equal_3_sym(self):
+    def test_sequence_equal_not_equal_3_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(110, 1),
@@ -301,7 +302,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 330)]
         assert ys.subscriptions == [subscribe(200, 420)]
 
-    def test_sequence_equal_comparer_throws(self):
+    def test_sequence_equal_comparer_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs1 = [
@@ -316,7 +317,7 @@ class TestSequenceEqual(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs1)
         ys = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[bool]:
             def comparer(a: int, b: int) -> NoReturn:
                 raise Exception(ex)
 
@@ -328,7 +329,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 270)]
         assert ys.subscriptions == [subscribe(200, 270)]
 
-    def test_sequence_equal_comparer_throws_sym(self):
+    def test_sequence_equal_comparer_throws_sym(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         msgs1 = [
@@ -343,7 +344,7 @@ class TestSequenceEqual(unittest.TestCase):
         xs = scheduler.create_hot_observable(msgs1)
         ys = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[bool]:
             def comparer(a: int, b: int) -> NoReturn:
                 raise Exception(ex)
 
@@ -355,7 +356,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 270)]
         assert ys.subscriptions == [subscribe(200, 270)]
 
-    def test_sequence_equal_not_equal_4(self):
+    def test_sequence_equal_not_equal_4(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(250, 1), on_completed(300)]
         msgs2 = [on_next(290, 1), on_next(310, 2), on_completed(350)]
@@ -367,7 +368,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 300)]
         assert ys.subscriptions == [subscribe(200, 310)]
 
-    def test_sequence_equal_not_equal_4_sym(self):
+    def test_sequence_equal_not_equal_4_sym(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(250, 1), on_completed(300)]
         msgs2 = [on_next(290, 1), on_next(310, 2), on_completed(350)]
@@ -379,7 +380,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 300)]
         assert ys.subscriptions == [subscribe(200, 310)]
 
-    def test_sequenceequal_iterable_equal(self):
+    def test_sequenceequal_iterable_equal(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -392,7 +393,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.sequence_equal([3, 4, 5, 6, 7]))
 
         res = scheduler.start(create=create)
@@ -400,7 +401,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(510, True), on_completed(510)]
         assert xs.subscriptions == [subscribe(200, 510)]
 
-    def test_sequenceequal_iterable_notequal_elements(self):
+    def test_sequenceequal_iterable_notequal_elements(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -413,7 +414,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.sequence_equal([3, 4, 9, 6, 7]))
 
         res = scheduler.start(create=create)
@@ -421,7 +422,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(310, False), on_completed(310)]
         assert xs.subscriptions == [subscribe(200, 310)]
 
-    def test_sequenceequal_iterable_comparer_equal(self):
+    def test_sequenceequal_iterable_comparer_equal(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -434,7 +435,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             def comparer(x: int, y: int) -> bool:
                 return x % 2 == y % 2
 
@@ -445,7 +446,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(510, True), on_completed(510)]
         assert xs.subscriptions == [subscribe(200, 510)]
 
-    def test_sequenceequal_iterable_comparer_notequal(self):
+    def test_sequenceequal_iterable_comparer_notequal(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -458,7 +459,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             def comparer(x: int, y: int) -> bool:
                 return x % 2 == y % 2
 
@@ -471,7 +472,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(310, False), on_completed(310)]
         assert xs.subscriptions == [subscribe(200, 310)]
 
-    def test_sequenceequal_iterable_comparer_throws(self):
+    def test_sequenceequal_iterable_comparer_throws(self) -> None:
         def on_error_comparer(value: int, exn: str) -> Callable[[int, int], bool]:
             def comparer(x: int, y: int) -> bool:
                 if x == value:
@@ -494,7 +495,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(
                 ops.sequence_equal([3, 4, 5, 6, 7], on_error_comparer(5, ex))
             )
@@ -504,7 +505,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_error(310, ex)]
         assert xs.subscriptions == [subscribe(200, 310)]
 
-    def test_sequenceequal_iterable_notequal_toolong(self):
+    def test_sequenceequal_iterable_notequal_toolong(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -517,7 +518,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.sequence_equal([3, 4, 5, 6, 7, 8]))
 
         res = scheduler.start(create=create)
@@ -525,7 +526,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(510, False), on_completed(510)]
         assert xs.subscriptions == [subscribe(200, 510)]
 
-    def test_sequenceequal_iterable_notequal_tooshort(self):
+    def test_sequenceequal_iterable_notequal_tooshort(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(110, 1),
@@ -538,7 +539,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_completed(510),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.sequence_equal([3, 4, 5, 6]))
 
         res = scheduler.start(create=create)
@@ -546,7 +547,7 @@ class TestSequenceEqual(unittest.TestCase):
         assert res.messages == [on_next(450, False), on_completed(450)]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_sequenceequal_iterable_on_error(self):
+    def test_sequenceequal_iterable_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -557,7 +558,7 @@ class TestSequenceEqual(unittest.TestCase):
             on_error(310, ex),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.sequence_equal([3, 4]))
 
         res = scheduler.start(create=create)

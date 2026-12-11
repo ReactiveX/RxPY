@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestForIn(unittest.TestCase):
-    def test_for_basic(self):
+    def test_for_basic(self) -> None:
         scheduler = TestScheduler()
 
         def create() -> Observable[Any]:
@@ -43,7 +43,7 @@ class TestForIn(unittest.TestCase):
             on_completed(920),
         ]
 
-    def test_for_throws(self):
+    def test_for_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 

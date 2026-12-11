@@ -1,5 +1,7 @@
 import unittest
+from typing import Any
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestSwitch(unittest.TestCase):
-    def test_switch_data(self):
+    def test_switch_data(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(
@@ -51,7 +53,7 @@ class TestSwitch(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.switch_latest())
 
         results = scheduler.start(create)
@@ -69,7 +71,7 @@ class TestSwitch(unittest.TestCase):
             on_completed(650),
         ]
 
-    def test_switch_inner_throws(self):
+    def test_switch_inner_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -108,7 +110,7 @@ class TestSwitch(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.switch_latest())
 
         results = scheduler.start(create)
@@ -122,7 +124,7 @@ class TestSwitch(unittest.TestCase):
             on_error(450, ex),
         ]
 
-    def test_switch_outer_throws(self):
+    def test_switch_outer_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -151,7 +153,7 @@ class TestSwitch(unittest.TestCase):
             on_error(500, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.switch_latest())
 
         results = scheduler.start(create)
@@ -165,17 +167,17 @@ class TestSwitch(unittest.TestCase):
             on_error(500, ex),
         ]
 
-    def test_switch_no_inner(self):
+    def test_switch_no_inner(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_completed(500))
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.switch_latest())
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(500)]
 
-    def test_switch_inner_completes(self):
+    def test_switch_inner_completes(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(
@@ -193,7 +195,7 @@ class TestSwitch(unittest.TestCase):
             on_completed(540),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.switch_latest())
 
         results = scheduler.start(create)

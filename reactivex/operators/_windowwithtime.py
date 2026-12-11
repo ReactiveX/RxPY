@@ -96,7 +96,7 @@ def window_with_time_(
     def subscribe(
         observer: abc.ObserverBase[Observable[_T]],
         scheduler_: abc.SchedulerBase | None = None,
-    ):
+    ) -> RefCountDisposable:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
         timer_d = SerialDisposable()
@@ -108,13 +108,13 @@ def window_with_time_(
         group_disposable = CompositeDisposable(timer_d)
         ref_count_disposable = RefCountDisposable(group_disposable)
 
-        def create_timer():
+        def create_timer() -> None:
             m = SingleAssignmentDisposable()
             timer_d.disposable = m
             plan = _next_timer_plan(next_span, next_shift, total_time, timeshift)
 
             @synchronized(source.lock)
-            def action(scheduler: abc.SchedulerBase, state: Any = None):
+            def action(scheduler: abc.SchedulerBase, state: Any = None) -> None:
                 _rotate_windows(plan, queue, observer, ref_count_disposable)
                 create_timer()
 

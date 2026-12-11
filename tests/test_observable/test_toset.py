@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestToDict(unittest.TestCase):
-    def test_to_set_completed(self):
+    def test_to_set_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -25,7 +26,7 @@ class TestToDict(unittest.TestCase):
             on_completed(660),
         )
 
-        def create():
+        def create() -> Observable[set[int]]:
             return xs.pipe(ops.to_set())
 
         results = scheduler.start(create)
@@ -33,7 +34,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 660)]
 
-    def test_to_set_error(self):
+    def test_to_set_error(self) -> None:
         error = Exception()
 
         scheduler = TestScheduler()
@@ -53,7 +54,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 660)]
 
-    def test_to_set_disposed(self):
+    def test_to_set_disposed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(

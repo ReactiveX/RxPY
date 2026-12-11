@@ -25,7 +25,7 @@ def _raise(ex: Exception) -> NoReturn:
 
 
 class TestUsing(unittest.TestCase):
-    def test_using_null(self):
+    def test_using_null(self) -> None:
         disp: list[MockDisposable | None] = [None]
         xs: list[ColdObservable[Any] | None] = [None]
         _d: list[abc.DisposableBase | None] = [None]
@@ -34,8 +34,8 @@ class TestUsing(unittest.TestCase):
         dispose_invoked = [0]
         create_invoked = [0]
 
-        def create():
-            def create_resources():
+        def create() -> Observable[Any]:
+            def create_resources() -> None:
                 dispose_invoked[0] += 1
                 disp[0] = None
                 return disp[0]
@@ -60,7 +60,7 @@ class TestUsing(unittest.TestCase):
         assert xs[0].subscriptions == [subscribe(200, 400)]
         assert disp[0] is None
 
-    def test_using_complete(self):
+    def test_using_complete(self) -> None:
         disp: list[MockDisposable | None] = [None]
         xs: list[ColdObservable[Any] | None] = [None]
         _d: list[abc.DisposableBase | None] = [None]
@@ -68,8 +68,8 @@ class TestUsing(unittest.TestCase):
         dispose_invoked = [0]
         create_invoked = [0]
 
-        def create():
-            def create_resource():
+        def create() -> Observable[Any]:
+            def create_resource() -> MockDisposable:
                 dispose_invoked[0] += 1
                 disp[0] = MockDisposable(scheduler)
                 return disp[0]
@@ -95,7 +95,7 @@ class TestUsing(unittest.TestCase):
         assert disp[0] is not None
         disp[0].disposes = [200, 400]
 
-    def test_using_error(self):
+    def test_using_error(self) -> None:
         scheduler = TestScheduler()
         dispose_invoked = [0]
         create_invoked = [0]
@@ -104,8 +104,8 @@ class TestUsing(unittest.TestCase):
         xs: list[ColdObservable[Any] | None] = [None]
         _d: list[abc.DisposableBase | None] = [None]
 
-        def create():
-            def create_resource():
+        def create() -> Observable[Any]:
+            def create_resource() -> MockDisposable:
                 dispose_invoked[0] += 1
                 disp[0] = MockDisposable(scheduler)
                 return disp[0]
@@ -131,7 +131,7 @@ class TestUsing(unittest.TestCase):
         assert disp[0] is not None
         assert disp[0].disposes == [200, 400]
 
-    def test_using_dispose(self):
+    def test_using_dispose(self) -> None:
         disp: list[MockDisposable | None] = [None]
         xs: list[ColdObservable[Any] | None] = [None]
         _d: list[abc.DisposableBase | None] = [None]
@@ -139,8 +139,8 @@ class TestUsing(unittest.TestCase):
         dispose_invoked = [0]
         create_invoked = [0]
 
-        def create():
-            def create_resource():
+        def create() -> Observable[Any]:
+            def create_resource() -> MockDisposable:
                 dispose_invoked[0] += 1
                 disp[0] = MockDisposable(scheduler)
                 return disp[0]
@@ -167,14 +167,14 @@ class TestUsing(unittest.TestCase):
         assert disp[0] is not None
         assert disp[0].disposes == [200, 1000]
 
-    def test_using_throw_resource_mapper(self):
+    def test_using_throw_resource_mapper(self) -> None:
         scheduler = TestScheduler()
         dispose_invoked = [0]
         create_invoked = [0]
         ex = "ex"
 
-        def create():
-            def create_resource():
+        def create() -> Observable[Any]:
+            def create_resource() -> None:
                 dispose_invoked[0] += 1
                 _raise(Exception(ex))
 
@@ -190,15 +190,15 @@ class TestUsing(unittest.TestCase):
         assert 0 == create_invoked[0]
         assert 1 == dispose_invoked[0]
 
-    def test_using_throw_resource_usage(self):
+    def test_using_throw_resource_usage(self) -> None:
         scheduler = TestScheduler()
         dispose_invoked = [0]
         create_invoked = [0]
         disp: list[MockDisposable | None] = [None]
         ex = "ex"
 
-        def create():
-            def create_resource():
+        def create() -> Observable[Any]:
+            def create_resource() -> MockDisposable:
                 dispose_invoked[0] += 1
                 disp[0] = MockDisposable(scheduler)
                 return disp[0]

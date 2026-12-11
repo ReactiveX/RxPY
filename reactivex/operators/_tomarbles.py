@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 
 from reactivex import Observable, abc
@@ -9,7 +10,7 @@ new_thread_scheduler = NewThreadScheduler()
 
 def to_marbles(
     timespan: RelativeTime = 0.1, scheduler: abc.SchedulerBase | None = None
-):
+) -> Callable[[Observable[Any]], Observable[str]]:
     """Convert an observable sequence into a marble diagram string.
 
     The marble string uses ``-`` characters for time passing, item values
@@ -35,13 +36,13 @@ def to_marbles(
         def subscribe(
             observer: abc.ObserverBase[str],
             scheduler: abc.SchedulerBase | None = None,
-        ):
+        ) -> abc.DisposableBase:
             scheduler = scheduler or new_thread_scheduler
 
             result: list[str] = []
             last = scheduler.now
 
-            def add_timespan():
+            def add_timespan() -> None:
                 nonlocal last
 
                 now = scheduler.now
@@ -62,7 +63,7 @@ def to_marbles(
                 observer.on_next("".join(n for n in result))
                 observer.on_completed()
 
-            def on_completed():
+            def on_completed() -> None:
                 add_timespan()
                 result.append("|")
                 observer.on_next("".join(n for n in result))

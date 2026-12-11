@@ -20,7 +20,7 @@ def single_or_default_async_(
             value = cast(_T, default_value)
             seen_value = False
 
-            def on_next(x: _T):
+            def on_next(x: _T) -> None:
                 nonlocal value, seen_value
 
                 if seen_value:
@@ -31,7 +31,7 @@ def single_or_default_async_(
                     value = x
                     seen_value = True
 
-            def on_completed():
+            def on_completed() -> None:
                 if not seen_value and not has_default:
                     observer.on_error(SequenceContainsNoElementsError())
                 else:

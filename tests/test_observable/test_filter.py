@@ -19,7 +19,7 @@ class RxException(Exception):
     pass
 
 
-def test_is_prime():
+def test_is_prime() -> None:
     assert not is_prime(1)
     assert is_prime(2)
     assert is_prime(3)
@@ -29,7 +29,7 @@ def test_is_prime():
 
 
 class TestFilter(unittest.TestCase):
-    def test_filter_complete(self):
+    def test_filter_complete(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -69,7 +69,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_true(self):
+    def test_filter_true(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -110,7 +110,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_false(self):
+    def test_filter_false(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -141,7 +141,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_dispose(self):
+    def test_filter_dispose(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -159,7 +159,7 @@ class TestFilter(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -171,7 +171,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 400)]
         assert invoked[0] == 5
 
-    def test_filter_error(self):
+    def test_filter_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -193,7 +193,7 @@ class TestFilter(unittest.TestCase):
             on_completed(630),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x)
@@ -212,7 +212,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_on_error(self):
+    def test_filter_on_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -234,7 +234,7 @@ class TestFilter(unittest.TestCase):
             on_completed(630),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 invoked[0] += 1
                 if x > 5:
@@ -250,7 +250,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 380)]
         assert invoked[0] == 4
 
-    def test_filter_dispose_in_predicate(self):
+    def test_filter_dispose_in_predicate(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ys: list[Observable[int] | None] = [None]
@@ -302,7 +302,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 450)]
         assert invoked[0] == 6
 
-    def test_filter_indexed_complete(self):
+    def test_filter_indexed_complete(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -323,7 +323,7 @@ class TestFilter(unittest.TestCase):
             on_completed(630),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
@@ -335,7 +335,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_indexed_true(self):
+    def test_filter_indexed_true(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -353,7 +353,7 @@ class TestFilter(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return True
@@ -376,7 +376,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_indexed_false(self):
+    def test_filter_indexed_false(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -394,7 +394,7 @@ class TestFilter(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return False
@@ -407,7 +407,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_indexed_dispose(self):
+    def test_filter_indexed_dispose(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -425,7 +425,7 @@ class TestFilter(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
@@ -437,7 +437,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 400)]
         assert invoked[0] == 5
 
-    def test_filter_indexed_error(self):
+    def test_filter_indexed_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -459,7 +459,7 @@ class TestFilter(unittest.TestCase):
             on_completed(630),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 return is_prime(x + index * 10)
@@ -472,7 +472,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 600)]
         assert invoked[0] == 9
 
-    def test_filter_indexed_on_error(self):
+    def test_filter_indexed_on_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"
@@ -494,7 +494,7 @@ class TestFilter(unittest.TestCase):
             on_completed(630),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int, index: int) -> bool:
                 invoked[0] += 1
                 if x > 5:
@@ -509,7 +509,7 @@ class TestFilter(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 380)]
         assert invoked[0] == 4
 
-    def test_filter_indexed_dispose_in_predicate(self):
+    def test_filter_indexed_dispose_in_predicate(self) -> None:
         scheduler = TestScheduler()
         ys: list[Observable[int] | None] = [None]
         invoked = [0]

@@ -20,7 +20,7 @@ class RxException(Exception):
     pass
 
 
-def test_infinite():
+def test_infinite() -> None:
     scheduler = TestScheduler()
 
     xs = scheduler.create_hot_observable(
@@ -127,7 +127,7 @@ def test_infinite():
     assert results3.messages == [on_next(900, 10), on_next(940, 11)]
 
 
-def test_infinite2():
+def test_infinite2() -> None:
     scheduler = TestScheduler()
 
     xs = scheduler.create_hot_observable(
@@ -237,7 +237,7 @@ def test_infinite2():
     assert results3.messages == [on_next(900, 10), on_next(940, 11)]
 
 
-def test_finite():
+def test_finite() -> None:
     scheduler = TestScheduler()
 
     xs = scheduler.create_hot_observable(
@@ -343,7 +343,7 @@ def test_finite():
     assert results3.messages == [on_completed(900)]
 
 
-def test_error():
+def test_error() -> None:
     scheduler = TestScheduler()
 
     ex = RxException("ex")
@@ -451,7 +451,7 @@ def test_error():
     assert results3.messages == [on_error(900, ex)]
 
 
-def test_canceled():
+def test_canceled() -> None:
     scheduler = TestScheduler()
 
     xs = scheduler.create_hot_observable(
@@ -539,7 +539,7 @@ def test_canceled():
     assert results3.messages == [on_completed(900)]
 
 
-def test_subject_disposed():
+def test_subject_disposed() -> None:
     scheduler = TestScheduler()
 
     subject: list[ReplaySubject[int] | None] = [None]
@@ -682,7 +682,7 @@ def test_subject_disposed():
     ]
 
 
-def test_replay_subject_dies_out():
+def test_replay_subject_dies_out() -> None:
     scheduler = TestScheduler()
 
     xs = scheduler.create_hot_observable(
