@@ -2168,10 +2168,6 @@ def min_by(
 
 
 @overload
-def multicast() -> Callable[[Observable[_T]], ConnectableObservable[_T]]: ...
-
-
-@overload
 def multicast(
     subject: abc.SubjectBase[_T],
 ) -> Callable[[Observable[_T]], ConnectableObservable[_T]]: ...

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 
 from reactivex import abc, typing
@@ -181,31 +182,59 @@ class MulticastingMixin(Generic[_T]):
             ops.replay(buffer_size, window, mapper=mapper, scheduler=scheduler)
         )
 
+    @overload
+    def multicast(self, subject: abc.SubjectBase[_T]) -> ConnectableObservable[_T]: ...
+
+    @overload
+    def multicast(
+        self,
+        *,
+        subject_factory: Callable[[abc.SchedulerBase | None], abc.SubjectBase[_T]],
+        mapper: typing.Mapper[Observable[_T], Observable[_R]],
+    ) -> Observable[_R]: ...
+
     def multicast(
         self,
         subject: abc.SubjectBase[_T] | None = None,
-    ) -> Observable[_T]:
+        *,
+        subject_factory: Callable[[abc.SchedulerBase | None], abc.SubjectBase[_T]]
+        | None = None,
+        mapper: typing.Mapper[Observable[_T], Observable[_R]] | None = None,
+    ) -> Observable[_R] | ConnectableObservable[_T]:
         """Multicast through a subject.
 
         Multicasts the source sequence notifications through an
-        instantiated subject.
+        instantiated subject, or through a subject created for each
+        subscription and exposed to a mapper function.
 
         Examples:
             Fluent style:
             >>> from reactivex.subject import Subject
             >>> connectable = source.multicast(Subject())
+            >>> result = source.multicast(
+            ...     subject_factory=lambda scheduler: Subject(),
+            ...     mapper=lambda shared: shared.take(5),
+            ... )
 
             Equivalent pipe style:
             >>> from reactivex import operators as ops
             >>> connectable = source.pipe(ops.multicast(Subject()))
 
         Args:
-            subject: The subject to multicast through. If None, creates
-                a new subject.
+            subject: The subject to multicast through. Required unless
+                subject_factory is given.
+            subject_factory: Factory creating an intermediate subject for each
+                subscription, through which the source is multicast to the mapper.
+            mapper: Function receiving the multicasted source. Used with
+                subject_factory.
 
         Returns:
             A connectable observable sequence that upon connection causes
-            the source sequence to push results into the specified subject.
+            the source sequence to push results into the specified subject, or,
+            with a subject_factory, the sequence produced by the mapper.
+
+        Raises:
+            ValueError: If neither a subject nor a subject_factory is given.
 
         See Also:
             - :func:`multicast <reactivex.operators.multicast>`
@@ -214,8 +243,12 @@ class MulticastingMixin(Generic[_T]):
         """
         from reactivex import operators as ops
 
+        if subject_factory is not None:
+            return self._as_observable().pipe(
+                ops.multicast(subject_factory=subject_factory, mapper=mapper)
+            )
         if subject is None:
-            return self._as_observable().pipe(ops.multicast())
+            raise ValueError("multicast: Subject cannot be None")
         return self._as_observable().pipe(ops.multicast(subject))
 
     def ref_count(self) -> Observable[_T]:
