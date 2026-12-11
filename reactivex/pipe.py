@@ -70,10 +70,10 @@ def compose(*operators: Callable[[Any], Any]) -> Callable[[Any], Any]:
     operators gives back the source.
 
     Examples:
-        >>> pipe()(source) == source
-        >>> pipe(f)(source) == f(source)
-        >>> pipe(f, g)(source) == g(f(source))
-        >>> pipe(f, g, h)(source) == h(g(f(source)))
+        >>> compose()(source) == source
+        >>> compose(f)(source) == f(source)
+        >>> compose(f, g)(source) == g(f(source))
+        >>> compose(f, g, h)(source) == h(g(f(source)))
         ...
 
     Returns:
@@ -193,7 +193,7 @@ def pipe(__value: Any, *fns: Callable[[Any], Any]) -> Any:
     function.
 
     Example:
-        >>> pipe(x, fn) == __fn(x)  # Same as x |> fn
+        >>> pipe(x, fn) == fn(x)  # Same as x |> fn
         >>> pipe(x, fn, gn) == gn(fn(x))  # Same as x |> fn |> gn
         ...
     """

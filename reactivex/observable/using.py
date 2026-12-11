@@ -17,7 +17,7 @@ def using_(
     sequence's lifetime.
 
     Example:
-        >>> res = reactivex.using(lambda: AsyncSubject(), lambda: s: s)
+        >>> res = reactivex.using(lambda: AsyncSubject(), lambda s: s)
 
     Args:
         resource_factory: Factory function to obtain a resource object.

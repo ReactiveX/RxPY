@@ -15,8 +15,8 @@ def return_value_(
     There is an alias called 'just'.
 
     Examples:
-        >>> res = return(42)
-        >>> res = return(42, rx.Scheduler.timeout)
+        >>> res = reactivex.return_value(42)
+        >>> res = reactivex.return_value(42, TimeoutScheduler())
 
     Args:
         value: Single element in the resulting observable sequence.

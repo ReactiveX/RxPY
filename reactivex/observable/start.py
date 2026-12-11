@@ -14,12 +14,12 @@ def start_(
 
     Example:
         >>> res = reactivex.start(lambda: pprint('hello'))
-        >>> res = reactivex.start(lambda: pprint('hello'), rx.Scheduler.timeout)
+        >>> res = reactivex.start(lambda: pprint('hello'), TimeoutScheduler())
 
     Args:
         func: Function to run asynchronously.
         scheduler: [Optional] Scheduler to run the function on. If
-            not specified, defaults to Scheduler.timeout.
+            not specified, defaults to the timeout scheduler.
 
     Remarks:
         The function is called immediately, not during the subscription

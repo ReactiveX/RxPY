@@ -71,9 +71,9 @@ def sequence_equal_(
             >>> res = sequence_equal([{ "value": 42 }], lambda x, y: x.value == y.value)
             >>> res = sequence_equal(reactivex.return_value(42))
             >>> res = sequence_equal(
-                reactivex.return_value({ "value": 42 }),
-                lambda x, y: x.value == y.value
-            )
+            ...     reactivex.return_value({ "value": 42 }),
+            ...     lambda x, y: x.value == y.value
+            ... )
 
         Args:
             source: Source observable to compare.
