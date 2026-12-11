@@ -150,7 +150,7 @@ class TestUsing(unittest.TestCase):
                 create_invoked[0] += 1
                 xs[0] = scheduler.create_cold_observable(
                     on_next(100, cast(int, scheduler.clock)),
-                    on_next(1000, cast(int, cast(int, scheduler.clock)) + 1),
+                    on_next(1000, cast(int, scheduler.clock) + 1),
                 )
                 return xs[0]
 

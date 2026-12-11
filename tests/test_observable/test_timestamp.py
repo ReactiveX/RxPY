@@ -21,9 +21,8 @@ class Timestamp:
     def __init__(self, value: int, timestamp: int | datetime) -> None:
         if isinstance(timestamp, datetime):
             delta = timestamp - datetime.fromtimestamp(0, tz=UTC)
-            timestamp = int(
-                delta.seconds
-            )  # FIXME: Must fix when tests run at fraction of seconds.
+            # FIXME: Must fix when tests run at fraction of seconds.
+            timestamp = delta.seconds
 
         self.value = value
         self.timestamp = timestamp

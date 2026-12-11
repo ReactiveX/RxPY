@@ -97,14 +97,22 @@ select = [
     "FURB", # refurb
     "SLOT", # flake8-slots
     "FA", # flake8-future-annotations
+    "DTZ", # flake8-datetimez
+    "T20", # flake8-print
+    "PERF", # perflint
+    "ISC", # flake8-implicit-str-concat
+    "ERA", # eradicate (commented-out code)
 ]
 ignore = [
     "ANN401", # Any is deliberate where element types are unknown
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Test closures are called within the loop iteration that defines them
-"tests/**" = ["B023"]
+# Test closures are called within the loop iteration that defines them.
+# Tests also use naive datetimes and print for debugging, and keep example snippets in comments.
+"tests/**" = ["B023", "DTZ", "T20", "PERF", "ERA"]
+# Sphinx's generated conf.py keeps its option templates as comments.
+"docs/**" = ["ERA"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

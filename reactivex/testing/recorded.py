@@ -14,11 +14,9 @@ class Recorded(Generic[_T]):
         self,
         time: float,
         value: Union[Notification[_T], "OnNextPredicate[_T]", "OnErrorPredicate[_T]"],
-        # comparer: Optional[typing.Comparer[_T]] = None,
     ) -> None:
         self.time = time
         self.value = value
-        # self.comparer = comparer or default_comparer
 
     def __eq__(self, other: Any) -> bool:
         """Returns true if a recorded value matches another recorded value"""

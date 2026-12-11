@@ -1,4 +1,4 @@
-from typing import TypeVar, cast
+from typing import TypeVar
 
 from reactivex import Observable
 from reactivex import operators as ops
@@ -38,10 +38,7 @@ def first_(
     if predicate:
         return source.pipe(ops.filter(predicate), ops.first())
 
-    # first_or_default_async_(False) returns
-    # Callable[[Observable[_T]], Observable[_T]] but the type checker
-    # cannot infer it. This cast is safe - implementation preserves type.
-    return cast(Observable[_T], first_or_default_async_(False)(source))
+    return first_or_default_async_(False)(source)
 
 
 __all__ = ["first_"]
