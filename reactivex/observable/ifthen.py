@@ -12,7 +12,7 @@ _T = TypeVar("_T")
 def if_then_(
     condition: Callable[[], bool],
     then_source: Union[Observable[_T], "AnyFuture[_T]"],
-    else_source: Union[None, Observable[_T], "AnyFuture[_T]"] = None,
+    else_source: Union[Observable[_T], "AnyFuture[_T]", None] = None,
 ) -> Observable[_T]:
     """Determines whether an observable collection contains values.
 

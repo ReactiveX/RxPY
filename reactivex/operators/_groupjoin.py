@@ -68,7 +68,7 @@ class _GroupJoin(Generic[_TLeft, _TRight]):
         try:
             result = (value, add_ref(subject, self.rcd))
         except Exception as e:
-            log.error(f"*** Exception: {e}")
+            log.error("*** Exception: %s", e)
             self.fail(e)
             return
 

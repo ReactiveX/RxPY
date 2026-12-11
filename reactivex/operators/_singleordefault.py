@@ -77,8 +77,7 @@ def single_or_default_(
         return compose(
             ops.filter(predicate), ops.single_or_default(None, default_value)
         )
-    else:
-        return single_or_default_async_(has_default=True, default_value=default_value)
+    return single_or_default_async_(has_default=True, default_value=default_value)
 
 
 __all__ = ["single_or_default_", "single_or_default_async_"]

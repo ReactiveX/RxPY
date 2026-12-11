@@ -175,4 +175,4 @@ def window_when_(
     return Observable(subscribe)
 
 
-__all__ = ["window_", "window_when_", "window_toggle_"]
+__all__ = ["window_", "window_toggle_", "window_when_"]

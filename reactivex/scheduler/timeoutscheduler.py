@@ -1,6 +1,6 @@
 from collections.abc import MutableMapping
 from threading import Lock, Timer
-from typing import TypeVar
+from typing import ClassVar, TypeVar
 from weakref import WeakKeyDictionary
 
 from reactivex import abc, typing
@@ -19,7 +19,7 @@ class TimeoutScheduler(PeriodicScheduler):
     """A scheduler that schedules work via a timed callback."""
 
     _lock = Lock()
-    _global: MutableMapping[type, "TimeoutScheduler"] = WeakKeyDictionary()
+    _global: ClassVar[MutableMapping[type, "TimeoutScheduler"]] = WeakKeyDictionary()
 
     @classmethod
     def singleton(cls) -> "TimeoutScheduler":

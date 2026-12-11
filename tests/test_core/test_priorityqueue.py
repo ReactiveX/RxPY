@@ -13,8 +13,7 @@ class TestItem:
     def __str__(self) -> str:
         if self.label:
             return f"{self.value} ({self.label})"
-        else:
-            return f"{self.value}"
+        return f"{self.value}"
 
     def __repr__(self) -> str:
         return str(self)
@@ -60,7 +59,7 @@ class TestPriorityQueue(unittest.TestCase):
         assert len(p) == 41
         p.remove(10)
         assert len(p) == 40
-        for n in range(len(p)):
+        for _ in range(len(p)):
             p.dequeue()
         assert len(p) == 0
 

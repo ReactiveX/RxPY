@@ -36,7 +36,7 @@ def to_dict_(
         observer: abc.ObserverBase[dict[_TKey, _TValue]],
         scheduler: abc.SchedulerBase | None = None,
     ) -> abc.DisposableBase:
-        m: dict[_TKey, _TValue] = dict()
+        m: dict[_TKey, _TValue] = {}
 
         def on_next(x: _T) -> None:
             try:
@@ -59,7 +59,7 @@ def to_dict_(
         def on_completed() -> None:
             nonlocal m
             observer.on_next(m)
-            m = dict()
+            m = {}
             observer.on_completed()
 
         return source.subscribe(

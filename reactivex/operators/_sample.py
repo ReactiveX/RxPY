@@ -75,10 +75,7 @@ def sample_(
 
     if isinstance(sampler, abc.ObservableBase):
         return sample_observable(source, sampler)
-    else:
-        return sample_observable(
-            source, reactivex.interval(sampler, scheduler=scheduler)
-        )
+    return sample_observable(source, reactivex.interval(sampler, scheduler=scheduler))
 
 
 __all__ = ["sample_"]

@@ -308,8 +308,7 @@ class TestDebounce(unittest.TestCase):
                     return scheduler.create_cold_observable(
                         on_next(x * 10, "Ignore"), on_next(x * 10 + 5, "Aargh!")
                     )
-                else:
-                    return scheduler.create_cold_observable(on_error(x * 10, ex))
+                return scheduler.create_cold_observable(on_error(x * 10, ex))
 
             return xs.pipe(_.throttle_with_mapper(mapper))
 
@@ -367,8 +366,7 @@ class TestDebounce(unittest.TestCase):
                     return scheduler.create_cold_observable(
                         on_next(x * 10, "Ignore"), on_next(x * 10 + 5, "Aargh!")
                     )
-                else:
-                    raise ex
+                raise ex
 
             return xs.pipe(_.throttle_with_mapper(mapper))
 

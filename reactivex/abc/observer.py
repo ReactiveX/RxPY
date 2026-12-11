@@ -46,4 +46,4 @@ class ObserverBase(Generic[_T_in], ABC):
         raise NotImplementedError
 
 
-__all__ = ["ObserverBase", "OnNext", "OnError", "OnCompleted"]
+__all__ = ["ObserverBase", "OnCompleted", "OnError", "OnNext"]

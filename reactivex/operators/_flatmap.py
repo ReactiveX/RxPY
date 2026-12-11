@@ -131,4 +131,4 @@ def flat_map_latest_(
     )
 
 
-__all__ = ["flat_map_", "flat_map_latest_", "flat_map_indexed_"]
+__all__ = ["flat_map_", "flat_map_indexed_", "flat_map_latest_"]

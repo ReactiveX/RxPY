@@ -18,9 +18,9 @@ created = ReactiveTest.created
 
 def test_on_next_ctor_and_props() -> None:
     n = OnNext(42)
-    assert "N" == n.kind
+    assert n.kind == "N"
     assert n.has_value
-    assert 42 == n.value
+    assert n.value == 42
     assert not hasattr(n, "exception")
 
 
@@ -120,14 +120,14 @@ def test_on_next_accept_observer_with_result() -> None:
         return "OK"
 
     def on_error(err: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     # Cast is safe: AcceptObserver intentionally returns values for testing
     res = cast(str, n1.accept(AcceptObserver(on_next, on_error, on_completed)))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_on_next_accept_action() -> None:
@@ -138,10 +138,10 @@ def test_on_next_accept_action() -> None:
         obs[0] = True
 
     def on_error(err: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     n1.accept(on_next, on_error, on_completed)
 
@@ -155,22 +155,22 @@ def test_on_next_accept_action_with_result() -> None:
         return "OK"
 
     def on_error(err: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     # Cast is safe: testing internal behavior where callbacks return values
     res = cast(str, n1.accept(cast(Any, on_next), on_error, on_completed))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_throw_ctor_and_props() -> None:
     e = Exception("e")
     n: OnError[int] = OnError(e)
-    assert "E" == n.kind
+    assert n.kind == "E"
     assert not n.has_value
-    assert "e" == str(n.exception)
+    assert str(n.exception) == "e"
 
 
 def test_throw_equality() -> None:
@@ -218,7 +218,7 @@ def test_throw_accept_observer() -> None:
     obs = CheckOnErrorObserver()
     n1: OnError[Any] = OnError(ex)
     n1.accept(obs)
-    assert "ex" == obs.error
+    assert obs.error == "ex"
 
 
 def test_throw_accept_observer_with_result() -> None:
@@ -226,17 +226,17 @@ def test_throw_accept_observer_with_result() -> None:
     n1: OnError[Any] = OnError(ex)
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(ex: Exception) -> str:
         return "OK"
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     # Cast is safe: AcceptObserver intentionally returns values for testing
     res = cast(str, n1.accept(AcceptObserver(on_next, on_error, on_completed)))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_throw_accept_action() -> None:
@@ -245,13 +245,13 @@ def test_throw_accept_action() -> None:
     n1: OnError[Any] = OnError(ex)
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(ex: Exception) -> None:
         obs[0] = True
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     n1.accept(on_next, on_error, on_completed)
     assert obs[0]
@@ -262,22 +262,22 @@ def test_throw_accept_action_with_result() -> None:
     n1: OnError[Any] = OnError(ex)
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(ex: Exception) -> str:
         return "OK"
 
     def on_completed() -> None:
-        assert False
+        raise AssertionError()
 
     # Cast is safe: testing internal behavior where callbacks return values
     res = cast(str, n1.accept(cast(Any, on_next), cast(Any, on_error), on_completed))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_close_ctor_and_props() -> None:
     n: OnCompleted[int] = OnCompleted()
-    assert "C" == n.kind
+    assert n.kind == "C"
     assert not n.has_value
     assert not hasattr(n, "exception")
 
@@ -326,17 +326,17 @@ def test_close_accept_observer_with_result() -> None:
     n1: OnCompleted[Any] = OnCompleted()
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(err: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> str:
         return "OK"
 
     # Cast is safe: AcceptObserver intentionally returns values for testing
     res = cast(str, n1.accept(AcceptObserver(on_next, on_error, on_completed)))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_close_accept_action() -> None:
@@ -344,10 +344,10 @@ def test_close_accept_action() -> None:
     n1: OnCompleted[Any] = OnCompleted()
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(ex: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> None:
         obs[0] = True
@@ -360,17 +360,17 @@ def test_close_accept_action_with_result() -> None:
     n1: OnCompleted[Any] = OnCompleted()
 
     def on_next(x: Any) -> None:
-        assert False
+        raise AssertionError()
 
     def on_error(ex: Exception) -> None:
-        assert False
+        raise AssertionError()
 
     def on_completed() -> str:
         return "OK"
 
     # Cast is safe: testing internal behavior where callbacks return values
     res = cast(str, n1.accept(cast(Any, on_next), on_error, cast(Any, on_completed)))
-    assert "OK" == res
+    assert res == "OK"
 
 
 def test_to_observable_empty() -> None:

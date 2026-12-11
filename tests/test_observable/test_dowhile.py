@@ -150,8 +150,7 @@ class TestDoWhile(ReactiveTest, unittest.TestCase):
                 n[0] += 1
                 if n[0] < 3:
                     return True
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(ops.do_while(condition))
 

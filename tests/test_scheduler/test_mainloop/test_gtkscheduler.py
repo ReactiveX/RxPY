@@ -18,8 +18,8 @@ except ValueError:
     pytest.skip("GTK 3 is not available", allow_module_level=True)
 
 
-from gi.repository import GLib as _GLib  # noqa: E402, I001  # type: ignore[import-untyped]
-from gi.repository import Gtk as _Gtk  # noqa: E402, I001  # type: ignore[import-untyped]
+from gi.repository import GLib as _GLib  # noqa: E402  # type: ignore[import-untyped]
+from gi.repository import Gtk as _Gtk  # noqa: E402  # type: ignore[import-untyped]
 
 GLib: Any = cast(Any, _GLib)
 Gtk: Any = cast(Any, _Gtk)

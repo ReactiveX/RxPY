@@ -35,7 +35,7 @@ test = [
     "pytest>=8.4.1,<10",
     "coverage>=6.3.2,<8",
     "pytest-xdist>=3.8.0,<4",
-    "ruff>=0.14.0,<1",
+    "ruff>=0.17.7,<1",
     "pyrefly==1.5.2",
     "coveralls>=4.0.2,<5",
     "pre-commit>=4.3.0,<5",
@@ -82,10 +82,29 @@ select = [
     "I",  # isort
     "UP", # pyupgrade
     "ANN", # flake8-annotations
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RET", # flake8-return
+    "PIE", # flake8-pie
+    "RUF", # ruff-specific rules
+    "PGH", # pygrep-hooks
+    "FLY", # flynt
+    "G",  # flake8-logging-format
+    "PLE", # pylint errors
+    "ASYNC", # flake8-async
+    "LOG", # flake8-logging
+    "FURB", # refurb
+    "SLOT", # flake8-slots
+    "FA", # flake8-future-annotations
 ]
 ignore = [
     "ANN401", # Any is deliberate where element types are unknown
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Test closures are called within the loop iteration that defines them
+"tests/**" = ["B023"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

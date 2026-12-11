@@ -127,7 +127,7 @@ class TestTimingOperators:
         # Both should have same number of timestamped values
         assert len(fluent_values) == len(pipe_values) == 3
         # Check that values are the same
-        for f, p in zip(fluent_values, pipe_values):
+        for f, p in zip(fluent_values, pipe_values, strict=True):
             assert f.value == p.value
 
     def test_time_interval_equivalence(self) -> None:
@@ -151,7 +151,7 @@ class TestTimingOperators:
         # Both should have same number of time interval values
         assert len(fluent_values) == len(pipe_values) == 3
         # Check that values are the same
-        for f, p in zip(fluent_values, pipe_values):
+        for f, p in zip(fluent_values, pipe_values, strict=True):
             assert f.value == p.value
 
 

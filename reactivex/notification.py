@@ -132,7 +132,7 @@ class OnNext(Notification[_T]):
         val: Any = self.value
         if isinstance(val, int):
             val = float(val)
-        return f"OnNext({str(val)})"
+        return f"OnNext({val!s})"
 
 
 class OnError(Notification[_T]):
@@ -159,7 +159,7 @@ class OnError(Notification[_T]):
         return observer.on_error(self.exception)
 
     def __str__(self) -> str:
-        return f"OnError({str(self.exception)})"
+        return f"OnError({self.exception!s})"
 
 
 class OnCompleted(Notification[_T]):

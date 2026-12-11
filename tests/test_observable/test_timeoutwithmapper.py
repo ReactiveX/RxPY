@@ -125,8 +125,7 @@ class TestTimeoutWithSelector(unittest.TestCase):
             def mapper(x: int) -> ColdObservable[Any]:
                 if x < 3:
                     return zs
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(ops.timeout_with_mapper(ys, mapper))
 

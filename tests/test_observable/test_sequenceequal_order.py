@@ -14,14 +14,19 @@ def test_comparer_always_receives_source_value_first(
 ) -> None:
     scheduler = TestScheduler()
     left = scheduler.create_hot_observable(
-        *(ReactiveTest.on_next(t, v) for t, v in zip(left_times, ["left:1", "left:2"])),
+        *(
+            ReactiveTest.on_next(t, v)
+            for t, v in zip(left_times, ["left:1", "left:2"], strict=True)
+        ),
         ReactiveTest.on_completed(300),
     )
     right = scheduler.create_hot_observable(
         *(
             ReactiveTest.on_next(t, v)
             for t, v in zip(
-                right_times, ["right:1", "right:2" if matches else "right:3"]
+                right_times,
+                ["right:1", "right:2" if matches else "right:3"],
+                strict=True,
             )
         ),
         ReactiveTest.on_completed(310),

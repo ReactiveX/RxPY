@@ -24,10 +24,7 @@ def sequence_equal(arr1: list[Any], arr2: list[Any]) -> bool:
     if len(arr1) != len(arr2):
         return False
 
-    for i in range(len(arr1)):
-        if arr1[i] != arr2[i]:
-            return False
-    return True
+    return all(arr1[i] == arr2[i] for i in range(len(arr1)))
 
 
 class TestBufferWithCount(unittest.TestCase):
@@ -218,7 +215,7 @@ class TestBufferWithCount(unittest.TestCase):
             return xs.pipe(ops.buffer_with_count(5))
 
         results = scheduler.start(create).messages
-        assert 2 == len(results)
+        assert len(results) == 2
         assert isinstance(results[0].value, Notification)
         assert isinstance(results[1].value, Notification)
         assert (

@@ -30,7 +30,7 @@ class TestStart(unittest.TestCase):
             source = reactivex.start_async(func)
 
             def on_next(x: int) -> None:
-                success[0] = 42 == x
+                success[0] = x == 42
 
             source.subscribe(on_next)
 

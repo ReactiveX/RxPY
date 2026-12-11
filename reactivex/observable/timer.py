@@ -122,8 +122,7 @@ def timer_(
     if isinstance(duetime, datetime):
         if period is None:
             return observable_timer_date(duetime, scheduler)
-        else:
-            return observable_timer_duetime_and_period(duetime, period, scheduler)
+        return observable_timer_duetime_and_period(duetime, period, scheduler)
 
     if period is None:
         return observable_timer_timespan(duetime, scheduler)

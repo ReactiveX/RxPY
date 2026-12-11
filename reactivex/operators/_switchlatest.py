@@ -81,10 +81,7 @@ def switch_latest_(
             inner_subscription.disposable = d
 
             # Check if Future or Observable
-            if is_future(inner_source):
-                obs = from_future(inner_source)
-            else:
-                obs = inner_source
+            obs = from_future(inner_source) if is_future(inner_source) else inner_source
 
             on_next_inner, on_error_inner, on_completed_inner = _inner_handlers(
                 observer, latest, _id, has_latest, is_stopped

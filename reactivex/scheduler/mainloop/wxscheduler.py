@@ -34,7 +34,7 @@ class WxScheduler(PeriodicScheduler):
 
         class Timer(timer_class):
             def __init__(self, callback: typing.Action) -> None:
-                super().__init__()  # type: ignore
+                super().__init__()
                 self.callback = callback
 
             def Notify(self) -> None:
@@ -50,7 +50,7 @@ class WxScheduler(PeriodicScheduler):
         accessing dead wx objects in actions that might be pending.
         """
         for timer in self._timers:
-            timer.Stop()  # type: ignore
+            timer.Stop()
 
     def _wxtimer_schedule(
         self,
@@ -81,13 +81,13 @@ class WxScheduler(PeriodicScheduler):
         timer = self._timer_class(interval)
         # A timer can only be used from the main thread
         if self._wx.IsMainThread():
-            timer.Start(msecs, oneShot=not periodic)  # type: ignore
+            timer.Start(msecs, oneShot=not periodic)
         else:
-            self._wx.CallAfter(timer.Start, msecs, oneShot=not periodic)  # type: ignore
+            self._wx.CallAfter(timer.Start, msecs, oneShot=not periodic)
         self._timers.add(timer)
 
         def dispose() -> None:
-            timer.Stop()  # type: ignore
+            timer.Stop()
             self._timers.remove(timer)
 
         return CompositeDisposable(sad, Disposable(dispose))

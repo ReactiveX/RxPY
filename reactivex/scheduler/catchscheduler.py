@@ -123,7 +123,7 @@ class CatchScheduler(PeriodicScheduler):
             recurring action (best effort).
         """
 
-        schedule_periodic = getattr(self._scheduler, "schedule_periodic")
+        schedule_periodic = getattr(self._scheduler, "schedule_periodic")  # noqa: B009
         if not callable(schedule_periodic):
             raise NotImplementedError
 

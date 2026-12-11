@@ -25,10 +25,7 @@ def while_do_(
             An observable sequence which is repeated as long as the
             condition holds.
         """
-        if is_future(source):
-            obs = reactivex.from_future(source)
-        else:
-            obs = source
+        obs = reactivex.from_future(source) if is_future(source) else source
         it = itertools.takewhile(condition, (obs for _ in infinite()))
         return reactivex.concat_with_iterable(it)
 

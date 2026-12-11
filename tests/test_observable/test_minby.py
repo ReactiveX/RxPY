@@ -42,9 +42,9 @@ class TestMinBy(unittest.TestCase):
             return xs.pipe(ops.min_by(lambda x: x["key"]))
 
         res = scheduler.start(create=create).messages
-        assert 2 == len(res)
+        assert len(res) == 2
         assert isinstance(res[0].value, Notification)
-        assert 0 == len(res[0].value.value)
+        assert len(res[0].value.value) == 0
         assert isinstance(res[1].value, Notification)
         assert res[1].value.kind == "C" and res[1].time == 250
 

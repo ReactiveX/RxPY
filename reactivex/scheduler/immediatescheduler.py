@@ -1,6 +1,6 @@
 from collections.abc import MutableMapping
 from threading import Lock
-from typing import TypeVar
+from typing import ClassVar, TypeVar
 from weakref import WeakKeyDictionary
 
 from reactivex import abc, typing
@@ -20,7 +20,7 @@ class ImmediateScheduler(Scheduler):
     """
 
     _lock = Lock()
-    _global: MutableMapping[type, "ImmediateScheduler"] = WeakKeyDictionary()
+    _global: ClassVar[MutableMapping[type, "ImmediateScheduler"]] = WeakKeyDictionary()
 
     @classmethod
     def singleton(cls) -> "ImmediateScheduler":

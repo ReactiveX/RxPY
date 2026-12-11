@@ -21,12 +21,8 @@ def is_prime(i: int) -> bool:
     if i <= 1:
         return False
 
-    _max = int(math.floor(math.sqrt(i)))
-    for j in range(2, _max + 1):
-        if not i % j:
-            return False
-
-    return True
+    _max = math.floor(math.sqrt(i))
+    return all(i % j for j in range(2, _max + 1))
 
 
 # New predicate tests

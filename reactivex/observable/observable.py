@@ -129,10 +129,8 @@ class Observable(
             Disposable object representing an observer's subscription to
             the observable sequence. Call :code:`.dispose()` on it to unsubscribe.
         """
-        if (
-            isinstance(on_next, abc.ObserverBase)
-            or hasattr(on_next, "on_next")
-            and callable(getattr(on_next, "on_next"))
+        if isinstance(on_next, abc.ObserverBase) or (
+            hasattr(on_next, "on_next") and callable(on_next.on_next)
         ):
             obv = cast(abc.ObserverBase[_T_out], on_next)
             on_next = obv.on_next

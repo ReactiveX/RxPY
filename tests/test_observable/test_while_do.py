@@ -171,8 +171,7 @@ class TestWhile(unittest.TestCase):
                 n[0] += 1
                 if n[0] < 3:
                     return True
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(ops.while_do(predicate))
 

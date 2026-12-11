@@ -74,4 +74,4 @@ class NotSet:
         return "NotSet"
 
 
-__all__ = ["add_ref", "infinite", "alias", "is_future", "NotSet"]
+__all__ = ["NotSet", "add_ref", "alias", "infinite", "is_future"]

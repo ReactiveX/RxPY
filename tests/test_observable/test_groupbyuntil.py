@@ -90,4 +90,4 @@ def test_group_by_until_terminal_notification_can_expire_groups(
     assert len(groups) == expected_count
     if expected_count == 3:
         expected = [] if termination == "element" else [on_next(230, 3)]
-        assert groups[2].messages == expected + [terminal]
+        assert groups[2].messages == [*expected, terminal]

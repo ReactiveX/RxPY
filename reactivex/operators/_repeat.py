@@ -32,10 +32,7 @@ def repeat_(
         sequence repeatedly.
     """
 
-    if repeat_count is None:
-        gen = infinite()
-    else:
-        gen = range(repeat_count)
+    gen = infinite() if repeat_count is None else range(repeat_count)
 
     return reactivex.defer(
         lambda _: reactivex.concat_with_iterable(source for _ in gen)

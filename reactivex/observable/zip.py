@@ -68,7 +68,7 @@ class _ZipSubscription:
             # upstream observable is completed and its queue has length zero
             if any(
                 done
-                for queue, done in zip(self.queues, self.is_completed)
+                for queue, done in zip(self.queues, self.is_completed, strict=False)
                 if len(queue) == 0
             ):
                 self.observer.on_completed()

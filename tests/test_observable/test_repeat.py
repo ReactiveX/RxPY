@@ -153,7 +153,7 @@ class TestRepeat(unittest.TestCase):
         ys = reactivex.throw("ex").pipe(ops.repeat())
         ys.subscribe(lambda ex: _raise(Exception("ex")), scheduler=scheduler2)
 
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(Exception, "ex"):
             scheduler2.start()
 
         scheduler3 = TestScheduler()

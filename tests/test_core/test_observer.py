@@ -75,7 +75,7 @@ def test_to_notifier_forwards() -> None:
     ex = Exception("ex")
     obse = MyObserver()
     obse.to_notifier()(OnError(ex))
-    assert "ex" == obse.has_on_error
+    assert obse.has_on_error == "ex"
 
     obsc = MyObserver()
     obsc.to_notifier()(OnCompleted())
@@ -86,7 +86,7 @@ def test_create_on_next() -> None:
     next = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     res = Observer(on_next)
@@ -102,7 +102,7 @@ def test_create_on_next_has_error() -> None:
     e_: Exception | None = None
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     res: Observer[int] = Observer(on_next)
@@ -112,7 +112,7 @@ def test_create_on_next_has_error() -> None:
 
     try:
         res.on_error(ex)
-        assert False
+        raise AssertionError()
     except Exception as e:
         e_ = e
 
@@ -124,7 +124,7 @@ def test_create_on_next_on_completed() -> None:
     completed = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_completed() -> None:
@@ -149,7 +149,7 @@ def test_create_on_next_close_has_error() -> None:
     completed = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_completed() -> None:
@@ -162,7 +162,7 @@ def test_create_on_next_close_has_error() -> None:
     assert not completed[0]
     try:
         res.on_error(ex)
-        assert False
+        raise AssertionError()
     except Exception as e:
         e_ = e
 
@@ -176,7 +176,7 @@ def test_create_on_next_on_error() -> None:
     error = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_error(e: Exception) -> None:
@@ -200,7 +200,7 @@ def test_create_on_next_throw_hit_completed() -> None:
     error = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_error(e: Exception) -> None:
@@ -225,7 +225,7 @@ def test_create_on_next_throw_close1() -> None:
     completed = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_error(e: Exception) -> None:
@@ -256,7 +256,7 @@ def test_create_on_next_throw_close2() -> None:
     completed = [False]
 
     def on_next(x: int) -> None:
-        assert 42 == x
+        assert x == 42
         next[0] = True
 
     def on_error(e: Exception) -> None:

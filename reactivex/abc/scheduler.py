@@ -150,9 +150,9 @@ class SchedulerBase(ABC):
 
 
 __all__ = [
-    "SchedulerBase",
+    "AbsoluteOrRelativeTime",
     "AbsoluteTime",
     "RelativeTime",
-    "AbsoluteOrRelativeTime",
     "ScheduledAction",
+    "SchedulerBase",
 ]

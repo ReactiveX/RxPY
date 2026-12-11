@@ -72,8 +72,7 @@ def catch_(
     """
     if callable(handler):
         return catch_handler(source, handler)
-    else:
-        return reactivex.catch(source, handler)
+    return reactivex.catch(source, handler)
 
 
 __all__ = ["catch_"]
