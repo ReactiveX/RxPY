@@ -65,10 +65,11 @@ def alias(name: str, doc: str, fun: Callable[_P, _T]) -> Callable[_P, _T]:
 
 
 class NotSet:
-    """Sentinel value."""
+    """Sentinel value.
 
-    def __eq__(self, other: Any) -> bool:
-        return self is other
+    Compares and hashes by identity, so instances can be used in sets and as
+    dictionary keys.
+    """
 
     def __repr__(self) -> str:
         return "NotSet"

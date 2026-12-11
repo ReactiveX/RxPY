@@ -16,8 +16,8 @@ their preferred syntax:
 
 - **Dual syntax support**: Both fluent (method chaining) and functional (pipe)
   styles are now first-class citizens
-- **Full type safety**: Complete type inference in both styles with strict
-  pyright and mypy checking
+- **Full type safety**: Complete type inference in both styles, checked with
+  Pyrefly
 - **Backward compatible**: All existing pipe-based code continues to work
   without any changes
 - **Mix and match**: Fluent and functional styles can be freely combined in
