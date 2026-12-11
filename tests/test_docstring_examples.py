@@ -211,7 +211,9 @@ def test_docstring_examples_run(item: Docstring) -> None:
 
     for example in doctest.DocTestParser().get_examples(item.doc):
         try:
-            exec(compile(example.source, item.name, "exec"), namespace)
+            # A name in angle brackets is not a file, so coverage ignores it.
+            filename = f"<docstring {item.name}>"
+            exec(compile(example.source, filename, "exec"), namespace)
         except Exception as error:
             pytest.fail(
                 f"{item.name}: example failed with {type(error).__name__}: {error}\n"
