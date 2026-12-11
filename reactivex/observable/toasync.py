@@ -19,13 +19,13 @@ def to_async_(
 
     Examples:
         res = reactivex.to_async(lambda x, y: x + y)(4, 3)
-        res = reactivex.to_async(lambda x, y: x + y, Scheduler.timeout)(4, 3)
-        res = reactivex.to_async(lambda x: log.debug(x), Scheduler.timeout)('hello')
+        res = reactivex.to_async(lambda x, y: x + y, TimeoutScheduler())(4, 3)
+        res = reactivex.to_async(lambda x: log.debug(x), TimeoutScheduler())('hello')
 
     Args:
         func: Function to convert to an asynchronous function.
         scheduler: [Optional] Scheduler to run the function on. If not
-            specified, defaults to Scheduler.timeout.
+            specified, defaults to the timeout scheduler.
 
     Returns:
         Aynchronous function.

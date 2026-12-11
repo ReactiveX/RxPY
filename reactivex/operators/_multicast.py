@@ -28,9 +28,9 @@ def multicast_(
     Examples:
         >>> res = multicast(observable)
         >>> res = multicast(
-            subject_factory=lambda scheduler: Subject(),
-            mapper=lambda x: x
-        )
+        ...     subject_factory=lambda scheduler: Subject(),
+        ...     mapper=lambda x: x
+        ... )
 
     Args:
         subject_factory: Factory function to create an intermediate

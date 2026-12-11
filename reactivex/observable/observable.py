@@ -272,7 +272,7 @@ class Observable(
         last value emitted, or throws exception if any error occurred.
 
         Examples:
-            >>> result = run(source)
+            >>> result = source.run()
 
         Raises:
             SequenceContainsNoElementsError: if observable completes

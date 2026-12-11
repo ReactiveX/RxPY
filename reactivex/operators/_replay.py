@@ -29,8 +29,7 @@ def replay_(
     Examples:
         >>> res = replay(buffer_size=3)
         >>> res = replay(buffer_size=3, window=500)
-        >>> res = replay(None, 3, 500)
-        >>> res = replay(lambda x: x.take(6).repeat(), 3, 500)
+        >>> res = replay(mapper=lambda x: x.take(6).repeat(), buffer_size=3, window=500)
 
     Args:
         mapper: [Optional] Selector function which can use the multicasted

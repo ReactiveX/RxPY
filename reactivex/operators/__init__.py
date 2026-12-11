@@ -337,9 +337,9 @@ def buffer_with_time_or_count(
 
     Examples:
         >>> # 5s or 50 items in an array
-        >>> res = source._buffer_with_time_or_count(5.0, 50)
+        >>> res = buffer_with_time_or_count(5.0, 50)
         >>> # 5s or 50 items in an array
-        >>> res = source._buffer_with_time_or_count(5.0, 50, Scheduler.timeout)
+        >>> res = buffer_with_time_or_count(5.0, 50, TimeoutScheduler())
 
     Args:
         timespan: Maximum time length of a buffer.
@@ -772,8 +772,8 @@ def delay_with_mapper(
         >>> res = source.delay_with_mapper(lambda x: reactivex.timer(5.0))
         >>> # with delay and mapper
         >>> res = source.delay_with_mapper(
-            reactivex.timer(2.0), lambda x: reactivex.timer(x)
-        )
+        ...     reactivex.timer(2.0), lambda x: reactivex.timer(x)
+        ... )
 
     Args:
         subscription_delay: [Optional] Sequence indicating the delay
@@ -1188,7 +1188,7 @@ def finally_action(action: typing.Action) -> Callable[[Observable[_T]], Observab
         --1--2--3--4--6-7-|
 
     Example:
-        >>> res = finally_action(lambda: print('sequence ended')
+        >>> res = finally_action(lambda: print('sequence ended'))
 
     Args:
         action: Action to invoke after the source observable sequence
@@ -1403,7 +1403,7 @@ def flat_map(
     sequences into one observable sequence.
 
     Example:
-        >>> flat_map(Observable.of(1, 2, 3))
+        >>> flat_map(reactivex.of(1, 2, 3))
 
     Args:
         mapper: A transform function to apply to each element or an
@@ -1471,7 +1471,7 @@ def flat_map_indexed(
     sequences into one observable sequence.
 
     Example:
-        >>> source.flat_map_indexed(Observable.of(1, 2, 3))
+        >>> source.flat_map_indexed(reactivex.of(1, 2, 3))
 
     Args:
         mapper_indexed: [Optional] A transform function to apply to
@@ -1663,14 +1663,14 @@ def group_by_until(
     Examples:
         >>> group_by_until(lambda x: x.id, None, lambda : reactivex.never())
         >>> group_by_until(
-            lambda x: x.id, lambda x: x.name, lambda grp: reactivex.never()
-        )
+        ...     lambda x: x.id, lambda x: x.name, lambda grp: reactivex.never()
+        ... )
         >>> group_by_until(
-            lambda x: x.id,
-            lambda x: x.name,
-            lambda grp: reactivex.never(),
-            lambda: ReplaySubject()
-        )
+        ...     lambda x: x.id,
+        ...     lambda x: x.name,
+        ...     lambda grp: reactivex.never(),
+        ...     lambda: ReplaySubject()
+        ... )
 
     Args:
         key_mapper: A function to extract the key for each element.
@@ -2198,8 +2198,8 @@ def multicast(
     Examples:
         >>> res = multicast(observable)
         >>> res = multicast(
-            subject_factory=lambda scheduler: Subject(), mapper=lambda x: x
-        )
+        ...     subject_factory=lambda scheduler: Subject(), mapper=lambda x: x
+        ... )
 
     Args:
         subject_factory: Factory function to create an intermediate
@@ -2578,6 +2578,7 @@ def repeat(
     Examples:
         >>> repeated = repeat()
         >>> repeated = repeat(42)
+
     Args:
         repeat_count: Number of times to repeat the sequence. If not
         provided, repeats the sequence indefinitely.
@@ -2631,8 +2632,7 @@ def replay(
     Examples:
         >>> res = replay(buffer_size=3)
         >>> res = replay(buffer_size=3, window=0.5)
-        >>> res = replay(None, 3, 0.5)
-        >>> res = replay(lambda x: x.take(6).repeat(), 3, 0.5)
+        >>> res = replay(mapper=lambda x: x.take(6).repeat(), buffer_size=3, window=0.5)
 
     Args:
         mapper: [Optional] Selector function which can use the
@@ -2780,7 +2780,8 @@ def sequence_equal(
         >>> res = sequence_equal([{ "value": 42 }], lambda x, y: x.value == y.value)
         >>> res = sequence_equal(reactivex.return_value(42))
         >>> res = sequence_equal(
-            reactivex.return_value({ "value": 42 }), lambda x, y: x.value == y.value)
+        ...     reactivex.return_value({ "value": 42 }), lambda x, y: x.value == y.value
+        ... )
 
     Args:
         second: Second observable sequence or iterable to compare.
@@ -3047,7 +3048,7 @@ def skip_until_with_time(
         ------------3--4-------|
 
     Examples:
-        >>> res = skip_until_with_time(datetime())
+        >>> res = skip_until_with_time(datetime(2024, 1, 1))
         >>> res = skip_until_with_time(5.0)
 
     Args:
@@ -3718,8 +3719,9 @@ def take_until_with_time(
         -----1--2--3-----------|
 
     Examples:
-        >>> res = take_until_with_time(dt, [optional scheduler])
-        >>> res = take_until_with_time(5.0, [optional scheduler])
+        >>> res = take_until_with_time(datetime(2024, 1, 1))
+        >>> res = take_until_with_time(5.0)
+        >>> res = take_until_with_time(5.0, scheduler)
 
     Args:
         end_time: Time to stop taking elements from the source
@@ -3973,8 +3975,8 @@ def timeout(
 
     Examples:
         >>> res = timeout(5.0)
-        >>> res = timeout(datetime(), return_value(42))
-        >>> res = timeout(5.0, return_value(42))
+        >>> res = timeout(datetime(2024, 1, 1), reactivex.return_value(42))
+        >>> res = timeout(5.0, reactivex.return_value(42))
 
     Args:
         duetime: Absolute (specified as a datetime object) or relative time
@@ -4005,13 +4007,13 @@ def timeout_with_mapper(
     Examples:
         >>> res = timeout_with_mapper(reactivex.timer(0.5))
         >>> res = timeout_with_mapper(
-            reactivex.timer(0.5), lambda x: reactivex.timer(0.2)
-        )
+        ...     reactivex.timer(0.5), lambda x: reactivex.timer(0.2)
+        ... )
         >>> res = timeout_with_mapper(
-            reactivex.timer(0.5),
-            lambda x: reactivex.timer(0.2),
-            reactivex.return_value(42)
-        )
+        ...     reactivex.timer(0.5),
+        ...     lambda x: reactivex.timer(0.2),
+        ...     reactivex.return_value(42)
+        ... )
 
     Args:
         first_timeout: [Optional] Observable sequence that represents
@@ -4266,7 +4268,7 @@ def window_toggle(
                        +5--6--7|
            +1-|
 
-    >>> res = window(reactivex.interval(0.5), lambda i: reactivex.timer(i))
+    >>> res = window_toggle(reactivex.interval(0.5), lambda i: reactivex.timer(i))
 
     Args:
         openings: Observable sequence whose elements denote the
