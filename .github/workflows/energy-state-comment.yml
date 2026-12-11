@@ -33,19 +33,23 @@ jobs:
 
       # The artifact comes from the pull request's own copy of the report workflow, so
       # a fork controls every byte of it. Nothing in it may choose where the comment
-      # goes: the pull request is looked up from the trusted head SHA of the run.
-      # (`workflow_run.pull_requests` is empty for fork PRs, so it cannot be used.)
+      # goes: the pull request is looked up from the trusted head repository, branch
+      # and SHA of the run. (For fork PRs `workflow_run.pull_requests` is empty, and
+      # `commits/{sha}/pulls` can be too, so neither can be used.)
       - name: Find pull request
         id: pull-request
         if: steps.download.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          number="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" |
+          number="$(gh api --method GET "repos/$REPO/pulls" \
+              -f state=open -f head="$HEAD_OWNER:$HEAD_BRANCH" |
             jq -r --arg sha "$HEAD_SHA" \
-              '[.[] | select(.state == "open" and .head.sha == $sha)] | first | .number // empty')"
+              '[.[] | select(.head.sha == $sha)] | first | .number // empty')"
           case "$number" in
             '' | *[!0-9]*) echo "No open pull request has head $HEAD_SHA."; exit 1 ;;
           esac
