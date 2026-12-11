@@ -1,10 +1,13 @@
 import logging
+from collections import deque
 from collections.abc import Callable
+from threading import Lock
 from typing import NamedTuple, TypeVar
 
 from reactivex import Observable, abc
 from reactivex.disposable import RefCountDisposable, SingleAssignmentDisposable
 from reactivex.internal import ArgumentOutOfRangeException, add_ref, curry_flip
+from reactivex.notification import Notification, OnCompleted, OnError, OnNext
 from reactivex.subject import Subject
 
 log = logging.getLogger("Rx")
@@ -15,6 +18,54 @@ _T = TypeVar("_T")
 def _drain(q: list[Subject[_T]], notify: Callable[[Subject[_T]], None]) -> None:
     while q:
         notify(q.pop(0))
+
+
+def _deliver_pending(
+    take_next: Callable[[], Notification[_T] | None],
+    deliver: Callable[[Notification[_T]], None],
+) -> None:
+    """Finish delivering pending notifications before re-raising the first error."""
+    first_error: BaseException | None = None
+    while (queued := take_next()) is not None:
+        try:
+            deliver(queued)
+        except BaseException as error:
+            if first_error is None:
+                first_error = error
+
+    if first_error is not None:
+        raise first_error
+
+
+def _serialize_notifications(
+    deliver: Callable[[Notification[_T]], None],
+) -> Callable[[Notification[_T]], None]:
+    """Queue reentrant notifications until the current delivery finishes."""
+    pending: deque[Notification[_T]] = deque()
+    lock = Lock()
+    draining = False
+
+    def take_next() -> Notification[_T] | None:
+        nonlocal draining
+        with lock:
+            if pending:
+                return pending.popleft()
+
+            draining = False
+            return None
+
+    def enqueue(notification: Notification[_T]) -> None:
+        nonlocal draining
+        with lock:
+            pending.append(notification)
+            if draining:
+                return
+
+            draining = True
+
+        _deliver_pending(take_next, deliver)
+
+    return enqueue
 
 
 class _WindowSpec(NamedTuple):
@@ -98,8 +149,14 @@ def window_with_count_(
             _drain(q, lambda window: window.on_completed())
             observer.on_completed()
 
+        enqueue = _serialize_notifications(
+            lambda notification: notification.accept(on_next, on_error, on_completed)
+        )
         m.disposable = source.subscribe(
-            on_next, on_error, on_completed, scheduler=scheduler
+            lambda value: enqueue(OnNext(value)),
+            lambda error: enqueue(OnError(error)),
+            lambda: enqueue(OnCompleted()),
+            scheduler=scheduler,
         )
         return refCountDisposable
 

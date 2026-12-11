@@ -1,8 +1,14 @@
+import importlib
+import threading
 import unittest
+from collections import deque
 from typing import Any
+from unittest import mock
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.notification import Notification
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -25,6 +31,123 @@ def sequence_equal(arr1: list[Any], arr2: list[Any]) -> bool:
 
 
 class TestBufferWithCount(unittest.TestCase):
+    def test_buffer_with_count_reentrant_value(self) -> None:
+        for skip, expected in [
+            (1, [[1, 2], [2, 99], [99, 3], [3]]),
+            (2, [[1, 2], [99, 3]]),
+            (3, [[1, 2], [3]]),
+        ]:
+            with self.subTest(skip=skip):
+                source: Subject[int] = Subject()
+                buffers: list[list[int]] = []
+
+                def receive(buffer: list[int]) -> None:
+                    buffers.append(buffer)
+                    if len(buffers) == 1:
+                        source.on_next(99)
+
+                source.pipe(ops.buffer_with_count(2, skip)).subscribe(receive)
+                source.on_next(1)
+                source.on_next(2)
+                source.on_next(3)
+                source.on_completed()
+
+                assert buffers == expected
+
+    def test_buffer_with_count_reentrant_completion(self) -> None:
+        source: Subject[int] = Subject()
+        buffers: list[list[int]] = []
+        completed: list[bool] = []
+
+        def receive(buffer: list[int]) -> None:
+            buffers.append(buffer)
+            if len(buffers) == 1:
+                source.on_next(3)
+                source.on_completed()
+
+        source.pipe(ops.buffer_with_count(2)).subscribe(
+            receive, on_completed=lambda: completed.append(True)
+        )
+        source.on_next(1)
+        source.on_next(2)
+
+        assert buffers == [[1, 2], [3]]
+        assert completed == [True]
+
+    def test_window_with_count_raising_subscriber_drains_queued_value(self) -> None:
+        source: Subject[int] = Subject()
+        values: list[int] = []
+
+        def receive(value: int) -> None:
+            values.append(value)
+            if value == 1:
+                source.on_next(99)
+                raise ValueError("subscriber failed")
+
+        def subscribe_window(window: Observable[int]) -> None:
+            window.subscribe(receive)
+
+        source.pipe(ops.window_with_count(3)).subscribe(subscribe_window)
+        with self.assertRaisesRegex(ValueError, "subscriber failed"):
+            source.on_next(1)
+
+        before_next = values.copy()
+        source.on_next(2)
+
+        self.assertEqual((before_next, values), ([1, 99], [1, 99, 2]))
+
+    def test_window_with_count_raising_subscriber_drains_completion(self) -> None:
+        source: Subject[int] = Subject()
+        completed: list[str] = []
+
+        def receive(value: int) -> None:
+            source.on_completed()
+            raise ValueError("subscriber failed")
+
+        def subscribe_window(window: Observable[int]) -> None:
+            window.subscribe(receive, on_completed=lambda: completed.append("window"))
+
+        source.pipe(ops.window_with_count(3)).subscribe(
+            subscribe_window, on_completed=lambda: completed.append("source")
+        )
+        with self.assertRaisesRegex(ValueError, "subscriber failed"):
+            source.on_next(1)
+
+        self.assertEqual(completed, ["window", "source"])
+
+    def test_buffer_with_count_concurrent_at_drain_exit(self) -> None:
+        source: Subject[int] = Subject()
+        buffers: list[list[int]] = []
+        other = threading.Thread(target=source.on_next, args=(2,))
+        raced = False
+
+        class RacingDeque(deque[Notification[int]]):
+            def __bool__(self) -> bool:
+                nonlocal raced
+                has_items = len(self) > 0
+                if not has_items and not raced:
+                    # Emit after the drain observes an empty queue.
+                    raced = True
+                    other.start()
+                    # A locked drain must be able to release the other thread.
+                    other.join(timeout=0.5)
+
+                return has_items
+
+        module = importlib.import_module("reactivex.operators._windowwithcount")
+        with mock.patch.object(module, "deque", RacingDeque):
+            source.pipe(ops.buffer_with_count(1)).subscribe(buffers.append)
+
+        try:
+            source.on_next(1)
+        finally:
+            if raced:
+                other.join(timeout=5)
+
+        self.assertTrue(raced)
+        self.assertFalse(other.is_alive())
+        self.assertEqual(buffers, [[1], [2]])
+
     def test_buffer_with_count_basic(self):
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
