@@ -4,6 +4,8 @@ from threading import Thread, current_thread, local
 from typing import ClassVar
 from weakref import WeakKeyDictionary
 
+from typing_extensions import override
+
 from .trampoline import Trampoline
 from .trampolinescheduler import TrampolineScheduler
 
@@ -54,6 +56,7 @@ class CurrentThreadScheduler(TrampolineScheduler):
     def __init__(self) -> None:
         self._tramps: MutableMapping[Thread, Trampoline] = WeakKeyDictionary()
 
+    @override
     def get_trampoline(self) -> Trampoline:
         thread = current_thread()
         tramp = self._tramps.get(thread)
@@ -75,5 +78,6 @@ class CurrentThreadSchedulerSingleton(CurrentThreadScheduler):
     def __init__(self) -> None:
         pass
 
+    @override
     def get_trampoline(self) -> Trampoline:
         return CurrentThreadSchedulerSingleton._local.tramp

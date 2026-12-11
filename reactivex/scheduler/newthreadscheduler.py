@@ -3,6 +3,8 @@ import threading
 from datetime import datetime
 from typing import TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.disposable import Disposable
 from reactivex.internal.concurrency import default_thread_factory
@@ -87,6 +89,7 @@ class NewThreadScheduler(PeriodicScheduler):
         dt = self.to_datetime(duetime)
         return self.schedule_relative(dt - self.now, action, state=state)
 
+    @override
     def schedule_periodic(
         self,
         period: typing.RelativeTime,

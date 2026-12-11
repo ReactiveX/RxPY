@@ -3,6 +3,8 @@ import threading
 from collections import deque
 from typing import TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.disposable import Disposable
 from reactivex.internal.concurrency import default_thread_factory
@@ -110,6 +112,7 @@ class EventLoopScheduler(PeriodicScheduler, abc.DisposableBase):
 
         return Disposable(si.cancel)
 
+    @override
     def schedule_periodic(
         self,
         period: typing.RelativeTime,

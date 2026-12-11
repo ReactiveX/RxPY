@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from typing_extensions import override
+
 from reactivex import Notification, Observable, abc
 from reactivex.disposable import CompositeDisposable, Disposable
 
@@ -22,6 +24,7 @@ class ColdObservable(Observable[_T]):
         self.messages = messages
         self.subscriptions: list[Subscription] = []
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T] | None = None,

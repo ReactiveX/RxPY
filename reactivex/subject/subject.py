@@ -1,6 +1,8 @@
 import threading
 from typing import TypeVar
 
+from typing_extensions import override
+
 from .. import abc
 from ..disposable import Disposable
 from ..internal import DisposedException
@@ -30,6 +32,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
         if self.is_disposed:
             raise DisposedException()
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],
@@ -47,6 +50,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
                 observer.on_completed()
             return Disposable()
 
+    @override
     def on_next(self, value: _T) -> None:
         """Notifies all subscribed observers with the value.
 
@@ -58,6 +62,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
             self.check_disposed()
         super().on_next(value)
 
+    @override
     def _on_next_core(self, value: _T) -> None:
         with self.lock:
             observers = self.observers.copy()
@@ -65,6 +70,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
         for observer in observers:
             observer.on_next(value)
 
+    @override
     def on_error(self, error: Exception) -> None:
         """Notifies all subscribed observers with the exception.
 
@@ -76,6 +82,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
             self.check_disposed()
         super().on_error(error)
 
+    @override
     def _on_error_core(self, error: Exception) -> None:
         with self.lock:
             observers = self.observers.copy()
@@ -85,6 +92,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
         for observer in observers:
             observer.on_error(error)
 
+    @override
     def on_completed(self) -> None:
         """Notifies all subscribed observers of the end of the sequence."""
 
@@ -92,6 +100,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
             self.check_disposed()
         super().on_completed()
 
+    @override
     def _on_completed_core(self) -> None:
         with self.lock:
             observers = self.observers.copy()
@@ -100,6 +109,7 @@ class Subject(Observable[_T], Observer[_T], abc.SubjectBase[_T]):
         for observer in observers:
             observer.on_completed()
 
+    @override
     def dispose(self) -> None:
         """Unsubscribe all observers and release resources."""
 

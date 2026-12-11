@@ -1,6 +1,8 @@
 import threading
 from typing import Any, TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.disposable import SerialDisposable
 
@@ -27,18 +29,21 @@ class ScheduledObserver(Observer[_T_in]):
         # Note to self: list append is thread safe
         # http://effbot.org/pyfaq/what-kinds-of-global-value-mutation-are-thread-safe.htm
 
+    @override
     def _on_next_core(self, value: Any) -> None:
         def action() -> None:
             self.observer.on_next(value)
 
         self.queue.append(action)
 
+    @override
     def _on_error_core(self, error: Exception) -> None:
         def action() -> None:
             self.observer.on_error(error)
 
         self.queue.append(action)
 
+    @override
     def _on_completed_core(self) -> None:
         def action() -> None:
             self.observer.on_completed()
@@ -76,6 +81,7 @@ class ScheduledObserver(Observer[_T_in]):
 
         self.scheduler.schedule(self.run)
 
+    @override
     def dispose(self) -> None:
         super().dispose()
         self.disposable.dispose()

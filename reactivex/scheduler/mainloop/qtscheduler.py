@@ -2,6 +2,8 @@ import logging
 from datetime import timedelta
 from typing import Any, TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.disposable import (
     CompositeDisposable,
@@ -104,6 +106,7 @@ class QtScheduler(PeriodicScheduler):
         delta: timedelta = self.to_datetime(duetime) - self.now
         return self.schedule_relative(delta, action, state=state)
 
+    @override
     def schedule_periodic(
         self,
         period: typing.RelativeTime,

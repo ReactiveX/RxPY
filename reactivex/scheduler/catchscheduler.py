@@ -2,6 +2,8 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import TypeVar, cast
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.abc.scheduler import SchedulerBase
 from reactivex.disposable import Disposable, SingleAssignmentDisposable
@@ -33,6 +35,7 @@ class CatchScheduler(PeriodicScheduler):
         self._recursive_wrapper: CatchScheduler | None = None
 
     @property
+    @override
     def now(self) -> datetime:
         """Represents a notion of time for this scheduler. Tasks being
         scheduled on a scheduler will adhere to the time denoted by this
@@ -103,6 +106,7 @@ class CatchScheduler(PeriodicScheduler):
         action = self._wrap(action)
         return self._scheduler.schedule_absolute(duetime, action, state=state)
 
+    @override
     def schedule_periodic(
         self,
         period: typing.RelativeTime,
