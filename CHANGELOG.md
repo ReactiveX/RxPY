@@ -1,5 +1,5 @@
 ---
-last_commit_released: f73bd11c64c997ddc7265ea54ee7f9e1d562eff6
+last_commit_released: a01cd388b4892c2f5a2502f5415d97053d9f18eb
 name: reactivex
 updaters:
   - command: ./scripts/shipit_bump_version.sh {version}
@@ -14,6 +14,19 @@ conventional-commit messages.
 
 PyPI uses PEP 440 (`5.0.0rc1`), while ShipIt records SemVer (`5.0.0-rc.1`) in
 this file; the release script normalizes between them.
+
+## 6.1.2 - 2026-12-11
+
+### 🐞 Bug Fixes
+
+* Make NotSet hashable and update type checker mention in docs (#908) ([f750de96](https://github.com/ReactiveX/RxPY/commit/f750de964b18ef30d3dae76f6031c47239345dd1))
+* Forget one-shot wx timers once they fire (#909) ([39310dad](https://github.com/ReactiveX/RxPY/commit/39310dada3453c6983f9efe29691f102af582397))
+* Expose subject_factory and mapper in fluent multicast (#911) ([2081c3da](https://github.com/ReactiveX/RxPY/commit/2081c3da54f9c7a35050aaf964e2d998c4580fec))
+* *(operators)* Keep a window open when a count-window subscriber raises (#898) ([4c00d001](https://github.com/ReactiveX/RxPY/commit/4c00d0013f80fb2778c96817c3ce7703cd88f0fd))
+* *(operators)* Serialize reentrant count-window notifications (#888) ([2d6a1c90](https://github.com/ReactiveX/RxPY/commit/2d6a1c90c5b0c61e4985da8a65cb60d8807c1c03))
+* *(operators)* 将迭代器读取错误交给订阅者处理 (#889) ([47270147](https://github.com/ReactiveX/RxPY/commit/472701476dcf2850e0343c2261ae2800da8d289a))
+
+<strong><small>[View changes on Github](https://github.com/ReactiveX/RxPY/compare/f73bd11c64c997ddc7265ea54ee7f9e1d562eff6..a01cd388b4892c2f5a2502f5415d97053d9f18eb)</small></strong>
 
 ## 6.1.1 - 2026-11-15
 
