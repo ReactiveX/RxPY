@@ -1,5 +1,7 @@
 from typing import Generic, TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc
 from reactivex.disposable import CompositeDisposable, Disposable, RefCountDisposable
 
@@ -32,6 +34,7 @@ class GroupedObservable(Generic[_TKey, _T], Observable[_T]):
             underlying_observable if not merged_disposable else Observable(subscribe)
         )
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],

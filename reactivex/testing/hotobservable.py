@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from typing_extensions import override
+
 from reactivex import Observable, abc
 from reactivex.disposable import Disposable
 from reactivex.notification import Notification
@@ -43,6 +45,7 @@ class HotObservable(Observable[_T]):
             action = get_action(notification)
             scheduler.schedule_absolute(message.time, action)
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T] | None = None,

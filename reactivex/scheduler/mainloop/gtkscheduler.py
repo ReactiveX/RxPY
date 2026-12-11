@@ -1,5 +1,7 @@
 from typing import Any, TypeVar, cast
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.disposable import (
     CompositeDisposable,
@@ -124,6 +126,7 @@ class GtkScheduler(PeriodicScheduler):
         duetime = self.to_datetime(duetime)
         return self._gtk_schedule(duetime - self.now, action, state=state)
 
+    @override
     def schedule_periodic(
         self,
         period: typing.RelativeTime,

@@ -1,5 +1,7 @@
 from typing import TypeVar, cast
 
+from typing_extensions import override
+
 from .. import abc
 from ..disposable import Disposable
 from .innersubscription import InnerSubscription
@@ -22,6 +24,7 @@ class AsyncSubject(Subject[_T]):
         self.value: _T = cast(_T, None)
         self.has_value: bool = False
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],
@@ -47,6 +50,7 @@ class AsyncSubject(Subject[_T]):
 
         return Disposable()
 
+    @override
     def _on_next_core(self, value: _T) -> None:
         """Remember the value. Upon completion, the most recently received value
         will be passed on to all subscribed observers.
@@ -58,6 +62,7 @@ class AsyncSubject(Subject[_T]):
             self.value = value
             self.has_value = True
 
+    @override
     def _on_completed_core(self) -> None:
         """Notifies all subscribed observers of the end of the sequence. The
         most recently received value, if any, will now be passed on to all
@@ -77,6 +82,7 @@ class AsyncSubject(Subject[_T]):
             for observer in observers:
                 observer.on_completed()
 
+    @override
     def dispose(self) -> None:
         """Unsubscribe all observers and release resources."""
 

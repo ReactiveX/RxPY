@@ -14,6 +14,7 @@ unused-ignore = "error"
 deprecated = "error"
 unreachable = "error"
 unused-coroutine = "error"
+missing-override-decorator = "error"
 redundant-cast = "error"
 redundant-condition = "error"
 unnecessary-comparison = "error"
@@ -25,5 +26,7 @@ matches = "tests/**"
 [sub-config.errors]
 # Tests set flags from closures (nonlocal ran), which the checker cannot see.
 unnecessary-comparison = "ignore"
+# Test doubles subclass library types; marking each override adds nothing.
+missing-override-decorator = "ignore"
 # Test lambdas take their parameter types from context; spelling them out is noise.
 implicit-any = "ignore"

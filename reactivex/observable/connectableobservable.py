@@ -1,5 +1,7 @@
 from typing import TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc
 from reactivex.disposable import CompositeDisposable, Disposable
 
@@ -22,6 +24,7 @@ class ConnectableObservable(Observable[_T]):
 
         super().__init__()
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],

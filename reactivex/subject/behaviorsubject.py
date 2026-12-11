@@ -1,5 +1,7 @@
 from typing import TypeVar, cast
 
+from typing_extensions import override
+
 from .. import abc
 from ..disposable import Disposable
 from .innersubscription import InnerSubscription
@@ -28,6 +30,7 @@ class BehaviorSubject(Subject[_T]):
 
         self.value: _T = value
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],
@@ -48,6 +51,7 @@ class BehaviorSubject(Subject[_T]):
 
         return Disposable()
 
+    @override
     def _on_next_core(self, value: _T) -> None:
         """Notifies all subscribed observers with the value."""
         with self.lock:
@@ -57,6 +61,7 @@ class BehaviorSubject(Subject[_T]):
         for observer in observers:
             observer.on_next(value)
 
+    @override
     def dispose(self) -> None:
         """Release all resources.
 

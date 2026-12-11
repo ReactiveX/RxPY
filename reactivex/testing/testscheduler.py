@@ -1,6 +1,8 @@
 from collections.abc import Callable
 from typing import Any, TypeVar, cast, overload
 
+from typing_extensions import override
+
 import reactivex
 from reactivex import Observable, abc, typing
 from reactivex.disposable import Disposable
@@ -23,10 +25,12 @@ class TestScheduler(VirtualTimeScheduler):
     __test__ = False
 
     @property
+    @override
     def clock(self) -> float:
         """The current virtual time, in ticks."""
         return cast(float, super().clock)
 
+    @override
     def schedule_absolute(
         self,
         duetime: typing.AbsoluteTime,
@@ -50,6 +54,7 @@ class TestScheduler(VirtualTimeScheduler):
         duetime = duetime if isinstance(duetime, float) else self.to_seconds(duetime)
         return super().schedule_absolute(duetime, action, state)
 
+    @override
     def start(
         self,
         create: Callable[[], Observable[_T]] | None = None,

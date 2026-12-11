@@ -3,6 +3,8 @@ import threading
 from datetime import datetime, timedelta
 from typing import Any, TypeVar
 
+from typing_extensions import override
+
 from reactivex import abc, typing
 from reactivex.abc.scheduler import AbsoluteTime
 from reactivex.internal import ArgumentOutOfRangeException, PriorityQueue
@@ -43,6 +45,7 @@ class VirtualTimeScheduler(PeriodicScheduler):
     clock = property(fget=_get_clock)
 
     @property
+    @override
     def now(self) -> datetime:
         """Represents a notion of time for this scheduler. Tasks being
         scheduled on a scheduler will adhere to the time denoted by this

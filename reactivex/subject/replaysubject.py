@@ -3,6 +3,8 @@ from collections import deque
 from datetime import datetime, timedelta
 from typing import Any, Generic, NamedTuple, TypeVar, cast
 
+from typing_extensions import override
+
 from reactivex.observer.scheduledobserver import ScheduledObserver
 from reactivex.scheduler import CurrentThreadScheduler
 
@@ -59,6 +61,7 @@ class ReplaySubject(Subject[_T]):
         )
         self.queue: deque[QueueItem] = deque()
 
+    @override
     def _subscribe_core(
         self,
         observer: abc.ObserverBase[_T],
@@ -90,6 +93,7 @@ class ReplaySubject(Subject[_T]):
         while self.queue and (now - self.queue[0].interval) > self._window:
             self.queue.popleft()
 
+    @override
     def _on_next_core(self, value: _T) -> None:
         """Notifies all subscribed observers with the value."""
 
@@ -105,6 +109,7 @@ class ReplaySubject(Subject[_T]):
         for observer in observers:
             cast(ScheduledObserver[_T], observer).ensure_active()
 
+    @override
     def _on_error_core(self, error: Exception) -> None:
         """Notifies all subscribed observers with the exception."""
 
@@ -119,6 +124,7 @@ class ReplaySubject(Subject[_T]):
             observer.on_error(error)
             cast(ScheduledObserver[_T], observer).ensure_active()
 
+    @override
     def _on_completed_core(self) -> None:
         """Notifies all subscribed observers of the end of the sequence."""
 
@@ -132,6 +138,7 @@ class ReplaySubject(Subject[_T]):
             observer.on_completed()
             cast(ScheduledObserver[_T], observer).ensure_active()
 
+    @override
     def dispose(self) -> None:
         """Releases all resources used by the current instance of the
         ReplaySubject class and unsubscribe all observers."""
