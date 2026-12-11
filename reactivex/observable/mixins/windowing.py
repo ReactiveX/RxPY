@@ -648,10 +648,37 @@ class WindowingMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.window_toggle(openings, closing_mapper))
 
+    @overload
     def group_by_until(
         self,
-        key_mapper: typing.Mapper[_T, _A],
-        element_mapper: typing.Mapper[_T, _B] | None,
+        key_mapper: typing.Mapper[_T, _K],
+        element_mapper: None,
+        duration_mapper: Callable[[GroupedObservable[_K, _T]], Observable[Any]],
+        subject_mapper: Callable[[], Subject[_T]] | None = None,
+    ) -> Observable[GroupedObservable[_K, _T]]: ...
+
+    @overload
+    def group_by_until(
+        self,
+        key_mapper: typing.Mapper[_T, _K],
+        element_mapper: typing.Mapper[_T, _V],
+        duration_mapper: Callable[[GroupedObservable[_K, _V]], Observable[Any]],
+        subject_mapper: Callable[[], Subject[_V]] | None = None,
+    ) -> Observable[GroupedObservable[_K, _V]]: ...
+
+    @overload
+    def group_by_until(
+        self,
+        key_mapper: typing.Mapper[_T, _K],
+        element_mapper: typing.Mapper[_T, _V] | None,
+        duration_mapper: Callable[[GroupedObservable[_K, _V]], Observable[Any]],
+        subject_mapper: Callable[[], Subject[_V]] | None = None,
+    ) -> Observable[GroupedObservable[_K, _V]]: ...
+
+    def group_by_until(
+        self,
+        key_mapper: typing.Mapper[_T, Any],
+        element_mapper: typing.Mapper[_T, Any] | None,
         duration_mapper: Callable[[Any], Observable[Any]],
         subject_mapper: Callable[[], Any] | None = None,
     ) -> Observable[Any]:

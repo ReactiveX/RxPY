@@ -104,3 +104,34 @@ def test_fork_join_and_zip_latest() -> None:
     result: list[tuple[int, str]] = []
     xs.fork_join(ys).subscribe(result.append)
     assert result == [(1, "a")]
+
+
+def repeat(n: int, s: str) -> str:
+    return s * n
+
+
+def to_str(x: int) -> str:
+    return str(x)
+
+
+def test_starmap_last_or_default_group_by_until() -> None:
+    pairs: Observable[tuple[int, str]] = rx.of((1, "a"))
+    assert_type(pairs.starmap(lambda n, s: s * n), Observable[str])
+    assert_type(pairs.pipe(ops.starmap(repeat)), Observable[str])
+
+    xs: Observable[int] = rx.of(1, 2, 3)
+    assert_type(xs.last_or_default(), Observable[int | None])
+    assert_type(xs.last_or_default(0), Observable[int])
+    assert_type(xs.last_or_default("none"), Observable[int | str])
+    assert_type(xs.last_or_default(0, lambda x: x > 1), Observable[int])
+
+    grouped = xs.group_by_until(lambda x: str(x), None, lambda g: rx.never())
+    assert_type(grouped, Observable[GroupedObservable[str, int]])
+    mapped = xs.group_by_until(lambda x: x % 2, lambda x: str(x), lambda g: rx.never())
+    assert_type(mapped, Observable[GroupedObservable[int, str]])
+    piped = xs.pipe(ops.group_by_until(to_str, None, lambda g: rx.never()))
+    assert_type(piped, Observable[GroupedObservable[str, int]])
+
+    result: list[int] = []
+    xs.last_or_default(0).subscribe(result.append)
+    assert result == [3]

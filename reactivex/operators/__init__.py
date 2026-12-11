@@ -1611,12 +1611,39 @@ def group_by(
     return group_by_(key_mapper, element_mapper, subject_mapper)
 
 
+@overload
+def group_by_until(
+    key_mapper: Mapper[_T, _TKey],
+    element_mapper: None,
+    duration_mapper: Callable[[GroupedObservable[_TKey, _T]], Observable[Any]],
+    subject_mapper: Callable[[], Subject[_T]] | None = None,
+) -> Callable[[Observable[_T]], Observable[GroupedObservable[_TKey, _T]]]: ...
+
+
+@overload
+def group_by_until(
+    key_mapper: Mapper[_T, _TKey],
+    element_mapper: Mapper[_T, _TValue],
+    duration_mapper: Callable[[GroupedObservable[_TKey, _TValue]], Observable[Any]],
+    subject_mapper: Callable[[], Subject[_TValue]] | None = None,
+) -> Callable[[Observable[_T]], Observable[GroupedObservable[_TKey, _TValue]]]: ...
+
+
+@overload
 def group_by_until(
     key_mapper: Mapper[_T, _TKey],
     element_mapper: Mapper[_T, _TValue] | None,
     duration_mapper: Callable[[GroupedObservable[_TKey, _TValue]], Observable[Any]],
     subject_mapper: Callable[[], Subject[_TValue]] | None = None,
-) -> Callable[[Observable[_T]], Observable[GroupedObservable[_TKey, _TValue]]]:
+) -> Callable[[Observable[_T]], Observable[GroupedObservable[_TKey, _TValue]]]: ...
+
+
+def group_by_until(
+    key_mapper: Mapper[_T, _TKey],
+    element_mapper: Mapper[_T, Any] | None,
+    duration_mapper: Callable[[GroupedObservable[_TKey, Any]], Observable[Any]],
+    subject_mapper: Callable[[], Subject[Any]] | None = None,
+) -> Callable[[Observable[_T]], Observable[GroupedObservable[_TKey, Any]]]:
     """Groups the elements of an observable sequence according to a
     specified key mapper function. A duration mapper function is used
     to control the lifetime of groups. When a group expires, it
