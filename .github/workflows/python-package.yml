@@ -1,8 +1,9 @@
 name: Python package
 
 # Pull requests run a slim matrix (oldest and newest Python on Linux, plus one
-# Python on macOS and Windows). The full platform x Python matrix runs on pushes to
-# master (which includes every release commit), weekly, and on demand.
+# Python on Windows). macOS runners are scarce, so macOS only runs on pushes to
+# master (which includes every release commit), weekly, and on demand, and then only
+# on the oldest and newest Python. Linux and Windows run the full Python matrix there.
 on:
   pull_request:
   push:
@@ -53,15 +54,19 @@ jobs:
           import json, os
           pythons = ["3.11", "3.12", "3.13", "3.14", "3.15"]
           platforms = ["ubuntu-latest", "macos-latest", "windows-latest"]
+          macos_pythons = [pythons[0], pythons[-1]]
           if os.environ["EVENT"] == "pull_request":
               cells = [
                   ("ubuntu-latest", "3.11"),
                   ("ubuntu-latest", "3.15"),
-                  ("macos-latest", "3.12"),
                   ("windows-latest", "3.12"),
               ]
           else:
-              cells = [(p, v) for p in platforms for v in pythons]
+              cells = [
+                  (p, v)
+                  for p in platforms
+                  for v in (macos_pythons if p == "macos-latest" else pythons)
+              ]
           include = [{"platform": p, "python-version": v} for p, v in cells]
           print("include=" + json.dumps(include))
           PY
