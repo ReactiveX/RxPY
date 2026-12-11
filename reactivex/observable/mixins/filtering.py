@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 
 from reactivex import abc, typing
 
@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from reactivex.observable import Observable
 
 _T = TypeVar("_T", covariant=True)
+_U = TypeVar("_U")
 
 
 class FilteringMixin(Generic[_T]):
@@ -794,6 +795,20 @@ class FilteringMixin(Generic[_T]):
         return self._as_observable().pipe(
             ops.first_or_default(predicate, default_value)
         )
+
+    @overload
+    def last_or_default(
+        self,
+        default_value: None = None,
+        predicate: typing.Predicate[_T] | None = None,
+    ) -> Observable[_T | None]: ...
+
+    @overload
+    def last_or_default(
+        self,
+        default_value: _U,
+        predicate: typing.Predicate[_T] | None = None,
+    ) -> Observable[_T | _U]: ...
 
     def last_or_default(
         self,
