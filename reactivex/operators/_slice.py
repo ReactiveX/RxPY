@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from sys import maxsize
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from reactivex import Observable, abc, defer
 from reactivex import operators as ops
@@ -61,31 +62,40 @@ def slice_(
     if _start < 0 and stop is not None and _stop > 0:
         return _slice_mixed_bounds(source, slice(_start, _stop, _step))
 
-    return source.pipe(*_slice_pipeline(slice(_start, _stop, _step)))
+    return _slice_simple(source, slice(_start, _stop, _step))
 
 
-def _slice_pipeline(bounds: slice) -> list[Any]:
-    """Build the operators for a slice that has no mixed-sign bounds."""
+def _every_nth(step: int) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Keep every step-th element, counting from the first."""
+
+    def on_step(_: _T, index: int) -> bool:
+        return index % step == 0
+
+    return ops.filter_indexed(on_step)
+
+
+def _slice_simple(source: Observable[_T], bounds: slice) -> Observable[_T]:
+    """Slice a source whose bounds are not of mixed sign."""
     start: int = bounds.start
     stop: int = bounds.stop
     step: int = bounds.step
-    pipeline: list[Any] = []
+    result = source
 
     if stop >= 0:
-        pipeline.append(ops.take(stop))
+        result = result.pipe(ops.take(stop))
 
     if start > 0:
-        pipeline.append(ops.skip(start))
+        result = result.pipe(ops.skip(start))
     elif start < 0:
-        pipeline.append(ops.take_last(-start))
+        result = result.pipe(ops.take_last(-start))
 
     if stop < 0:
-        pipeline.append(ops.skip_last(-stop))
+        result = result.pipe(ops.skip_last(-stop))
 
     if step > 1:
-        pipeline.append(ops.filter_indexed(lambda x, i: i % step == 0))
+        result = result.pipe(_every_nth(step))
 
-    return pipeline
+    return result
 
 
 def _slice_mixed_bounds(source: Observable[_T], bounds: slice) -> Observable[_T]:
@@ -97,19 +107,22 @@ def _slice_mixed_bounds(source: Observable[_T], bounds: slice) -> Observable[_T]
         def before_stop(item: tuple[_T, int]) -> bool:
             return item[1] < stop
 
+        def with_index(value: _T, index: int) -> tuple[_T, int]:
+            return (value, index)
+
         def discard_index(item: tuple[_T, int]) -> _T:
             return item[0]
 
         # Keep source indices until the tail is known. Taking the positive
         # stop first would make the negative start relative to that prefix.
         tail = source.pipe(
-            ops.map_indexed(lambda value, index: (value, index)),
+            ops.map_indexed(with_index),
             ops.take_last(-start),
             ops.take_while(before_stop),
             ops.map(discard_index),
         )
         if step > 1:
-            return tail.pipe(ops.filter_indexed(lambda value, index: index % step == 0))
+            return tail.pipe(_every_nth(step))
         return tail
 
     # The generated indices must restart for each subscription.

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from reactivex import Observable, abc, typing
 from reactivex import operators as ops
@@ -74,7 +74,7 @@ def delay_with_mapper_(
 
         if isinstance(subscription_delay, abc.ObservableBase):
             mapper = delay_duration_mapper
-            sub_delay = cast(Observable[Any], subscription_delay)
+            sub_delay = subscription_delay
         else:
             mapper = subscription_delay
 

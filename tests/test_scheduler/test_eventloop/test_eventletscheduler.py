@@ -88,7 +88,7 @@ class TestEventletScheduler(unittest.TestCase):
     def test_eventlet_schedule_action_periodic(self) -> None:
         scheduler = EventletScheduler(eventlet)
         period = 0.05
-        counter = 3
+        counter: int = 3
 
         def action(state: Any) -> Any:
             nonlocal counter

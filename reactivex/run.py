@@ -65,7 +65,7 @@ def run(source: Observable[_T], scheduler: abc.SchedulerBase | None = None) -> _
         latch.wait()
 
     if exception:
-        raise cast(Exception, exception)
+        raise exception
 
     if not has_result:
         raise SequenceContainsNoElementsError

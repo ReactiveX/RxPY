@@ -115,7 +115,7 @@ def window_with_count_(
         scheduler: abc.SchedulerBase | None = None,
     ) -> RefCountDisposable:
         m = SingleAssignmentDisposable()
-        refCountDisposable = RefCountDisposable(m)
+        ref_count_disposable = RefCountDisposable(m)
         spec = _WindowSpec(count, skip_)
         n = [0]
         q: list[Subject[_T]] = []
@@ -123,7 +123,7 @@ def window_with_count_(
         def create_window() -> None:
             s: Subject[_T] = Subject()
             q.append(s)
-            observer.on_next(add_ref(s, refCountDisposable))
+            observer.on_next(add_ref(s, ref_count_disposable))
 
         create_window()
 
@@ -158,7 +158,7 @@ def window_with_count_(
             lambda: enqueue(OnCompleted()),
             scheduler=scheduler,
         )
-        return refCountDisposable
+        return ref_count_disposable
 
     return Observable(subscribe)
 

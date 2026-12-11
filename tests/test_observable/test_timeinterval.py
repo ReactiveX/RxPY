@@ -20,9 +20,8 @@ created = ReactiveTest.created
 class TimeInterval:
     def __init__(self, value: int, interval: int | timedelta) -> None:
         if isinstance(interval, timedelta):
-            interval = int(
-                interval.seconds
-            )  # FIXME: Must fix when tests run at fraction of seconds.
+            # FIXME: Must fix when tests run at fraction of seconds.
+            interval = interval.seconds
 
         self.value = value
         self.interval = interval
