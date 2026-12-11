@@ -1,0 +1,32 @@
+# RxPY (reactivex)
+
+> ReactiveX for Python: a library for composing asynchronous and event-based programs from observable sequences and operators. Install with `pip install reactivex`; import as `import reactivex as rx` and `from reactivex import operators as ops`. Python 3.11+, fully typed, one runtime dependency (typing-extensions). Operators exist both as fluent methods (`source.map(...)`) and as functions for `pipe` (`source.pipe(ops.map(...))`); prefer the fluent style, which infers lambda parameter types.
+
+Key facts: observables are lazy and cold, so nothing runs until `subscribe()` or `run()`, and each subscription runs the source again. An error with no `on_error` callback is re-raised. There is no backpressure. Use `TestScheduler` for deterministic time-based tests, never `sleep`. Do not `from reactivex.operators import *` (it shadows builtins).
+
+## Start here
+
+- [RxPY for coding agents](https://rxpy.readthedocs.io/en/latest/agents.html): when to use it, the model in five lines, runnable examples, common mistakes, and a name table from Rx.NET and RxJS
+- [Getting started](https://rxpy.readthedocs.io/en/latest/get_started.html): a longer tutorial
+- [Style guide](https://rxpy.readthedocs.io/en/latest/style_guide.html): fluent and functional style in depth
+
+## Reference
+
+- [Operators by purpose](https://rxpy.readthedocs.io/en/latest/operators.html): every operator, grouped
+- [Operators API](https://rxpy.readthedocs.io/en/latest/reference_operators.html): signatures and marble diagrams
+- [Observable API](https://rxpy.readthedocs.io/en/latest/reference_observable.html): fluent methods
+- [Observable factories](https://rxpy.readthedocs.io/en/latest/reference_observable_factory.html): `of`, `timer`, `interval`, `defer`, `zip`, `merge` and more
+- [Subjects](https://rxpy.readthedocs.io/en/latest/reference_subject.html): `Subject`, `BehaviorSubject`, `ReplaySubject`, `AsyncSubject`
+- [Schedulers](https://rxpy.readthedocs.io/en/latest/reference_scheduler.html): threads, asyncio and GUI main loops
+- [Typing](https://rxpy.readthedocs.io/en/latest/reference_typing.html): the type aliases used in signatures
+
+## Testing and migration
+
+- [Testing](https://rxpy.readthedocs.io/en/latest/testing.html): `TestScheduler` and marble tests
+- [Migration](https://rxpy.readthedocs.io/en/latest/migration.html): changes between major versions
+- [Rationale](https://rxpy.readthedocs.io/en/latest/rationale.html): design background
+
+## Optional
+
+- [Source code](https://github.com/ReactiveX/RxPY)
+- [ReactiveX operator catalogue](http://reactivex.io/documentation/operators.html)

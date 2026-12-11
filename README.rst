@@ -101,6 +101,10 @@ Read the `documentation
 the principles of ReactiveX and get the complete reference of the available
 operators.
 
+Coding agents and anyone in a hurry can start with the `quick guide
+<https://rxpy.readthedocs.io/en/latest/agents.html>`_ and the `llms.txt
+<https://rxpy.readthedocs.io/en/latest/llms.txt>`_ index.
+
 If you need to migrate code from RxPY v1.x, v3.x, or v4.x, read the `migration
 <https://rxpy.readthedocs.io/en/latest/migration.html>`_ section.
 
