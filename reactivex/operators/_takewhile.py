@@ -38,7 +38,7 @@ def take_while_(
     ) -> abc.DisposableBase:
         running = True
 
-        def on_next(value: _T):
+        def on_next(value: _T) -> None:
             nonlocal running
 
             with source.lock:

@@ -39,7 +39,7 @@ def skip_until_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> CompositeDisposable:
         is_open = [False]
 
         def on_next(left: _T) -> None:
@@ -62,7 +62,7 @@ def skip_until_(
             is_open[0] = True
             right_subscription.dispose()
 
-        def on_completed2():
+        def on_completed2() -> None:
             right_subscription.dispose()
 
         right_subscription.disposable = obs.subscribe(

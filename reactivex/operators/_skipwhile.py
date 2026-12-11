@@ -33,10 +33,10 @@ def skip_while_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         running = False
 
-        def on_next(value: _T):
+        def on_next(value: _T) -> None:
             nonlocal running
 
             if not running:

@@ -62,7 +62,7 @@ def zip_with_iterable_(
     def subscribe(
         observer: abc.ObserverBase[tuple[_T, _TOther]],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         second = iter(seq)
 
         def on_next(left: _T) -> None:

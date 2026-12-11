@@ -13,7 +13,7 @@ created = ReactiveTest.created
 
 
 class TestIgnoreElements(unittest.TestCase):
-    def test_ignore_values_basic(self):
+    def test_ignore_values_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -31,7 +31,7 @@ class TestIgnoreElements(unittest.TestCase):
         assert results.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_ignore_values_completed(self):
+    def test_ignore_values_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -50,7 +50,7 @@ class TestIgnoreElements(unittest.TestCase):
         assert results.messages == [on_completed(610)]
         assert xs.subscriptions == [subscribe(200, 610)]
 
-    def test_ignore_values_error(self):
+    def test_ignore_values_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(

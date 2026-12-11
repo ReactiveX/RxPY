@@ -47,7 +47,7 @@ class _BoundedMerge(Generic[_T]):
         self.group.add(subscription)
 
         @synchronized(self.source.lock)
-        def on_completed():
+        def on_completed() -> None:
             self.group.remove(subscription)
             if self.queue:
                 self.subscribe(self.queue.pop(0))
@@ -107,7 +107,7 @@ def merge_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> CompositeDisposable:
         merge = _BoundedMerge(source, observer, max_concurrent, scheduler)
         merge.group.add(
             source.subscribe(
@@ -144,13 +144,15 @@ def merge_all_(
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> CompositeDisposable:
         group = CompositeDisposable()
         is_stopped = [False]
         m = SingleAssignmentDisposable()
         group.add(m)
 
-        def on_next(inner_source: Union[Observable[_T], "typing.AnyFuture[_T]"]):
+        def on_next(
+            inner_source: Union[Observable[_T], "typing.AnyFuture[_T]"],
+        ) -> None:
             inner_subscription = SingleAssignmentDisposable()
             group.add(inner_subscription)
 
@@ -159,7 +161,7 @@ def merge_all_(
             )
 
             @synchronized(source.lock)
-            def on_completed():
+            def on_completed() -> None:
                 group.remove(inner_subscription)
                 if is_stopped[0] and len(group) == 1:
                     observer.on_completed()
@@ -170,7 +172,7 @@ def merge_all_(
                 on_next, on_error, on_completed, scheduler=scheduler
             )
 
-        def on_completed():
+        def on_completed() -> None:
             is_stopped[0] = True
             if len(group) == 1:
                 observer.on_completed()

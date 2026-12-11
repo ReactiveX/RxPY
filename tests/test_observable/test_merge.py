@@ -24,7 +24,7 @@ class TestMerge(unittest.TestCase):
         n1 = reactivex.never()
         n2 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(n1, n2)
 
         results = scheduler.start(create)
@@ -36,7 +36,7 @@ class TestMerge(unittest.TestCase):
         n2 = reactivex.never()
         n3 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(n1, n2, n3)
 
         results = scheduler.start(create)
@@ -47,7 +47,7 @@ class TestMerge(unittest.TestCase):
         e1 = reactivex.empty()
         e2 = reactivex.empty()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, e2)
 
         results = scheduler.start(create)
@@ -59,7 +59,7 @@ class TestMerge(unittest.TestCase):
         e2 = reactivex.empty()
         e3 = reactivex.empty()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, e2, e3)
 
         results = scheduler.start(create)
@@ -72,7 +72,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(l_msgs)
         e2 = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, e2)
 
         results = scheduler.start(create)
@@ -85,7 +85,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(l_msgs)
         e2 = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, e2)
 
         results = scheduler.start(create)
@@ -100,7 +100,7 @@ class TestMerge(unittest.TestCase):
         e2 = scheduler.create_hot_observable(msgs2)
         e3 = scheduler.create_hot_observable(msgs3)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, e2, e3)
 
         results = scheduler.start(create)
@@ -112,7 +112,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, n1)
 
         results = scheduler.start(create)
@@ -124,7 +124,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(n1, e1)
 
         results = scheduler.start(create)
@@ -136,7 +136,7 @@ class TestMerge(unittest.TestCase):
         r1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(r1, n1)
 
         results = scheduler.start(create)
@@ -148,7 +148,7 @@ class TestMerge(unittest.TestCase):
         r1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(n1, r1)
 
         results = scheduler.start(create)
@@ -161,7 +161,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, n1)
 
         results = scheduler.start(create)
@@ -174,7 +174,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         n1 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(n1, e1)
 
         results = scheduler.start(create)
@@ -187,7 +187,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         r1 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(e1, r1)
 
         results = scheduler.start(create)
@@ -200,7 +200,7 @@ class TestMerge(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         r1 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(r1, e1)
 
         results = scheduler.start(create)
@@ -227,7 +227,7 @@ class TestMerge(unittest.TestCase):
         o1 = scheduler.create_hot_observable(msgs1)
         o2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(o1, o2)
 
         results = scheduler.start(create).messages
@@ -264,7 +264,7 @@ class TestMerge(unittest.TestCase):
         o2 = scheduler.create_hot_observable(msgs2)
         o3 = scheduler.create_hot_observable(msgs3)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(o1, o2, o3)
 
         results = scheduler.start(create).messages
@@ -291,7 +291,7 @@ class TestMerge(unittest.TestCase):
         o1 = scheduler.create_hot_observable(msgs1)
         o2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(o1, o2)
 
         results = scheduler.start(create)
@@ -310,7 +310,7 @@ class TestMerge(unittest.TestCase):
 
         o2 = scheduler.create_hot_observable(msgs2).pipe(ops.do_action(on_next=action))
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.merge(o1, o2)
 
         results = scheduler.start(create)
@@ -357,7 +357,7 @@ class TestMerge(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.merge_all())
 
         results = scheduler.start(create)
@@ -412,7 +412,7 @@ class TestMerge(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.merge_all())
 
         results = scheduler.start(create)
@@ -463,7 +463,7 @@ class TestMerge(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.merge_all())
 
         results = scheduler.start(create)
@@ -500,7 +500,7 @@ class TestMerge(unittest.TestCase):
             on_error(500, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.merge_all())
 
         results = scheduler.start(create)
@@ -544,7 +544,7 @@ class TestMerge(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=2))
 
         results = scheduler.start(create)
@@ -594,7 +594,7 @@ class TestMerge(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=2))
 
         results = scheduler.start(create)
@@ -644,7 +644,7 @@ class TestMerge(unittest.TestCase):
             on_completed(450),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=3))
 
         results = scheduler.start(create)
@@ -694,7 +694,7 @@ class TestMerge(unittest.TestCase):
             on_completed(750),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=3))
 
         results = scheduler.start(create)
@@ -744,7 +744,7 @@ class TestMerge(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=2))
 
         results = scheduler.start(create, disposed=450)
@@ -790,7 +790,7 @@ class TestMerge(unittest.TestCase):
             on_error(400, ex),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=2))
 
         results = scheduler.start(create)
@@ -837,7 +837,7 @@ class TestMerge(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(max_concurrent=2))
 
         results = scheduler.start(create)
@@ -864,7 +864,7 @@ class TestMerge(unittest.TestCase):
             on_next(250, 1), on_next(300, 2), on_next(320, 3), on_completed(340)
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.merge(ys))
 
         results = scheduler.start(create)

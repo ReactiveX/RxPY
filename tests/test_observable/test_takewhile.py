@@ -1,5 +1,7 @@
 import unittest
+from typing import Any
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler, is_prime
 
@@ -13,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestTakeWhile(unittest.TestCase):
-    def test_take_while_complete_Before(self):
+    def test_take_while_complete_Before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -32,7 +34,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -53,7 +55,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 330)]
         assert invoked == 4
 
-    def test_take_while_complete_after(self):
+    def test_take_while_complete_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -71,7 +73,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -93,7 +95,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 390)]
         assert invoked == 6
 
-    def test_take_while_error_before(self):
+    def test_take_while_error_before(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -112,7 +114,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -127,7 +129,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 270)]
         assert invoked == 2
 
-    def test_take_while_error_after(self):
+    def test_take_while_error_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -145,7 +147,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -167,7 +169,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 390)]
         assert invoked == 6
 
-    def test_take_while_dispose_before(self):
+    def test_take_while_dispose_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -185,7 +187,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -199,7 +201,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 300)]
         assert invoked == 3
 
-    def test_take_while_dispose_after(self):
+    def test_take_while_dispose_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -217,7 +219,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -238,7 +240,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 390)]
         assert invoked == 6
 
-    def test_take_while_zero(self):
+    def test_take_while_zero(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -257,7 +259,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def create():
+        def create() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -271,7 +273,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 205)]
         assert invoked == 1
 
-    def test_take_while_on_error(self):
+    def test_take_while_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -290,7 +292,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 
@@ -308,7 +310,7 @@ class TestTakeWhile(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 290)]
         assert invoked == 3
 
-    def test_take_while_index(self):
+    def test_take_while_index(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -326,7 +328,7 @@ class TestTakeWhile(unittest.TestCase):
             on_completed(600),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.take_while_indexed(lambda x, i: i < 5))
 
         results = scheduler.start(factory)
@@ -341,7 +343,7 @@ class TestTakeWhile(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 350)]
 
-    def test_take_while_index_inclusive_false(self):
+    def test_take_while_index_inclusive_false(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -359,7 +361,7 @@ class TestTakeWhile(unittest.TestCase):
             on_completed(600),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             return xs.pipe(ops.take_while_indexed(lambda x, i: i < 5, inclusive=False))
 
         results = scheduler.start(factory)
@@ -374,7 +376,7 @@ class TestTakeWhile(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 350)]
 
-    def test_take_while_index_inclusive_true(self):
+    def test_take_while_index_inclusive_true(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -392,7 +394,7 @@ class TestTakeWhile(unittest.TestCase):
             on_completed(600),
         )
 
-        def factory_inclusive():
+        def factory_inclusive() -> Observable[Any]:
             return xs.pipe(ops.take_while_indexed(lambda x, i: i < 4, inclusive=True))
 
         results_inclusive = scheduler.start(factory_inclusive)
@@ -407,7 +409,7 @@ class TestTakeWhile(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 320)]
 
-    def test_take_while_complete_after_inclusive_true(self):
+    def test_take_while_complete_after_inclusive_true(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, -1),
@@ -425,7 +427,7 @@ class TestTakeWhile(unittest.TestCase):
         )
         invoked = 0
 
-        def factory():
+        def factory() -> Observable[int]:
             def predicate(x: int) -> bool:
                 nonlocal invoked
 

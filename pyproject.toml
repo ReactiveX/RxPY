@@ -81,6 +81,10 @@ select = [
     "F",  # pyflakes
     "I",  # isort
     "UP", # pyupgrade
+    "ANN", # flake8-annotations
+]
+ignore = [
+    "ANN401", # Any is deliberate where element types are unknown
 ]
 
 [tool.ruff.lint.pydocstyle]

@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,29 +14,29 @@ created = ReactiveTest.created
 
 
 class TestSum(unittest.TestCase):
-    def test_sum_int32_empty(self):
+    def test_sum_int32_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum())
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, 0), on_completed(250)]
 
-    def test_sum_int32_return(self):
+    def test_sum_int32_return(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(210, 2), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum())
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, 2), on_completed(250)]
 
-    def test_sum_int32_some(self):
+    def test_sum_int32_some(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -45,34 +46,34 @@ class TestSum(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum())
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, 2 + 3 + 4), on_completed(250)]
 
-    def test_sum_int32_on_error(self):
+    def test_sum_int32_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum())
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_sum_int32_never(self):
+    def test_sum_int32_never(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1))
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum())
 
         res = scheduler.start(create=create).messages
         assert res == []
 
-    def test_sum_mapper_regular_int32(self):
+    def test_sum_mapper_regular_int32(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, "fo"),
@@ -81,7 +82,7 @@ class TestSum(unittest.TestCase):
             on_completed(240),
         )
 
-        def create():
+        def create() -> Observable[float]:
             return xs.pipe(ops.sum(lambda x: len(x)))
 
         res = scheduler.start(create=create)

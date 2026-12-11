@@ -1,6 +1,8 @@
 import unittest
+from typing import Any
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -22,29 +24,29 @@ class TestExclusive(unittest.TestCase):
     inner completes, the next inner observable to arrive is subscribed.
     """
 
-    def test_exclusive_never(self):
+    def test_exclusive_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.never().pipe(ops.exclusive())
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_exclusive_empty_outer(self):
+    def test_exclusive_empty_outer(self) -> None:
         scheduler = TestScheduler()
         outer = scheduler.create_hot_observable(
             on_next(150, reactivex.empty()),
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(250)]
 
-    def test_exclusive_single_inner_completes(self):
+    def test_exclusive_single_inner_completes(self) -> None:
         scheduler = TestScheduler()
         inner = scheduler.create_hot_observable(
             on_next(150, 0),
@@ -58,7 +60,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -68,7 +70,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         ]
 
-    def test_exclusive_drops_concurrent_inner(self):
+    def test_exclusive_drops_concurrent_inner(self) -> None:
         """A second inner observable arriving while the first is still active
         must be dropped (not subscribed to)."""
         scheduler = TestScheduler()
@@ -90,7 +92,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -101,7 +103,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         ]
 
-    def test_exclusive_sequential_inners(self):
+    def test_exclusive_sequential_inners(self) -> None:
         """A second inner observable that arrives *after* the first has
         completed must be subscribed to."""
         scheduler = TestScheduler()
@@ -122,7 +124,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -132,7 +134,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         ]
 
-    def test_exclusive_multiple_concurrent_drops(self):
+    def test_exclusive_multiple_concurrent_drops(self) -> None:
         """Multiple inner observables arriving while one is active are all
         dropped."""
         scheduler = TestScheduler()
@@ -159,7 +161,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(350),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -169,7 +171,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(350),
         ]
 
-    def test_exclusive_outer_error(self):
+    def test_exclusive_outer_error(self) -> None:
         error = Exception("outer error")
         scheduler = TestScheduler()
         inner = scheduler.create_hot_observable(
@@ -183,7 +185,7 @@ class TestExclusive(unittest.TestCase):
             on_error(250, error),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -192,7 +194,7 @@ class TestExclusive(unittest.TestCase):
             on_error(250, error),
         ]
 
-    def test_exclusive_inner_error(self):
+    def test_exclusive_inner_error(self) -> None:
         error = Exception("inner error")
         scheduler = TestScheduler()
         inner = scheduler.create_hot_observable(
@@ -206,7 +208,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(300),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -215,7 +217,7 @@ class TestExclusive(unittest.TestCase):
             on_error(230, error),
         ]
 
-    def test_exclusive_completes_when_outer_and_inner_done(self):
+    def test_exclusive_completes_when_outer_and_inner_done(self) -> None:
         """Completion should be deferred until both the outer and the active
         inner observable have finished."""
         scheduler = TestScheduler()
@@ -230,7 +232,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(240),  # outer completes before inner finishes
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create)
@@ -240,7 +242,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(270),
         ]
 
-    def test_exclusive_disposed(self):
+    def test_exclusive_disposed(self) -> None:
         scheduler = TestScheduler()
         inner = scheduler.create_hot_observable(
             on_next(150, 0),
@@ -254,7 +256,7 @@ class TestExclusive(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return outer.pipe(ops.exclusive())
 
         results = scheduler.start(create, disposed=250)

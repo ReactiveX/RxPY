@@ -27,7 +27,7 @@ def _raise(ex: Any) -> NoReturn:
 
 
 class TestRetry(unittest.TestCase):
-    def test_retry_observable_basic(self):
+    def test_retry_observable_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3), on_completed(250)
@@ -42,7 +42,7 @@ class TestRetry(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_retry_observable_infinite(self):
+    def test_retry_observable_infinite(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3)
@@ -52,7 +52,7 @@ class TestRetry(unittest.TestCase):
         assert results.messages == [on_next(300, 1), on_next(350, 2), on_next(400, 3)]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_retry_observable_error(self):
+    def test_retry_observable_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
@@ -78,7 +78,7 @@ class TestRetry(unittest.TestCase):
             subscribe(950, 1100),
         ]
 
-    def test_retry_observable_throws(self):
+    def test_retry_observable_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.return_value(1).pipe(ops.retry())
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)
@@ -102,7 +102,7 @@ class TestRetry(unittest.TestCase):
         with pytest.raises(RxException):
             scheduler3.start()
 
-    def test_retry_observable_retry_count_basic(self):
+    def test_retry_observable_retry_count_basic(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         xs = scheduler.create_cold_observable(
@@ -128,7 +128,7 @@ class TestRetry(unittest.TestCase):
             subscribe(240, 260),
         ]
 
-    def test_retry_observable_retry_count_dispose(self):
+    def test_retry_observable_retry_count_dispose(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         xs = scheduler.create_cold_observable(
@@ -144,7 +144,7 @@ class TestRetry(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 220), subscribe(220, 231)]
 
-    def test_retry_observable_retry_count_dispose_ii(self):
+    def test_retry_observable_retry_count_dispose_ii(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3)
@@ -154,7 +154,7 @@ class TestRetry(unittest.TestCase):
         assert results.messages == [on_next(300, 1), on_next(350, 2), on_next(400, 3)]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_retry_observable_retry_count_dispose_iii(self):
+    def test_retry_observable_retry_count_dispose_iii(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3), on_completed(250)
@@ -169,7 +169,7 @@ class TestRetry(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_retry_observable_retry_count_throws(self):
+    def test_retry_observable_retry_count_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.return_value(1).pipe(ops.retry(3))
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)
@@ -204,7 +204,7 @@ class TestRetry(unittest.TestCase):
         with pytest.raises(Exception):
             xss.subscribe()
 
-    def test_retry_with_count_combined_with_repeat(self):
+    def test_retry_with_count_combined_with_repeat(self) -> None:
         """retry(n) should reset its budget per subscription so repeat() works correctly.
 
         Regression test for https://github.com/ReactiveX/RxPY/issues/712.

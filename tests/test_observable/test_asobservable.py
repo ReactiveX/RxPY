@@ -1,7 +1,8 @@
 import unittest
+from typing import Any
 
 import reactivex
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex import operators as ops
 from reactivex.disposable import Disposable
 from reactivex.notification import OnCompleted, OnError, OnNext
@@ -17,25 +18,25 @@ created = ReactiveTest.created
 
 
 class TestAsObservable(unittest.TestCase):
-    def test_as_observable_hides(self):
+    def test_as_observable_hides(self) -> None:
         some_observable = reactivex.empty()
         assert some_observable.pipe(ops.as_observable()) != some_observable
 
-    def test_as_observable_never(self):
+    def test_as_observable_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.never().pipe(ops.as_observable())
 
         results = scheduler.start(create)
 
         assert results.messages == []
 
-    def test_as_observable_empty(self):
+    def test_as_observable_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.as_observable())
 
         results = scheduler.start(create).messages
@@ -46,12 +47,12 @@ class TestAsObservable(unittest.TestCase):
             and results[0].time == 250
         )
 
-    def test_as_observable_on_error(self):
+    def test_as_observable_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(250, ex))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.as_observable())
 
         results = scheduler.start(create).messages
@@ -63,13 +64,13 @@ class TestAsObservable(unittest.TestCase):
             and results[0].time == 250
         )
 
-    def test_as_observable_Return(self):
+    def test_as_observable_Return(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1), on_next(220, 2), on_completed(250)
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.as_observable())
 
         results = scheduler.start(create).messages
@@ -86,7 +87,7 @@ class TestAsObservable(unittest.TestCase):
             and results[1].time == 250
         )
 
-    def test_as_observable_isnoteager(self):
+    def test_as_observable_isnoteager(self) -> None:
         scheduler = TestScheduler()
         subscribed = [False]
 
@@ -105,7 +106,7 @@ class TestAsObservable(unittest.TestCase):
         xs.pipe(ops.as_observable())
         assert not subscribed[0]
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.as_observable())
 
         scheduler.start(create)

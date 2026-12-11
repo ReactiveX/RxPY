@@ -25,7 +25,7 @@ def _as_callback_func(
 
 
 class TestFromCallback(unittest.TestCase):
-    def test_from_callback(self):
+    def test_from_callback(self) -> None:
         def func(cb: Callable[[bool], None]) -> None:
             cb(True)
 
@@ -42,7 +42,7 @@ class TestFromCallback(unittest.TestCase):
 
         res.subscribe(on_next, on_error, on_completed)
 
-    def test_from_callback_single(self):
+    def test_from_callback_single(self) -> None:
         def func(file: str, cb: Callable[[str], None]) -> None:
             cb(file)
 
@@ -59,7 +59,7 @@ class TestFromCallback(unittest.TestCase):
 
         res.subscribe(on_next, on_error, on_completed)
 
-    def test_from_node_callback_mapper(self):
+    def test_from_node_callback_mapper(self) -> None:
         def func(f: int, s: int, t: int, cb: Callable[[int, int, int], None]) -> None:
             cb(f, s, t)
 

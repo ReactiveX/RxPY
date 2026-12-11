@@ -26,7 +26,7 @@ def dematerialize_(source: Observable[Notification[_T]]) -> Observable[_T]:
     def subscribe(
         observer: abc.ObserverBase[_T],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         def on_next(value: Notification[_T]) -> None:
             return value.accept(observer)
 

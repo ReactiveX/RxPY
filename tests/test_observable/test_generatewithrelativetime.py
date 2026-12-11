@@ -2,6 +2,7 @@ import unittest
 from typing import NoReturn, cast
 
 import reactivex
+from reactivex import Observable
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -23,10 +24,10 @@ def _raise(ex: Exception) -> NoReturn:
 
 
 class TestGenerateWithRelativeTime(unittest.TestCase):
-    def test_generate_timespan_finite(self):
+    def test_generate_timespan_finite(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial, lambda x: x <= 3, lambda x: x + 1, lambda x: x + 1
@@ -41,11 +42,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
             on_completed(210),
         ]
 
-    def test_generate_timespan_throw_condition(self):
+    def test_generate_timespan_throw_condition(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -57,11 +58,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_generate_timespan_throw_iterate(self):
+    def test_generate_timespan_throw_iterate(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -73,11 +74,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_next(201, 0), on_error(201, ex)]
 
-    def test_generate_timespan_throw_timemapper(self):
+    def test_generate_timespan_throw_timemapper(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -89,10 +90,10 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_generate_timespan_dispose(self):
+    def test_generate_timespan_dispose(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial, lambda x: True, lambda x: x + 1, lambda x: x + 1
@@ -101,10 +102,10 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create, disposed=210)
         assert results.messages == [on_next(201, 0), on_next(203, 1), on_next(206, 2)]
 
-    def test_generate_datetime_offset_finite(self):
+    def test_generate_datetime_offset_finite(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial, lambda x: x <= 3, lambda x: x + 1, lambda x: x + 1
@@ -119,11 +120,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
             on_completed(210),
         ]
 
-    def test_generate_datetime_offset_throw_condition(self):
+    def test_generate_datetime_offset_throw_condition(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -135,11 +136,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_generate_datetime_offset_throw_iterate(self):
+    def test_generate_datetime_offset_throw_iterate(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -151,11 +152,11 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_next(201, 0), on_error(201, ex)]
 
-    def test_generate_datetime_offset_throw_time_mapper(self):
+    def test_generate_datetime_offset_throw_time_mapper(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial,
@@ -167,10 +168,10 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_generate_datetime_offset_dispose(self):
+    def test_generate_datetime_offset_dispose(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             initial = cast(int, 0)
             return reactivex.generate_with_relative_time(
                 initial, lambda x: True, lambda x: x + 1, lambda x: x + 1

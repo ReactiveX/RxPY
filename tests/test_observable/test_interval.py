@@ -1,6 +1,7 @@
 import unittest
 
 import reactivex
+from reactivex import Observable
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -22,10 +23,10 @@ def _raise(ex: Exception) -> None:
 
 
 class TestTimeInterval(unittest.TestCase):
-    def test_interval_timespan_basic(self):
+    def test_interval_timespan_basic(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.interval(100)
 
         results = scheduler.start(create)
@@ -63,16 +64,16 @@ class TestTimeInterval(unittest.TestCase):
     #            on_next(204, 3), on_next(205, 4), on_next(206, 5),
     #            on_next(207, 6), on_next(208, 7), on_next(209, 8)]
 
-    def test_interval_timespan_disposed(self):
+    def test_interval_timespan_disposed(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.interval(1000)
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_interval_timespan_observer_throws(self):
+    def test_interval_timespan_observer_throws(self) -> None:
         scheduler = TestScheduler()
         xs = reactivex.interval(1)
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler)

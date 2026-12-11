@@ -2,7 +2,7 @@ import unittest
 from typing import Any, NoReturn
 
 import reactivex
-from reactivex import abc
+from reactivex import Observable, abc
 from reactivex.disposable import Disposable
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -25,10 +25,10 @@ def _raise(ex: str) -> NoReturn:
 
 
 class TestCreate(unittest.TestCase):
-    def test_create_next(self):
+    def test_create_next(self) -> None:
         scheduler = TestScheduler()
 
-        def _create():
+        def _create() -> Observable[int]:
             def subscribe(
                 o: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None = None
             ) -> abc.DisposableBase:
@@ -41,10 +41,10 @@ class TestCreate(unittest.TestCase):
         results = scheduler.start(_create)
         assert results.messages == [on_next(200, 1), on_next(200, 2)]
 
-    def test_create_completed(self):
+    def test_create_completed(self) -> None:
         scheduler = TestScheduler()
 
-        def _create():
+        def _create() -> Observable[int]:
             def subscribe(
                 o: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None = None
             ) -> abc.DisposableBase:
@@ -59,11 +59,11 @@ class TestCreate(unittest.TestCase):
         results = scheduler.start(_create)
         assert results.messages == [on_completed(200)]
 
-    def test_create_error(self):
+    def test_create_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
 
-        def _create():
+        def _create() -> Observable[int]:
             def subscribe(
                 o: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None = None
             ) -> abc.DisposableBase:
@@ -78,7 +78,7 @@ class TestCreate(unittest.TestCase):
         results = scheduler.start(_create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_create_exception(self):
+    def test_create_exception(self) -> None:
         def subscribe(
             o: abc.ObserverBase[Any], s: abc.SchedulerBase | None = None
         ) -> abc.DisposableBase:
@@ -87,10 +87,10 @@ class TestCreate(unittest.TestCase):
         with self.assertRaises(RxException):
             reactivex.create(subscribe).subscribe()
 
-    def test_create_dispose(self):
+    def test_create_dispose(self) -> None:
         scheduler = TestScheduler()
 
-        def _create():
+        def _create() -> Observable[int]:
             def subscribe(
                 o: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None = None
             ) -> abc.DisposableBase:
@@ -138,7 +138,7 @@ class TestCreate(unittest.TestCase):
             on_next(900, 4),
         ]
 
-    def test_create_observer_throws(self):
+    def test_create_observer_throws(self) -> None:
         def subscribe(
             o: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None = None
         ) -> abc.DisposableBase:

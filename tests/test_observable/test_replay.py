@@ -17,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestReplay(unittest.TestCase):
-    def test_replay_count_basic(self):
+    def test_replay_count_basic(self) -> None:
         connection: list[abc.DisposableBase | None] = [None]
         subscription: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -107,7 +107,7 @@ class TestReplay(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_replay_count_error(self):
+    def test_replay_count_error(self) -> None:
         connection: list[abc.DisposableBase | None] = [None]
         subscription: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -183,7 +183,7 @@ class TestReplay(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_replay_count_complete(self):
+    def test_replay_count_complete(self) -> None:
         connection: list[abc.DisposableBase | None] = [None]
         subscription: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -258,7 +258,7 @@ class TestReplay(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_replay_count_dispose(self):
+    def test_replay_count_dispose(self) -> None:
         connection: list[abc.DisposableBase | None] = [None]
         subscription: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -342,7 +342,7 @@ class TestReplay(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_replay_count_multiple_connections(self):
+    def test_replay_count_multiple_connections(self) -> None:
         xs = reactivex.never()
         ys = xs.pipe(ops.replay(None, 3))
         connection1 = ys.connect()
@@ -398,7 +398,7 @@ class TestReplay(unittest.TestCase):
     #     assert results.messages == [on_next(221, 3), on_next(281, 4), on_next(291, 1), on_next(341, 8), on_next(361, 5), on_next(371, 6), on_next(372, 8), on_next(373, 5), on_next(374, 6), on_next(391, 7), on_next(411, 13), on_next(431, 2), on_next(432, 7), on_next(433, 13), on_next(434, 2), on_next(450, 9)]  # noqa: E501
     #     assert xs.subscriptions == [subscribe(200, 470)]
 
-    def test_replay_time_basic(self):
+    def test_replay_time_basic(self) -> None:
         subscription: list[abc.DisposableBase | None] = [None]
         connection: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -488,7 +488,7 @@ class TestReplay(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_replay_time_error(self):
+    def test_replay_time_error(self) -> None:
         subscription: list[abc.DisposableBase | None] = [None]
         connection: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -562,7 +562,7 @@ class TestReplay(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_replay_time_complete(self):
+    def test_replay_time_complete(self) -> None:
         subscription: list[abc.DisposableBase | None] = [None]
         connection: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -636,7 +636,7 @@ class TestReplay(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(300, 400), subscribe(500, 600)]
 
-    def test_replay_time_dispose(self):
+    def test_replay_time_dispose(self) -> None:
         subscription: list[abc.DisposableBase | None] = [None]
         connection: list[abc.DisposableBase | None] = [None]
         ys: list[ConnectableObservable[int] | None] = [None]
@@ -720,7 +720,7 @@ class TestReplay(unittest.TestCase):
             subscribe(650, 800),
         ]
 
-    def test_replay_time_multiple_connections(self):
+    def test_replay_time_multiple_connections(self) -> None:
         xs = reactivex.never()
         ys = xs.pipe(ops.replay(window=100))
         connection1 = ys.connect()

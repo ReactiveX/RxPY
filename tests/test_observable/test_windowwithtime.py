@@ -15,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestWindowWithTime(unittest.TestCase):
-    def test_window_time_basic(self):
+    def test_window_time_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -63,7 +63,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 490)]
 
-    def test_window_time_basic_both(self):
+    def test_window_time_basic_both(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -121,7 +121,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 490)]
 
-    def test_window_with_time_basic(self):
+    def test_window_with_time_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -162,7 +162,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_window_with_time_error(self):
+    def test_window_with_time_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -204,7 +204,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 600)]
 
-    def test_Window_with_time_disposed(self):
+    def test_Window_with_time_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),
@@ -239,7 +239,7 @@ class TestWindowWithTime(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 370)]
 
-    def test_window_with_time_basic_same(self):
+    def test_window_with_time_basic_same(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(100, 1),

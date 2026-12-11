@@ -1,5 +1,7 @@
 import unittest
+from typing import Any
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestToDict(unittest.TestCase):
-    def test_to_dict_completed(self):
+    def test_to_dict_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -25,7 +27,7 @@ class TestToDict(unittest.TestCase):
             on_completed(660),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.to_dict(lambda x: x * 2, lambda x: x * 4))
 
         res = scheduler.start(create)
@@ -36,7 +38,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 660)]
 
-    def test_to_dict_error(self):
+    def test_to_dict_error(self) -> None:
         scheduler = TestScheduler()
 
         ex = Exception()
@@ -50,7 +52,7 @@ class TestToDict(unittest.TestCase):
             on_error(660, ex),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.to_dict(lambda x: x * 2, lambda x: x * 4))
 
         res = scheduler.start(create)
@@ -59,7 +61,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 660)]
 
-    def test_to_dict_keymapperthrows(self):
+    def test_to_dict_keymapperthrows(self) -> None:
         scheduler = TestScheduler()
 
         ex = Exception()
@@ -73,7 +75,7 @@ class TestToDict(unittest.TestCase):
             on_completed(600),
         )
 
-        def create():
+        def create() -> Observable[dict[int, int]]:
             def key_mapper(x: int) -> int:
                 if x < 4:
                     return x * 2
@@ -88,7 +90,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 440)]
 
-    def test_to_dict_elementmapperthrows(self):
+    def test_to_dict_elementmapperthrows(self) -> None:
         scheduler = TestScheduler()
 
         ex = Exception()
@@ -108,7 +110,7 @@ class TestToDict(unittest.TestCase):
             else:
                 raise ex
 
-        def create():
+        def create() -> Observable[dict[int, int]]:
             return xs.pipe(ops.to_dict(lambda x: x * 2, value_mapper))
 
         res = scheduler.start(create)
@@ -117,7 +119,7 @@ class TestToDict(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 440)]
 
-    def test_to_dict_disposed(self):
+    def test_to_dict_disposed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -128,7 +130,7 @@ class TestToDict(unittest.TestCase):
             on_next(550, 5),
         )
 
-        def create():
+        def create() -> Observable[Any]:
             return xs.pipe(ops.to_dict(lambda x: x * 2, lambda x: x * 4))
 
         res = scheduler.start(create)

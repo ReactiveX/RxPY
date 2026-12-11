@@ -27,7 +27,7 @@ def materialize_(source: Observable[_T]) -> Observable[Notification[_T]]:
     def subscribe(
         observer: abc.ObserverBase[Notification[_T]],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> abc.DisposableBase:
         def on_next(value: _T) -> None:
             observer.on_next(OnNext(value))
 

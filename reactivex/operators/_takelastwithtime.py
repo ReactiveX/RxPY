@@ -55,7 +55,7 @@ def take_last_with_time_(
             while q and now - q[0][_INTERVAL] >= duration:
                 q.pop(0)
 
-        def on_completed():
+        def on_completed() -> None:
             now = _scheduler.now
             while q:
                 _next = q.pop(0)

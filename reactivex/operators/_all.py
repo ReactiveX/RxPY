@@ -25,7 +25,7 @@ def all_(source: Observable[_T], predicate: Predicate[_T]) -> Observable[bool]:
         whether all elements in the source sequence pass the test.
     """
 
-    def filter_fn(v: _T):
+    def filter_fn(v: _T) -> bool:
         return not predicate(v)
 
     def mapping(b: bool) -> bool:

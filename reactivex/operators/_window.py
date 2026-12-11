@@ -36,7 +36,7 @@ def window_toggle_(
         An observable sequence of windows.
     """
 
-    def mapper(args: tuple[Any, Observable[_T]]):
+    def mapper(args: tuple[Any, Observable[_T]]) -> Observable[_T]:
         _, window = args
         return window
 
@@ -93,7 +93,7 @@ def window_(
             )
         )
 
-        def on_next_observer(w: Observable[_T]):
+        def on_next_observer(w: Observable[_T]) -> None:
             nonlocal window_subject
             window_subject.on_completed()
             window_subject = Subject()
@@ -128,7 +128,7 @@ def window_when_(
     def subscribe(
         observer: abc.ObserverBase[Observable[_T]],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> RefCountDisposable:
         m = SerialDisposable()
         d = CompositeDisposable(m)
         r = RefCountDisposable(d)
@@ -149,14 +149,14 @@ def window_when_(
 
         d.add(source.subscribe(on_next, on_error, on_completed, scheduler=scheduler))
 
-        def create_window_on_completed():
+        def create_window_on_completed() -> None:
             try:
                 window_close = closing_mapper()
             except Exception as exception:
                 on_error(exception)
                 return
 
-            def on_completed():
+            def on_completed() -> None:
                 nonlocal window
                 window.on_completed()
                 window = Subject()

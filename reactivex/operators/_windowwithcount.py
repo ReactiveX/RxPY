@@ -113,14 +113,14 @@ def window_with_count_(
     def subscribe(
         observer: abc.ObserverBase[Observable[_T]],
         scheduler: abc.SchedulerBase | None = None,
-    ):
+    ) -> RefCountDisposable:
         m = SingleAssignmentDisposable()
         refCountDisposable = RefCountDisposable(m)
         spec = _WindowSpec(count, skip_)
         n = [0]
         q: list[Subject[_T]] = []
 
-        def create_window():
+        def create_window() -> None:
             s: Subject[_T] = Subject()
             q.append(s)
             observer.on_next(add_ref(s, refCountDisposable))

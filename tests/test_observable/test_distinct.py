@@ -3,6 +3,7 @@ import unittest
 
 import pytest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.notification import OnError
 from reactivex.subject import Subject
@@ -18,7 +19,7 @@ created = ReactiveTest.created
 
 
 class TestDistinctUntilChanged(unittest.TestCase):
-    def test_distinct_defaultcomparer_all_distinct(self):
+    def test_distinct_defaultcomparer_all_distinct(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(280, 4),
@@ -29,7 +30,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             on_completed(420),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.distinct())
 
         results = scheduler.start(create)
@@ -44,7 +45,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 420)]
 
-    def test_distinct_default_comparer_some_duplicates(self):
+    def test_distinct_default_comparer_some_duplicates(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(280, 4),
@@ -55,7 +56,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             on_completed(420),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.distinct())
 
         results = scheduler.start(create)
@@ -68,7 +69,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 420)]
 
-    def test_distinct_key_mapper_all_distinct(self):
+    def test_distinct_key_mapper_all_distinct(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(280, 8),
@@ -79,7 +80,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             on_completed(420),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def key_mapper(x: int) -> float:
                 return x / 2
 
@@ -97,7 +98,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 420)]
 
-    def test_distinct_key_mapper_some_duplicates(self):
+    def test_distinct_key_mapper_some_duplicates(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(280, 4),
@@ -108,7 +109,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             on_completed(420),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def key_mapper(x: int) -> int:
                 return math.floor(x / 2.0)
 
@@ -124,7 +125,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 420)]
 
-    def test_distinct_key_mapper_throws(self):
+    def test_distinct_key_mapper_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -136,7 +137,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             on_completed(420),
         )
 
-        def create():
+        def create() -> Observable[int]:
             def key_mapper(x: int) -> int:
                 if not x:
                     raise Exception(ex)

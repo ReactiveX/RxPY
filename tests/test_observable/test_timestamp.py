@@ -1,7 +1,9 @@
 import unittest
 from datetime import UTC, datetime
+from typing import Any
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.operators._timestamp import Timestamp as TimestampValue
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -36,7 +38,7 @@ class Timestamp:
 
 
 class TestTimeInterval(unittest.TestCase):
-    def test_timestamp_regular(self):
+    def test_timestamp_regular(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -48,7 +50,7 @@ class TestTimeInterval(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[Timestamp]:
             def mapper(x: TimestampValue[int]) -> Timestamp:
                 return Timestamp(x.value, x.timestamp)
 
@@ -67,29 +69,29 @@ class TestTimeInterval(unittest.TestCase):
             on_completed(400),
         ]
 
-    def test_timestamp_empty(self):
+    def test_timestamp_empty(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.empty().pipe(ops.timestamp())
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(200)]
 
-    def test_timestamp_error(self):
+    def test_timestamp_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.throw(ex).pipe(ops.timestamp())
 
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_timestamp_never(self):
+    def test_timestamp_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.never().pipe(ops.timestamp())
 
         results = scheduler.start(create)

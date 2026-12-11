@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,7 +14,7 @@ created = ReactiveTest.created
 
 
 class TestTake(unittest.TestCase):
-    def test_take_complete_after(self):
+    def test_take_complete_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -38,7 +39,7 @@ class TestTake(unittest.TestCase):
             on_completed(690),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(20))
 
         results = scheduler.start(create)
@@ -64,7 +65,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 690)]
 
-    def test_take_complete_same(self):
+    def test_take_complete_same(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -89,7 +90,7 @@ class TestTake(unittest.TestCase):
             on_completed(690),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(17))
 
         results = scheduler.start(create)
@@ -115,7 +116,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 630)]
 
-    def test_take_complete_before(self):
+    def test_take_complete_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -140,7 +141,7 @@ class TestTake(unittest.TestCase):
             on_completed(690),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(10))
 
         results = scheduler.start(create)
@@ -160,7 +161,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 415)]
 
-    def test_take_error_after(self):
+    def test_take_error_after(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -186,7 +187,7 @@ class TestTake(unittest.TestCase):
             on_error(690, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(20))
 
         results = scheduler.start(create)
@@ -213,7 +214,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 690)]
 
-    def test_take_error_same(self):
+    def test_take_error_same(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -238,7 +239,7 @@ class TestTake(unittest.TestCase):
             on_error(690, "ex"),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(17))
 
         results = scheduler.start(create)
@@ -265,7 +266,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 630)]
 
-    def test_take_error_before(self):
+    def test_take_error_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -290,7 +291,7 @@ class TestTake(unittest.TestCase):
             on_error(690, "ex"),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(3))
 
         results = scheduler.start(create)
@@ -303,7 +304,7 @@ class TestTake(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 270)]
 
-    def test_take_dispose_before(self):
+    def test_take_dispose_before(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -327,14 +328,14 @@ class TestTake(unittest.TestCase):
             on_next(630, 10),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(3))
 
         results = scheduler.start(create, disposed=250)
         assert results.messages == [on_next(210, 9), on_next(230, 13)]
         assert xs.subscriptions == [subscribe(200, 250)]
 
-    def test_take_dispose_after(self):
+    def test_take_dispose_after(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(70, 6),
@@ -358,7 +359,7 @@ class TestTake(unittest.TestCase):
             on_next(630, 10),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.take(3))
 
         results = scheduler.start(create, disposed=400)

@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -13,40 +14,40 @@ created = ReactiveTest.created
 
 
 class TestContains(unittest.TestCase):
-    def test_contains_empty(self):
+    def test_contains_empty(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(42))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, False), on_completed(250)]
 
-    def test_contains_return_positive(self):
+    def test_contains_return_positive(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_next(210, 2), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(2))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(210, True), on_completed(210)]
 
-    def test_contains_return_negative(self):
+    def test_contains_return_negative(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_next(210, 2), on_completed(250)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(-2))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, False), on_completed(250)]
 
-    def test_contains_some_positive(self):
+    def test_contains_some_positive(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, 1),
@@ -57,13 +58,13 @@ class TestContains(unittest.TestCase):
         ]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(3))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(220, True), on_completed(220)]
 
-    def test_contains_some_negative(self):
+    def test_contains_some_negative(self) -> None:
         scheduler = TestScheduler()
         msgs = [
             on_next(150, 1),
@@ -74,40 +75,40 @@ class TestContains(unittest.TestCase):
         ]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(-3))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(250, False), on_completed(250)]
 
-    def test_contains_on_error(self):
+    def test_contains_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_error(210, ex))
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(42))
 
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_contains_never(self):
+    def test_contains_never(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1)]
         xs = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(42))
 
         res = scheduler.start(create=create).messages
         assert res == []
 
-    def test_contains_comparer_throws(self):
+    def test_contains_comparer_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_next(210, 2))
 
-        def create():
+        def create() -> Observable[bool]:
             def comparer(a: int, b: int) -> bool:
                 raise Exception(ex)
 
@@ -116,7 +117,7 @@ class TestContains(unittest.TestCase):
         res = scheduler.start(create=create).messages
         assert res == [on_error(210, ex)]
 
-    def test_contains_comparer_contains_value(self):
+    def test_contains_comparer_contains_value(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -126,13 +127,13 @@ class TestContains(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(42, lambda a, b: a % 2 == b % 2))
 
         res = scheduler.start(create=create).messages
         assert res == [on_next(220, True), on_completed(220)]
 
-    def test_contains_comparer_does_not_contain_value(self):
+    def test_contains_comparer_does_not_contain_value(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -142,7 +143,7 @@ class TestContains(unittest.TestCase):
             on_completed(250),
         )
 
-        def create():
+        def create() -> Observable[bool]:
             return xs.pipe(ops.contains(21, lambda a, b: a % 2 == b % 2))
 
         res = scheduler.start(create=create).messages

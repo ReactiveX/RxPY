@@ -85,13 +85,13 @@ def delay_with_mapper_(
             delays = CompositeDisposable()
             at_end = [False]
 
-            def done():
+            def done() -> None:
                 if at_end[0] and delays.length == 0:
                     observer.on_completed()
 
             subscription = SerialDisposable()
 
-            def start():
+            def start() -> None:
                 on_next = _delayed_on_next(mapper, observer, delays, done, scheduler)
 
                 def on_completed() -> None:

@@ -126,7 +126,7 @@ def observable_delay_timespan(
 ) -> Observable[_T]:
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler_: abc.SchedulerBase | None = None
-    ):
+    ) -> CompositeDisposable:
         _scheduler = scheduler or scheduler_ or TimeoutScheduler.singleton()
 
         if isinstance(duetime, datetime):

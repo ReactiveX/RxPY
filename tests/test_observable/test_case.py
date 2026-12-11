@@ -1,6 +1,8 @@
 import unittest
+from typing import Never
 
 import reactivex
+from reactivex import Observable
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -13,7 +15,7 @@ created = ReactiveTest.created
 
 
 class TestCase(unittest.TestCase):
-    def test_case_one(self):
+    def test_case_one(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -26,7 +28,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 1, map, zs)
 
         results = scheduler.start(create)
@@ -41,7 +43,7 @@ class TestCase(unittest.TestCase):
         assert ys.subscriptions == []
         assert zs.subscriptions == []
 
-    def test_case_two(self):
+    def test_case_two(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -54,7 +56,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 2, map, zs)
 
         results = scheduler.start(create)
@@ -69,7 +71,7 @@ class TestCase(unittest.TestCase):
         assert ys.subscriptions == [subscribe(200, 310)]
         assert zs.subscriptions == []
 
-    def test_case_three(self):
+    def test_case_three(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -82,7 +84,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 3, map, zs)
 
         results = scheduler.start(create)
@@ -97,7 +99,7 @@ class TestCase(unittest.TestCase):
         assert ys.subscriptions == []
         assert zs.subscriptions == [subscribe(200, 320)]
 
-    def test_case_on_error(self):
+    def test_case_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -111,8 +113,8 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
-            def mapper():
+        def create() -> Observable[int]:
+            def mapper() -> Never:
                 raise Exception(ex)
 
             return reactivex.case(mapper, map, zs)
@@ -124,7 +126,7 @@ class TestCase(unittest.TestCase):
         assert ys.subscriptions == []
         assert zs.subscriptions == []
 
-    def test_case_with_default_one(self):
+    def test_case_with_default_one(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -134,7 +136,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 1, map)
 
         results = scheduler.start(create=create)
@@ -148,7 +150,7 @@ class TestCase(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 300)]
         assert ys.subscriptions == []
 
-    def test_case_with_default_two(self):
+    def test_case_with_default_two(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -158,7 +160,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 2, map)
 
         results = scheduler.start(create=create)
@@ -172,7 +174,7 @@ class TestCase(unittest.TestCase):
         assert xs.subscriptions == []
         assert ys.subscriptions == [subscribe(200, 310)]
 
-    def test_case_with_default_three(self):
+    def test_case_with_default_three(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(210, 1), on_next(240, 2), on_next(270, 3), on_completed(300)
@@ -182,7 +184,7 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.case(lambda: 3, map)
 
         results = scheduler.start(create=create)
@@ -191,7 +193,7 @@ class TestCase(unittest.TestCase):
         assert xs.subscriptions == []
         assert ys.subscriptions == []
 
-    def test_case_with_default_on_error(self):
+    def test_case_with_default_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -202,8 +204,8 @@ class TestCase(unittest.TestCase):
         )
         map = {1: xs, 2: ys}
 
-        def create():
-            def mapper():
+        def create() -> Observable[int]:
+            def mapper() -> Never:
                 raise Exception(ex)
 
             return reactivex.case(mapper, map)

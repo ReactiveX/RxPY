@@ -22,7 +22,7 @@ class PyGameScheduler(PeriodicScheduler):
     http://www.pygame.org/docs/ref/time.html
     http://www.pygame.org/docs/ref/event.html"""
 
-    def __init__(self, pygame: Any):
+    def __init__(self, pygame: Any) -> None:
         """Create a new PyGameScheduler.
 
         Args:

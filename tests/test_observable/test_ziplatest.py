@@ -1,4 +1,5 @@
 import unittest
+from typing import Any
 
 import reactivex
 from reactivex import abc
@@ -17,106 +18,106 @@ created = ReactiveTest.created
 
 
 class TestZipLatest(unittest.TestCase):
-    def test_zip_latest_never_never(self):
+    def test_zip_latest_never_never(self) -> None:
         scheduler = TestScheduler()
         o1 = reactivex.never()
         o2 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return o1.pipe(ops.zip_latest(o2))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_zip_latest_never_empty(self):
+    def test_zip_latest_never_empty(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_completed(210)]
         o1 = reactivex.never()
         o2 = scheduler.create_hot_observable(msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return o1.pipe(ops.zip_latest(o2))
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(210)]
 
-    def test_zip_latest_empty_empty(self):
+    def test_zip_latest_empty_empty(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_completed(210)]
         msgs2 = [on_next(150, 1), on_completed(210)]
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(210)]
 
-    def test_zip_latest_empty_non_empty(self):
+    def test_zip_latest_empty_non_empty(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_completed(210)]
         msgs2 = [on_next(150, 1), on_next(215, 2), on_completed(220)]
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(210)]
 
-    def test_zip_latest_non_empty_empty(self):
+    def test_zip_latest_non_empty_empty(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_completed(210)]
         msgs2 = [on_next(150, 1), on_next(215, 2), on_completed(220)]
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(210)]
 
-    def test_zip_latest_never_non_empty(self):
+    def test_zip_latest_never_non_empty(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_next(215, 2), on_completed(220)]
         e1 = scheduler.create_hot_observable(msgs)
         e2 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_zip_latest_non_empty_never(self):
+    def test_zip_latest_non_empty_never(self) -> None:
         scheduler = TestScheduler()
         msgs = [on_next(150, 1), on_next(215, 2), on_completed(220)]
         e1 = scheduler.create_hot_observable(msgs)
         e2 = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_zip_latest_non_empty_non_empty(self):
+    def test_zip_latest_non_empty_non_empty(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_next(215, 2), on_completed(230)]
         msgs2 = [on_next(150, 1), on_next(220, 3), on_completed(240)]
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_next(220, (2, 3)), on_completed(230)]
 
-    def test_zip_latest_empty_error(self):
+    def test_zip_latest_empty_error(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_completed(230)]
@@ -124,13 +125,13 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_error_empty(self):
+    def test_zip_latest_error_empty(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_completed(230)]
@@ -138,39 +139,39 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_never_error(self):
+    def test_zip_latest_never_error(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs2 = [on_next(150, 1), on_error(220, ex)]
         e1 = reactivex.never()
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_error_never(self):
+    def test_zip_latest_error_never(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs2 = [on_next(150, 1), on_error(220, ex)]
         e1 = reactivex.never()
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[Any]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_error_error(self):
+    def test_zip_latest_error_error(self) -> None:
         ex1 = Exception("ex1")
         ex2 = Exception("ex2")
         scheduler = TestScheduler()
@@ -179,13 +180,13 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex2)]
 
-    def test_zip_latest_some_error(self):
+    def test_zip_latest_some_error(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_next(215, 2), on_completed(230)]
@@ -193,13 +194,13 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_error_some(self):
+    def test_zip_latest_error_some(self) -> None:
         ex = Exception("ex")
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_next(215, 2), on_completed(230)]
@@ -207,13 +208,13 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, int]]:
             return e2.pipe(ops.zip_latest(e1))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(220, ex)]
 
-    def test_zip_latest_different_speeds(self):
+    def test_zip_latest_different_speeds(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [
             on_next(150, 1),
@@ -234,7 +235,7 @@ class TestZipLatest(unittest.TestCase):
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, str]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
@@ -246,21 +247,21 @@ class TestZipLatest(unittest.TestCase):
             on_completed(300),
         ]
 
-    def test_zip_latest_one_after_other(self):
+    def test_zip_latest_one_after_other(self) -> None:
         scheduler = TestScheduler()
         msgs1 = [on_next(150, 1), on_next(215, 2), on_next(230, 3), on_completed(240)]
         msgs2 = [on_next(250, "a"), on_next(260, "b"), on_completed(270)]
         e1 = scheduler.create_hot_observable(msgs1)
         e2 = scheduler.create_hot_observable(msgs2)
 
-        def create():
+        def create() -> Observable[tuple[int, str]]:
             return e1.pipe(ops.zip_latest(e2))
 
         results = scheduler.start(create)
         assert e1.subscriptions == [subscribe(200, 240)]
         assert results.messages == [on_next(250, (3, "a")), on_completed(250)]
 
-    def test_zip_latest_100_observables_with_linearly_increased_speeds(self):
+    def test_zip_latest_100_observables_with_linearly_increased_speeds(self) -> None:
         scheduler = TestScheduler()
 
         observables: list[Observable[int]] = []
@@ -274,7 +275,7 @@ class TestZipLatest(unittest.TestCase):
 
             observables.append(scheduler.create_hot_observable(msgs))
 
-        def create():
+        def create() -> Observable[Any]:
             return observables[0].pipe(ops.zip_latest(*observables[1:]))
 
         results = scheduler.start(create)

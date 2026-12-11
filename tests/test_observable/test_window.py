@@ -16,7 +16,7 @@ created = ReactiveTest.created
 
 
 class TestWindow(unittest.TestCase):
-    def test_window_when_basic(self):
+    def test_window_when_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, 1),
@@ -33,7 +33,7 @@ class TestWindow(unittest.TestCase):
         )
         window = [1]
 
-        def create():
+        def create() -> Observable[str]:
             def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
@@ -62,7 +62,7 @@ class TestWindow(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 590)]
 
-    def test_window_when_dispose(self):
+    def test_window_when_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, 1),
@@ -79,7 +79,7 @@ class TestWindow(unittest.TestCase):
         )
         window = [1]
 
-        def create():
+        def create() -> Observable[str]:
             def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
@@ -104,7 +104,7 @@ class TestWindow(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 400)]
 
-    def test_window_when_error(self):
+    def test_window_when_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -122,7 +122,7 @@ class TestWindow(unittest.TestCase):
         )
         window = [1]
 
-        def create():
+        def create() -> Observable[str]:
             def closing() -> Observable[int]:
                 curr = window[0]
                 window[0] += 1
@@ -152,7 +152,7 @@ class TestWindow(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 590)]
 
-    def test_window_when_on_error(self):
+    def test_window_when_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -169,7 +169,7 @@ class TestWindow(unittest.TestCase):
             on_completed(590),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing() -> Observable[int]:
                 raise Exception(ex)
 
@@ -187,7 +187,7 @@ class TestWindow(unittest.TestCase):
         assert results.messages == [on_error(200, ex)]
         assert xs.subscriptions == [subscribe(200, 200)]
 
-    def test_window_when_window_close_error(self):
+    def test_window_when_window_close_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -204,7 +204,7 @@ class TestWindow(unittest.TestCase):
             on_completed(590),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing() -> Observable[int]:
                 return reactivex.throw(ex)
 
@@ -222,7 +222,7 @@ class TestWindow(unittest.TestCase):
         assert results.messages == [on_error(200, ex)]
         assert xs.subscriptions == [subscribe(200, 200)]
 
-    def test_window_toggle_basic(self):
+    def test_window_toggle_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, 1),
@@ -245,7 +245,7 @@ class TestWindow(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
@@ -272,7 +272,7 @@ class TestWindow(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 590)]
         assert ys.subscriptions == [subscribe(200, 900)]
 
-    def test_window_toggle_on_error(self):
+    def test_window_toggle_on_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -296,7 +296,7 @@ class TestWindow(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing(x: int) -> Observable[int]:
                 raise Exception(ex)
 
@@ -315,7 +315,7 @@ class TestWindow(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 255)]
         assert ys.subscriptions == [subscribe(200, 255)]
 
-    def test_window_toggle_dispose(self):
+    def test_window_toggle_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, 1),
@@ -338,7 +338,7 @@ class TestWindow(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
@@ -361,7 +361,7 @@ class TestWindow(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 415)]
         assert ys.subscriptions == [subscribe(200, 415)]
 
-    def test_window_toggle_data_error(self):
+    def test_window_toggle_data_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -382,7 +382,7 @@ class TestWindow(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
@@ -407,7 +407,7 @@ class TestWindow(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 415)]
         assert ys.subscriptions == [subscribe(200, 415)]
 
-    def test_window_toggle_window_error(self):
+    def test_window_toggle_window_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -431,7 +431,7 @@ class TestWindow(unittest.TestCase):
             on_error(415, ex),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def closing(x: int) -> Observable[int]:
                 return reactivex.timer(x)
 
@@ -456,7 +456,7 @@ class TestWindow(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 415)]
         assert ys.subscriptions == [subscribe(200, 415)]
 
-    def test_window_simple(self):
+    def test_window_simple(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -482,7 +482,7 @@ class TestWindow(unittest.TestCase):
             on_completed(900),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
@@ -510,7 +510,7 @@ class TestWindow(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 590)]
 
-    def test_window_close_boundaries(self):
+    def test_window_close_boundaries(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -534,7 +534,7 @@ class TestWindow(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
@@ -558,7 +558,7 @@ class TestWindow(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_window_throwSource(self):
+    def test_window_throwSource(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
@@ -580,7 +580,7 @@ class TestWindow(unittest.TestCase):
             on_completed(500),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
@@ -605,7 +605,7 @@ class TestWindow(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_window_throw_boundaries(self):
+    def test_window_throw_boundaries(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
@@ -630,7 +630,7 @@ class TestWindow(unittest.TestCase):
             on_error(400, ex),
         )
 
-        def create():
+        def create() -> Observable[str]:
             def mapper(w: Observable[int], i: int) -> Observable[str]:
                 return w.pipe(ops.map(lambda x: str(i) + " " + str(x)))
 
@@ -654,10 +654,10 @@ class TestWindow(unittest.TestCase):
 
         assert ys.subscriptions == [subscribe(200, 400)]
 
-    def test_window_when_initial_mapper_error_terminates_inner(self):
+    def test_window_when_initial_mapper_error_terminates_inner(self) -> None:
         self.check_window_when_mapper_error(1)
 
-    def test_window_when_later_mapper_error_terminates_inner(self):
+    def test_window_when_later_mapper_error_terminates_inner(self) -> None:
         self.check_window_when_mapper_error(2)
 
     def check_window_when_mapper_error(self, fail_on: int) -> None:

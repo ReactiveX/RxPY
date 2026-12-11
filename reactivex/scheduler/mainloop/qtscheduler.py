@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 class QtScheduler(PeriodicScheduler):
     """A scheduler for a PyQt5/PySide2 event loop."""
 
-    def __init__(self, qtcore: Any):
+    def __init__(self, qtcore: Any) -> None:
         """Create a new QtScheduler.
 
         Args:

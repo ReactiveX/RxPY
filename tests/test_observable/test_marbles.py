@@ -42,32 +42,32 @@ def rec_completed(time: float) -> Recorded[Any]:
 
 
 class TestParse(unittest.TestCase):
-    def test_parse_just_on_error(self):
+    def test_parse_just_on_error(self) -> None:
         string = "#"
         results = parse(string)
         expected = [mess_on_error(0.0, Exception("error"))]
         assert results == expected
 
-    def test_parse_just_on_error_specified(self):
+    def test_parse_just_on_error_specified(self) -> None:
         string = "#"
         ex = Exception("Foo")
         results = parse(string, error=ex)
         expected = [mess_on_error(0.0, ex)]
         assert results == expected
 
-    def test_parse_just_on_completed(self):
+    def test_parse_just_on_completed(self) -> None:
         string = "|"
         results = parse(string)
         expected = [mess_on_completed(0.0)]
         assert results == expected
 
-    def test_parse_just_on_next(self):
+    def test_parse_just_on_next(self) -> None:
         string = "a"
         results = parse(string)
         expected = [mess_on_next(0.0, "a")]
         assert results == expected
 
-    def test_parse_marble_timespan(self):
+    def test_parse_marble_timespan(self) -> None:
         string = "a--b---c"
         "         012345678901234567890"
         ts = 0.1
@@ -79,7 +79,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_timedelta(self):
+    def test_parse_marble_timedelta(self) -> None:
         string = "a--b---c"
         "         012345678901234567890"
         ts = 0.1
@@ -91,7 +91,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_multiple_digits(self):
+    def test_parse_marble_multiple_digits(self) -> None:
         string = "-ab-cde--"
         "         012345678901234567890"
         results = parse(string)
@@ -101,7 +101,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_multiple_digits_int(self):
+    def test_parse_marble_multiple_digits_int(self) -> None:
         string = "-1-22-333-"
         "         012345678901234567890"
         results = parse(string)
@@ -112,7 +112,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_multiple_digits_float(self):
+    def test_parse_marble_multiple_digits_float(self) -> None:
         string = "-1.0--2.345--6.7e8-"
         "         012345678901234567890"
         results = parse(string)
@@ -123,7 +123,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_completed(self):
+    def test_parse_marble_completed(self) -> None:
         string = "-ab-c--|"
         "         012345678901234567890"
         results = parse(string)
@@ -134,7 +134,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_with_error(self):
+    def test_parse_marble_with_error(self) -> None:
         string = "-a-b-c--#--"
         "         012345678901234567890"
         ex = Exception("ex")
@@ -147,7 +147,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_with_space(self):
+    def test_parse_marble_with_space(self) -> None:
         string = " -a  b- c-  de |"
         "          01  23 45  67 8901234567890"
         results = parse(string)
@@ -159,7 +159,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_with_group(self):
+    def test_parse_marble_with_group(self) -> None:
         string = "-x(ab,12,1.5)-c--(de)-|"
         "         012345678901234567890123"
         "         0         1         2   "
@@ -175,7 +175,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_lookup(self):
+    def test_parse_marble_lookup(self) -> None:
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
         lookup: dict[str | float, Any] = {
@@ -195,7 +195,7 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_time_shift(self):
+    def test_parse_marble_time_shift(self) -> None:
         string = "-ab----c-d-|"
         "         012345678901234567890"
         offset = 10.0
@@ -208,25 +208,25 @@ class TestParse(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_parse_marble_raise_with_elements_after_error(self):
+    def test_parse_marble_raise_with_elements_after_error(self) -> None:
         string = "-a-b-c--#-1-"
         "         012345678901234567890"
         with self.assertRaises(ValueError):
             parse(string, raise_stopped=True)
 
-    def test_parse_marble_raise_with_elements_after_completed(self):
+    def test_parse_marble_raise_with_elements_after_completed(self) -> None:
         string = "-a-b-c--|-1-"
         "         012345678901234567890"
         with self.assertRaises(ValueError):
             parse(string, raise_stopped=True)
 
-    def test_parse_marble_raise_with_elements_after_completed_group(self):
+    def test_parse_marble_raise_with_elements_after_completed_group(self) -> None:
         string = "-a-b-c--(|,1)-"
         "         012345678901234567890"
         with self.assertRaises(ValueError):
             parse(string, raise_stopped=True)
 
-    def test_parse_marble_raise_with_elements_after_error_group(self):
+    def test_parse_marble_raise_with_elements_after_error_group(self) -> None:
         string = "-a-b-c--(#,1)-"
         "         012345678901234567890"
         with self.assertRaises(ValueError):
@@ -242,7 +242,7 @@ class TestFromMarble(unittest.TestCase):
 
         return create
 
-    def test_from_marbles_on_error(self):
+    def test_from_marbles_on_error(self) -> None:
         string = "#"
         obs = reactivex.from_marbles(string)
         scheduler = TestScheduler()
@@ -251,7 +251,7 @@ class TestFromMarble(unittest.TestCase):
         expected = [rec_error(200.0, Exception("error"))]
         assert results == expected
 
-    def test_from_marbles_on_error_specified(self):
+    def test_from_marbles_on_error_specified(self) -> None:
         string = "#"
         ex = Exception("Foo")
         obs = reactivex.from_marbles(string, error=ex)
@@ -261,7 +261,7 @@ class TestFromMarble(unittest.TestCase):
         expected = [rec_error(200.0, ex)]
         assert results == expected
 
-    def test_from_marbles_on_complete(self):
+    def test_from_marbles_on_complete(self) -> None:
         string = "|"
         obs = reactivex.from_marbles(string)
         scheduler = TestScheduler()
@@ -269,7 +269,7 @@ class TestFromMarble(unittest.TestCase):
         expected = [rec_completed(200.0)]
         assert results == expected
 
-    def test_from_marbles_on_next(self):
+    def test_from_marbles_on_next(self) -> None:
         string = "a"
         obs = reactivex.from_marbles(string)
         scheduler = TestScheduler()
@@ -277,7 +277,7 @@ class TestFromMarble(unittest.TestCase):
         expected = [rec_next(200.0, "a")]
         assert results == expected
 
-    def test_from_marbles_timespan(self):
+    def test_from_marbles_timespan(self) -> None:
         string = "a--b---c"
         "         012345678901234567890"
         ts = 0.5
@@ -291,7 +291,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_completed(self):
+    def test_from_marbles_marble_completed(self) -> None:
         string = "-ab-c--|"
         "         012345678901234567890"
         obs = reactivex.from_marbles(string)
@@ -304,7 +304,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_with_error(self):
+    def test_from_marbles_marble_with_error(self) -> None:
         string = "-ab-c--#--"
         "         012345678901234567890"
         ex = Exception("ex")
@@ -318,7 +318,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_with_consecutive_symbols(self):
+    def test_from_marbles_marble_with_consecutive_symbols(self) -> None:
         string = "-ab(12)#--"
         "         012345678901234567890"
         ex = Exception("ex")
@@ -332,7 +332,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_with_space(self):
+    def test_from_marbles_marble_with_space(self) -> None:
         string = " -a  b- c-  - |"
         "          01  23 45  6 78901234567890"
         obs = reactivex.from_marbles(string)
@@ -345,7 +345,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_with_group(self):
+    def test_from_marbles_marble_with_group(self) -> None:
         string = "-(ab)-c-(12.5,def)--(6,|)"
         "         012345678901234567890"
         obs = reactivex.from_marbles(string)
@@ -361,7 +361,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_marble_lookup(self):
+    def test_from_marbles_marble_lookup(self) -> None:
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
         lookup: dict[str | float, Any] = {
@@ -382,7 +382,7 @@ class TestFromMarble(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_from_marbles_reuse(self):
+    def test_from_marbles_reuse(self) -> None:
         string = "a--b---c--|"
         "         012345678901234567890"
         obs = reactivex.from_marbles(string)
@@ -426,7 +426,7 @@ class TestHot(unittest.TestCase):
 
         return create
 
-    def test_hot_on_error(self):
+    def test_hot_on_error(self) -> None:
         string = "#"
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
@@ -435,7 +435,7 @@ class TestHot(unittest.TestCase):
         expected = [rec_error(200.1, Exception("error"))]
         assert results == expected
 
-    def test_hot_on_error_specified(self):
+    def test_hot_on_error_specified(self) -> None:
         string = "#"
         ex = Exception("Foo")
         scheduler = TestScheduler()
@@ -445,7 +445,7 @@ class TestHot(unittest.TestCase):
         expected = [rec_error(200.1, ex)]
         assert results == expected
 
-    def test_hot_on_complete(self):
+    def test_hot_on_complete(self) -> None:
         string = "|"
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
@@ -453,7 +453,7 @@ class TestHot(unittest.TestCase):
         expected = [rec_completed(200.1)]
         assert results == expected
 
-    def test_hot_on_next(self):
+    def test_hot_on_next(self) -> None:
         string = "a"
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.1, scheduler=scheduler)
@@ -461,7 +461,7 @@ class TestHot(unittest.TestCase):
         expected = [rec_next(200.1, "a")]
         assert results == expected
 
-    def test_hot_skipped_at_200(self):
+    def test_hot_skipped_at_200(self) -> None:
         string = "a"
         scheduler = TestScheduler()
         obs = reactivex.hot(string, 0.1, 200.0, scheduler=scheduler)
@@ -469,7 +469,7 @@ class TestHot(unittest.TestCase):
         expected = []
         assert results == expected
 
-    def test_hot_timespan(self):
+    def test_hot_timespan(self) -> None:
         string = "-a-b---c"
         "         012345678901234567890"
         ts = 0.5
@@ -483,7 +483,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_completed(self):
+    def test_hot_marble_completed(self) -> None:
         string = "-ab-c--|"
         "         012345678901234567890"
         scheduler = TestScheduler()
@@ -496,7 +496,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_error(self):
+    def test_hot_marble_with_error(self) -> None:
         string = "-ab-c--#--"
         "         012345678901234567890"
         ex = Exception("ex")
@@ -510,7 +510,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_consecutive_symbols(self):
+    def test_hot_marble_with_consecutive_symbols(self) -> None:
         string = "-ab(12)#--"
         "         012345678901234567890"
         ex = Exception("ex")
@@ -524,7 +524,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_space(self):
+    def test_hot_marble_with_space(self) -> None:
         string = " -a  b- c-  - |"
         "          01  23 45  6 78901234567890"
         scheduler = TestScheduler()
@@ -537,7 +537,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_group(self):
+    def test_hot_marble_with_group(self) -> None:
         string = "-(ab)-c-(12.5,def)--(6,|)"
         "         01234567890123456789012345"
         scheduler = TestScheduler()
@@ -553,7 +553,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_lookup(self):
+    def test_hot_marble_lookup(self) -> None:
         string = "-ab-c-12-3-|"
         "         012345678901234567890"
         lookup: dict[str | float, Any] = {
@@ -574,7 +574,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_datetime(self):
+    def test_hot_marble_with_datetime(self) -> None:
         string = "-ab-c--|"
         "         012345678901234567890"
         scheduler = TestScheduler()
@@ -589,7 +589,7 @@ class TestHot(unittest.TestCase):
         ]
         assert results == expected
 
-    def test_hot_marble_with_timedelta(self):
+    def test_hot_marble_with_timedelta(self) -> None:
         string = "-ab-c--|"
         "         012345678901234567890"
         scheduler = TestScheduler()

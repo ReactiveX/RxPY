@@ -35,12 +35,12 @@ def some_(
     def subscribe(
         observer: abc.ObserverBase[bool],
         scheduler: abc.SchedulerBase | None = None,
-    ):
-        def on_next(_: _T):
+    ) -> abc.DisposableBase:
+        def on_next(_: _T) -> None:
             observer.on_next(True)
             observer.on_completed()
 
-        def on_error():
+        def on_error() -> None:
             observer.on_next(False)
             observer.on_completed()
 

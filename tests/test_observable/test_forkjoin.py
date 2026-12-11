@@ -20,7 +20,7 @@ class RxException(Exception):
 
 
 class TestForkJoin(unittest.TestCase):
-    def test_fork_join_never_never(self):
+    def test_fork_join_never_never(self) -> None:
         scheduler = TestScheduler()
         e1 = reactivex.never()
         e2 = reactivex.never()
@@ -28,7 +28,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == []
 
-    def test_fork_join_never_empty(self):
+    def test_fork_join_never_empty(self) -> None:
         scheduler = TestScheduler()
         e1 = reactivex.never()
         e2 = reactivex.empty()
@@ -36,7 +36,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_completed(200)]
 
-    def test_fork_join_never_non_empty(self):
+    def test_fork_join_never_non_empty(self) -> None:
         scheduler = TestScheduler()
         e1 = reactivex.never()
         e2 = scheduler.create_hot_observable(
@@ -46,7 +46,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == []
 
-    def test_fork_join_empty_empty(self):
+    def test_fork_join_empty_empty(self) -> None:
         scheduler = TestScheduler()
         e1 = reactivex.empty()
         e2 = reactivex.empty()
@@ -54,7 +54,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_completed(200)]
 
-    def test_fork_join_empty_non_empty(self):
+    def test_fork_join_empty_non_empty(self) -> None:
         scheduler = TestScheduler()
         e1 = reactivex.empty()
         e2 = scheduler.create_hot_observable(
@@ -64,7 +64,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_completed(200)]
 
-    def test_fork_join_non_empty_non_empty_right_last(self):
+    def test_fork_join_non_empty_non_empty_right_last(self) -> None:
         scheduler = TestScheduler()
 
         msgs1 = [on_next(150, 1), on_next(215, 2), on_completed(230)]
@@ -76,7 +76,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_next(240, (2, 3)), on_completed(240)]
 
-    def test_fork_join_non_empty_non_empty_left_last(self):
+    def test_fork_join_non_empty_non_empty_left_last(self) -> None:
         scheduler = TestScheduler()
 
         msgs1 = [on_next(150, 1), on_next(215, 2), on_completed(300)]
@@ -88,7 +88,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_next(300, (2, 3)), on_completed(300)]
 
-    def test_fork_join_empty_error(self):
+    def test_fork_join_empty_error(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -100,7 +100,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_completed(200)]
 
-    def test_fork_join_never_error(self):
+    def test_fork_join_never_error(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -112,7 +112,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_error(300, ex)]
 
-    def test_fork_join_non_empty_error_left_last(self):
+    def test_fork_join_non_empty_error_left_last(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -125,7 +125,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_error(300, ex)]
 
-    def test_fork_join_non_empty_error_right_last(self):
+    def test_fork_join_non_empty_error_right_last(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -138,7 +138,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_error(330, ex)]
 
-    def test_fork_join_error_error_left_last(self):
+    def test_fork_join_error_error_left_last(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -151,7 +151,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_error(330, ex)]
 
-    def test_fork_join_error_error_right_last(self):
+    def test_fork_join_error_error_right_last(self) -> None:
         ex = RxException()
 
         scheduler = TestScheduler()
@@ -164,7 +164,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(lambda: reactivex.fork_join(e1, e2))
         assert results.messages == [on_error(340, ex)]
 
-    def test_fork_join_many(self):
+    def test_fork_join_many(self) -> None:
         scheduler = TestScheduler()
 
         msgs1 = [
@@ -218,7 +218,7 @@ class TestForkJoin(unittest.TestCase):
         results = scheduler.start(create)
         assert results.messages == [on_next(905, (9, 3, 2, 3, 99)), on_completed(905)]
 
-    def test_fork_join_many_ops(self):
+    def test_fork_join_many_ops(self) -> None:
         scheduler = TestScheduler()
 
         msgs1 = [
@@ -263,7 +263,7 @@ class TestForkJoin(unittest.TestCase):
 
         xs = [scheduler.create_hot_observable(x) for x in [msgs2, msgs3, msgs4, msgs5]]
 
-        def create():
+        def create() -> Observable[Any]:
             return scheduler.create_hot_observable(msgs1).pipe(ops.fork_join(*xs))
 
         results = scheduler.start(create)

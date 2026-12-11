@@ -36,11 +36,11 @@ def default_if_empty_(
     ) -> abc.DisposableBase:
         found = [False]
 
-        def on_next(x: _T):
+        def on_next(x: _T) -> None:
             found[0] = True
             observer.on_next(x)
 
-        def on_completed():
+        def on_completed() -> None:
             if not found[0]:
                 observer.on_next(default_value)
             observer.on_completed()

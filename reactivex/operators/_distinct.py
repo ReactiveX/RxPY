@@ -10,7 +10,7 @@ _TKey = TypeVar("_TKey")
 
 def array_index_of_comparer(
     array: list[_TKey], item: _TKey, comparer: typing.Comparer[_TKey]
-):
+) -> int:
     for i, a in enumerate(array):
         if comparer(a, item):
             return i
@@ -18,11 +18,11 @@ def array_index_of_comparer(
 
 
 class HashSet(Generic[_TKey]):
-    def __init__(self, comparer: typing.Comparer[_TKey]):
+    def __init__(self, comparer: typing.Comparer[_TKey]) -> None:
         self.comparer = comparer
         self.set: list[_TKey] = []
 
-    def push(self, value: _TKey):
+    def push(self, value: _TKey) -> bool:
         ret_value = array_index_of_comparer(self.set, value, self.comparer) == -1
         if ret_value:
             self.set.append(value)

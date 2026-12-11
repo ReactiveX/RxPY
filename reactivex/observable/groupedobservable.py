@@ -15,7 +15,7 @@ class GroupedObservable(Generic[_TKey, _T], Observable[_T]):
         key: _TKey,
         underlying_observable: Observable[_T],
         merged_disposable: RefCountDisposable | None = None,
-    ):
+    ) -> None:
         super().__init__()
         self.key = key
 

@@ -1,5 +1,6 @@
 import unittest
 
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -17,7 +18,7 @@ class RxException(Exception):
 
 
 class TestThrottleFirst(unittest.TestCase):
-    def test_throttle_first_completed(self):
+    def test_throttle_first_completed(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -31,7 +32,7 @@ class TestThrottleFirst(unittest.TestCase):
             on_completed(500),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.throttle_first(200))
 
         results = scheduler.start(create=create)
@@ -40,12 +41,12 @@ class TestThrottleFirst(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 500)]
 
-    def test_throttle_first_never(self):
+    def test_throttle_first_never(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(on_next(150, 1))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.throttle_first(200))
 
         results = scheduler.start(create=create)
@@ -53,12 +54,12 @@ class TestThrottleFirst(unittest.TestCase):
         assert results.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_throttle_first_empty(self):
+    def test_throttle_first_empty(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(500))
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.throttle_first(200))
 
         results = scheduler.start(create=create)
@@ -67,7 +68,7 @@ class TestThrottleFirst(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 500)]
 
-    def test_throttle_first_error(self):
+    def test_throttle_first_error(self) -> None:
         error = RxException()
 
         scheduler = TestScheduler()
@@ -83,7 +84,7 @@ class TestThrottleFirst(unittest.TestCase):
             on_completed(500),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.throttle_first(200))
 
         results = scheduler.start(create=create)
@@ -92,7 +93,7 @@ class TestThrottleFirst(unittest.TestCase):
 
         assert xs.subscriptions == [subscribe(200, 410)]
 
-    def test_throttle_first_no_end(self):
+    def test_throttle_first_no_end(self) -> None:
         scheduler = TestScheduler()
 
         xs = scheduler.create_hot_observable(
@@ -105,7 +106,7 @@ class TestThrottleFirst(unittest.TestCase):
             on_next(450, 7),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.throttle_first(200))
 
         results = scheduler.start(create=create)

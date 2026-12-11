@@ -12,7 +12,9 @@ class ConnectableObservable(Observable[_T]):
     """Represents an observable that can be connected and
     disconnected."""
 
-    def __init__(self, source: abc.ObservableBase[_T], subject: abc.SubjectBase[_T]):
+    def __init__(
+        self, source: abc.ObservableBase[_T], subject: abc.SubjectBase[_T]
+    ) -> None:
         self.subject = subject
         self.has_subscription = False
         self.subscription: abc.DisposableBase | None = None

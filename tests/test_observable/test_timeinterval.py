@@ -1,6 +1,6 @@
 import unittest
 from datetime import timedelta
-from typing import cast
+from typing import Any, cast
 
 import reactivex
 from reactivex import Observable
@@ -37,7 +37,7 @@ class TimeInterval:
 
 
 class TestTimeInterval(unittest.TestCase):
-    def test_time_interval_regular(self):
+    def test_time_interval_regular(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(150, 1),
@@ -49,7 +49,7 @@ class TestTimeInterval(unittest.TestCase):
             on_completed(400),
         )
 
-        def create():
+        def create() -> Observable[TimeInterval]:
             def mapper(x: TimeIntervalValue[int]) -> TimeInterval:
                 return TimeInterval(x.value, x.interval)
 
@@ -68,35 +68,35 @@ class TestTimeInterval(unittest.TestCase):
             on_completed(400),
         ]
 
-    def test_time_interval_empty(self):
+    def test_time_interval_empty(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.empty().pipe(ops.time_interval())
 
         results = scheduler.start(create)
         assert results.messages == [on_completed(200)]
 
-    def test_time_interval_error(self):
+    def test_time_interval_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.throw(ex).pipe(ops.time_interval())
 
         results = scheduler.start(create)
         assert results.messages == [on_error(200, ex)]
 
-    def test_time_interval_never(self):
+    def test_time_interval_never(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[Any]:
             return reactivex.never().pipe(ops.time_interval())
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_time_interval_default_scheduler(self):
+    def test_time_interval_default_scheduler(self) -> None:
         import datetime
         import time
 

@@ -3,6 +3,7 @@ import unittest
 import pytest
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -16,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestSkipLast(unittest.TestCase):
-    def test_skip_last_zero_completed(self):
+    def test_skip_last_zero_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -31,7 +32,7 @@ class TestSkipLast(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(0))
 
         results = scheduler.start(create)
@@ -49,7 +50,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_zero_error(self):
+    def test_skip_last_zero_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -65,7 +66,7 @@ class TestSkipLast(unittest.TestCase):
             on_error(650, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(0))
 
         results = scheduler.start(create)
@@ -83,7 +84,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_zero_disposed(self):
+    def test_skip_last_zero_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -97,7 +98,7 @@ class TestSkipLast(unittest.TestCase):
             on_next(590, 9),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(0))
 
         results = scheduler.start(create)
@@ -114,7 +115,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_skip_last_one_completed(self):
+    def test_skip_last_one_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -129,7 +130,7 @@ class TestSkipLast(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(1))
 
         results = scheduler.start(create)
@@ -146,7 +147,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_one_error(self):
+    def test_skip_last_one_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -162,7 +163,7 @@ class TestSkipLast(unittest.TestCase):
             on_error(650, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(1))
 
         results = scheduler.start(create)
@@ -179,7 +180,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_one_disposed(self):
+    def test_skip_last_one_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -193,7 +194,7 @@ class TestSkipLast(unittest.TestCase):
             on_next(590, 9),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(1))
 
         results = scheduler.start(create)
@@ -209,7 +210,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_skip_last_three_completed(self):
+    def test_skip_last_three_completed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -224,7 +225,7 @@ class TestSkipLast(unittest.TestCase):
             on_completed(650),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(3))
 
         results = scheduler.start(create)
@@ -239,7 +240,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_three_error(self):
+    def test_skip_last_three_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -255,7 +256,7 @@ class TestSkipLast(unittest.TestCase):
             on_error(650, ex),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(3))
 
         results = scheduler.start(create)
@@ -270,7 +271,7 @@ class TestSkipLast(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 650)]
 
-    def test_skip_last_three_disposed(self):
+    def test_skip_last_three_disposed(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(180, 1),
@@ -284,7 +285,7 @@ class TestSkipLast(unittest.TestCase):
             on_next(590, 9),
         )
 
-        def create():
+        def create() -> Observable[int]:
             return xs.pipe(ops.skip_last(3))
 
         results = scheduler.start(create)

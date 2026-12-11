@@ -1,7 +1,9 @@
 import unittest
+from collections.abc import Iterator
 from typing import NoReturn
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -24,11 +26,11 @@ def _raise(ex: Exception) -> NoReturn:
 
 
 class TestFromIterable(unittest.TestCase):
-    def test_subscribe_to_iterable_finite(self):
+    def test_subscribe_to_iterable_finite(self) -> None:
         iterable_finite = [1, 2, 3, 4, 5]
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.from_(iterable_finite)
 
         results = scheduler.start(create)
@@ -42,19 +44,19 @@ class TestFromIterable(unittest.TestCase):
             on_completed(200),
         ]
 
-    def test_subscribe_to_iterable_empty(self):
+    def test_subscribe_to_iterable_empty(self) -> None:
         iterable_finite: list[int] = []
 
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.from_(iterable_finite)
 
         results = scheduler.start(create)
 
         assert results.messages == [on_completed(200)]
 
-    def test_double_subscribe_to_iterable(self):
+    def test_double_subscribe_to_iterable(self) -> None:
         iterable_finite = [1, 2, 3]
         scheduler = TestScheduler()
         obs = reactivex.from_(iterable_finite)
@@ -71,20 +73,20 @@ class TestFromIterable(unittest.TestCase):
             on_completed(200),
         ]
 
-    def test_observer_throws(self):
+    def test_observer_throws(self) -> None:
         with self.assertRaises(RxException):
             reactivex.from_iterable([1, 2, 3]).subscribe(
                 lambda x: _raise(Exception("ex"))
             )
 
-    def test_operator_throws_without_on_error(self):
+    def test_operator_throws_without_on_error(self) -> None:
         with self.assertRaises(RxException):
             reactivex.from_iterable([1, 2, 3]).pipe(
                 ops.map(lambda x: _raise(Exception("ex")))
             ).subscribe(lambda x: None)
 
-    def test_iterator_throws(self):
-        def failing_gen():
+    def test_iterator_throws(self) -> None:
+        def failing_gen() -> Iterator[int]:
             yield 1
             raise RxException("iter error")
 

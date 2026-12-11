@@ -12,7 +12,7 @@ _T = TypeVar("_T")
 class InnerSubscription(abc.DisposableBase, Generic[_T]):
     def __init__(
         self, subject: "Subject[_T]", observer: abc.ObserverBase[_T] | None = None
-    ):
+    ) -> None:
         self.subject = subject
         self.observer = observer
 

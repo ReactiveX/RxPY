@@ -8,18 +8,18 @@ from reactivex.disposable import (
 )
 
 
-def test_Disposable_create():
-    def action():
+def test_Disposable_create() -> None:
+    def action() -> None:
         pass
 
     disp = Disposable(action)
     assert disp
 
 
-def test_Disposable_dispose():
+def test_Disposable_dispose() -> None:
     disposed = [False]
 
-    def action():
+    def action() -> None:
         disposed[0] = True
 
     d = Disposable(action)
@@ -28,13 +28,13 @@ def test_Disposable_dispose():
     assert disposed[0]
 
 
-def test_emptydisposable():
+def test_emptydisposable() -> None:
     d = Disposable()
     assert d
     d.dispose()
 
 
-def test_booleandisposable():
+def test_booleandisposable() -> None:
     d = BooleanDisposable()
     assert not d.is_disposed
     d.dispose()
@@ -43,17 +43,17 @@ def test_booleandisposable():
     assert d.is_disposed
 
 
-def test_future_disposable_setnone():
+def test_future_disposable_setnone() -> None:
     d = SingleAssignmentDisposable()
     d.disposable = None
     assert d.disposable is None
 
 
-def test_futuredisposable_disposeafterset():
+def test_futuredisposable_disposeafterset() -> None:
     d = SingleAssignmentDisposable()
     disposed = [False]
 
-    def action():
+    def action() -> None:
         disposed[0] = True
 
     dd = Disposable(action)
@@ -67,10 +67,10 @@ def test_futuredisposable_disposeafterset():
     assert disposed[0]
 
 
-def test_futuredisposable_disposebeforeset():
+def test_futuredisposable_disposebeforeset() -> None:
     disposed = [False]
 
-    def dispose():
+    def dispose() -> None:
         disposed[0] = True
 
     d = SingleAssignmentDisposable()
@@ -86,7 +86,7 @@ def test_futuredisposable_disposebeforeset():
     assert disposed[0]
 
 
-def test_groupdisposable_contains():
+def test_groupdisposable_contains() -> None:
     d1 = Disposable()
     d2 = Disposable()
 
@@ -97,7 +97,7 @@ def test_groupdisposable_contains():
     assert g.contains(d2)
 
 
-def test_groupdisposable_add():
+def test_groupdisposable_add() -> None:
     d1 = Disposable()
     d2 = Disposable()
 
@@ -110,16 +110,16 @@ def test_groupdisposable_add():
     assert g.contains(d2)
 
 
-def test_groupdisposable_addafterdispose():
+def test_groupdisposable_addafterdispose() -> None:
     disp1 = [False]
     disp2 = [False]
 
-    def action1():
+    def action1() -> None:
         disp1[0] = True
 
     d1 = Disposable(action1)
 
-    def action2():
+    def action2() -> None:
         disp2[0] = True
 
     d2 = Disposable(action2)
@@ -134,16 +134,16 @@ def test_groupdisposable_addafterdispose():
     assert g.length == 0
 
 
-def test_groupdisposable_remove():
+def test_groupdisposable_remove() -> None:
     disp1 = [False]
     disp2 = [False]
 
-    def action1():
+    def action1() -> None:
         disp1[0] = True
 
     d1 = Disposable(action1)
 
-    def action2():
+    def action2() -> None:
         disp2[0] = True
 
     d2 = Disposable(action2)
@@ -165,7 +165,7 @@ def test_groupdisposable_remove():
 
     disp3 = [False]
 
-    def action3():
+    def action3() -> None:
         disp3[0] = True
 
     d3 = Disposable(action3)
@@ -173,16 +173,16 @@ def test_groupdisposable_remove():
     assert not disp3[0]
 
 
-def test_groupdisposable_clear():
+def test_groupdisposable_clear() -> None:
     disp1 = [False]
     disp2 = [False]
 
-    def action1():
+    def action1() -> None:
         disp1[0] = True
 
     d1 = Disposable(action1)
 
-    def action2():
+    def action2() -> None:
         disp2[0] = True
 
     d2 = Disposable(action2)
@@ -197,7 +197,7 @@ def test_groupdisposable_clear():
 
     disp3 = [False]
 
-    def action3():
+    def action3() -> None:
         disp3[0] = True
 
     d3 = Disposable(action3)
@@ -206,17 +206,17 @@ def test_groupdisposable_clear():
     assert g.length == 1
 
 
-def test_mutabledisposable_ctor_prop():
+def test_mutabledisposable_ctor_prop() -> None:
     m = SerialDisposable()
     assert not m.disposable
 
 
-def test_mutabledisposable_replacebeforedispose():
+def test_mutabledisposable_replacebeforedispose() -> None:
     disp1 = [False]
     disp2 = [False]
     m = SerialDisposable()
 
-    def action1():
+    def action1() -> None:
         disp1[0] = True
 
     d1 = Disposable(action1)
@@ -225,7 +225,7 @@ def test_mutabledisposable_replacebeforedispose():
     assert d1 == m.disposable
     assert not disp1[0]
 
-    def action2():
+    def action2() -> None:
         disp2[0] = True
 
     d2 = Disposable(action2)
@@ -236,13 +236,13 @@ def test_mutabledisposable_replacebeforedispose():
     assert not disp2[0]
 
 
-def test_mutabledisposable_replaceafterdispose():
+def test_mutabledisposable_replaceafterdispose() -> None:
     disp1 = [False]
     disp2 = [False]
     m = SerialDisposable()
     m.dispose()
 
-    def action1():
+    def action1() -> None:
         disp1[0] = True
 
     d1 = Disposable(action1)
@@ -251,7 +251,7 @@ def test_mutabledisposable_replaceafterdispose():
     assert m.disposable is None
     assert disp1[0]
 
-    def action2():
+    def action2() -> None:
         disp2[0] = True
 
     d2 = Disposable(action2)
@@ -261,11 +261,11 @@ def test_mutabledisposable_replaceafterdispose():
     assert disp2[0]
 
 
-def test_mutabledisposable_dispose():
+def test_mutabledisposable_dispose() -> None:
     disp = [False]
     m = SerialDisposable()
 
-    def action():
+    def action() -> None:
         disp[0] = True
 
     d = Disposable(action)
@@ -278,7 +278,7 @@ def test_mutabledisposable_dispose():
     assert m.disposable is None
 
 
-def test_refcountdisposable_singlereference():
+def test_refcountdisposable_singlereference() -> None:
     d = BooleanDisposable()
     r = RefCountDisposable(d)
 
@@ -289,7 +289,7 @@ def test_refcountdisposable_singlereference():
     assert d.is_disposed
 
 
-def test_refcountdisposable_refcounting():
+def test_refcountdisposable_refcounting() -> None:
     d = BooleanDisposable()
     r = RefCountDisposable(d)
     assert not d.is_disposed
@@ -306,7 +306,7 @@ def test_refcountdisposable_refcounting():
     d3.dispose()
 
 
-def test_refcountdisposable_primarydisposesfirst():
+def test_refcountdisposable_primarydisposesfirst() -> None:
     d = BooleanDisposable()
     r = RefCountDisposable(d)
     assert not d.is_disposed

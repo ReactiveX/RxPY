@@ -16,12 +16,12 @@ def first_or_default_async_(
         def subscribe(
             observer: abc.ObserverBase[_T],
             scheduler: abc.SchedulerBase | None = None,
-        ):
-            def on_next(x: _T):
+        ) -> abc.DisposableBase:
+            def on_next(x: _T) -> None:
                 observer.on_next(x)
                 observer.on_completed()
 
-            def on_completed():
+            def on_completed() -> None:
                 if not has_default:
                     observer.on_error(SequenceContainsNoElementsError())
                 else:

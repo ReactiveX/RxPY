@@ -16,7 +16,7 @@ created = ReactiveTest.created
 
 
 class TestDefer(unittest.TestCase):
-    def test_defer_complete(self):
+    def test_defer_complete(self) -> None:
         xs: list[ColdObservable[int] | None] = [None]
         invoked = [0]
         scheduler = TestScheduler()
@@ -38,7 +38,7 @@ class TestDefer(unittest.TestCase):
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 400)]
 
-    def test_defer_error(self):
+    def test_defer_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs: list[ColdObservable[int] | None] = [None]
@@ -62,7 +62,7 @@ class TestDefer(unittest.TestCase):
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 400)]
 
-    def test_defer_dispose(self):
+    def test_defer_dispose(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         xs: list[ColdObservable[int] | None] = [None]
@@ -86,7 +86,7 @@ class TestDefer(unittest.TestCase):
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 1000)]
 
-    def test_defer_on_error(self):
+    def test_defer_on_error(self) -> None:
         scheduler = TestScheduler()
         invoked = [0]
         ex = "ex"

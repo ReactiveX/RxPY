@@ -1,4 +1,5 @@
 import unittest
+from typing import Any
 
 import reactivex
 from reactivex import Observable, abc
@@ -16,7 +17,7 @@ created = ReactiveTest.created
 
 
 class TestSkipUntil(unittest.TestCase):
-    def test_skip_until_somedata_next(self):
+    def test_skip_until_somedata_next(self) -> None:
         scheduler = TestScheduler()
         l_msgs = [
             on_next(150, 1),
@@ -30,13 +31,13 @@ class TestSkipUntil(unittest.TestCase):
         left = scheduler.create_hot_observable(l_msgs)
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == [on_next(230, 4), on_next(240, 5), on_completed(250)]
 
-    def test_skip_until_somedata_error(self):
+    def test_skip_until_somedata_error(self) -> None:
         scheduler = TestScheduler()
         ex = "ex"
         l_msgs = [
@@ -51,14 +52,14 @@ class TestSkipUntil(unittest.TestCase):
         left = scheduler.create_hot_observable(l_msgs)
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
 
         assert results.messages == [on_error(225, ex)]
 
-    def test_skip_until_somedata_empty(self):
+    def test_skip_until_somedata_empty(self) -> None:
         scheduler = TestScheduler()
         l_msgs = [
             on_next(150, 1),
@@ -72,38 +73,38 @@ class TestSkipUntil(unittest.TestCase):
         left = scheduler.create_hot_observable(l_msgs)
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[int]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_skip_until_never_next(self):
+    def test_skip_until_never_next(self) -> None:
         scheduler = TestScheduler()
         r_msgs = [on_next(150, 1), on_next(225, 2), on_completed(250)]
         left = reactivex.never()
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_skip_until_never_error(self):
+    def test_skip_until_never_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         r_msgs = [on_next(150, 1), on_error(225, ex)]
         left = reactivex.never()
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == [on_error(225, ex)]
 
-    def test_skip_until_somedata_never(self):
+    def test_skip_until_somedata_never(self) -> None:
         scheduler = TestScheduler()
         l_msgs = [
             on_next(150, 1),
@@ -116,36 +117,36 @@ class TestSkipUntil(unittest.TestCase):
         left = scheduler.create_hot_observable(l_msgs)
         r = reactivex.never()
 
-        def create():
+        def create() -> Observable[int]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_skip_until_never_empty(self):
+    def test_skip_until_never_empty(self) -> None:
         scheduler = TestScheduler()
         r_msgs = [on_next(150, 1), on_completed(225)]
         left = reactivex.never()
         r = scheduler.create_hot_observable(r_msgs)
 
-        def create():
+        def create() -> Observable[Any]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_skip_until_never_never(self):
+    def test_skip_until_never_never(self) -> None:
         scheduler = TestScheduler()
         left = reactivex.never()
         r = reactivex.never()
 
-        def create():
+        def create() -> Observable[Any]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)
         assert results.messages == []
 
-    def test_skip_until_has_completed_causes_disposal(self):
+    def test_skip_until_has_completed_causes_disposal(self) -> None:
         scheduler = TestScheduler()
         l_msgs = [
             on_next(150, 1),
@@ -167,7 +168,7 @@ class TestSkipUntil(unittest.TestCase):
 
         r = Observable(subscribe)
 
-        def create():
+        def create() -> Observable[int]:
             return left.pipe(ops.skip_until(r))
 
         results = scheduler.start(create)

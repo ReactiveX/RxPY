@@ -25,7 +25,7 @@ class RxException(Exception):
 
 
 class TestGroupBy(unittest.TestCase):
-    def test_group_by_with_key_comparer(self):
+    def test_group_by_with_key_comparer(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         xs = scheduler.create_hot_observable(
@@ -50,7 +50,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
@@ -71,7 +71,7 @@ class TestGroupBy(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 570)]
         assert key_invoked[0] == 12
 
-    def test_groupby_outer_complete(self):
+    def test_groupby_outer_complete(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         ele_invoked = [0]
@@ -97,7 +97,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
@@ -123,7 +123,7 @@ class TestGroupBy(unittest.TestCase):
         assert key_invoked[0] == 12
         assert ele_invoked[0] == 12
 
-    def test_group_by_outer_error(self):
+    def test_group_by_outer_error(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         ele_invoked = [0]
@@ -150,7 +150,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
@@ -177,7 +177,7 @@ class TestGroupBy(unittest.TestCase):
         assert key_invoked[0] == 12
         assert ele_invoked[0] == 12
 
-    def test_group_by_outer_dispose(self):
+    def test_group_by_outer_dispose(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         ele_invoked = [0]
@@ -203,7 +203,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
@@ -228,7 +228,7 @@ class TestGroupBy(unittest.TestCase):
         assert key_invoked[0] == 5
         assert ele_invoked[0] == 5
 
-    def test_group_by_outer_key_on_error(self):
+    def test_group_by_outer_key_on_error(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         ele_invoked = [0]
@@ -255,7 +255,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 if key_invoked[0] == 10:
@@ -284,7 +284,7 @@ class TestGroupBy(unittest.TestCase):
         assert key_invoked[0] == 10
         assert ele_invoked[0] == 9
 
-    def test_group_by_outer_ele_on_error(self):
+    def test_group_by_outer_ele_on_error(self) -> None:
         scheduler = TestScheduler()
         key_invoked = [0]
         ele_invoked = [0]
@@ -311,7 +311,7 @@ class TestGroupBy(unittest.TestCase):
             on_error(650, "ex"),
         )
 
-        def factory():
+        def factory() -> Observable[Any]:
             def key_mapper(x: str) -> str:
                 key_invoked[0] += 1
                 return x.lower().strip()
@@ -339,7 +339,7 @@ class TestGroupBy(unittest.TestCase):
         assert key_invoked[0] == 10
         assert ele_invoked[0] == 10
 
-    def test_group_by_inner_complete(self):
+    def test_group_by_inner_complete(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, "error"),
@@ -420,7 +420,7 @@ class TestGroupBy(unittest.TestCase):
         assert c["results"]["qux"].messages == [on_completed(570)]
         assert xs.subscriptions == [subscribe(200, 570)]
 
-    def test_group_by_inner_complete_all(self):
+    def test_group_by_inner_complete_all(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(90, "error"),
@@ -506,7 +506,7 @@ class TestGroupBy(unittest.TestCase):
         assert results["qux"].messages == [on_next(360, " xuq  "), on_completed(570)]
         assert xs.subscriptions == [subscribe(200, 570)]
 
-    def test_group_by_inner_error(self):
+    def test_group_by_inner_error(self) -> None:
         ex = "ex1"
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
@@ -597,7 +597,7 @@ class TestGroupBy(unittest.TestCase):
         assert results["qux"].messages == [on_error(570, ex)]
         assert xs.subscriptions == [subscribe(200, 570)]
 
-    def test_group_by_with_merge(self):
+    def test_group_by_with_merge(self) -> None:
         scheduler = TestScheduler()
 
         xs: list[Observable[list[str]] | None] = [None]
@@ -637,7 +637,7 @@ class TestGroupBy(unittest.TestCase):
             on_completed(200),
         ]
 
-    def test_group_by_with_ReplaySubject(self):
+    def test_group_by_with_ReplaySubject(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
             on_next(300, 1),

@@ -45,7 +45,7 @@ class OnNextPredicate(Generic[_T]):
 
 
 class OnErrorPredicate(Generic[_T]):
-    def __init__(self, predicate: typing.Predicate[_T]):
+    def __init__(self, predicate: typing.Predicate[_T]) -> None:
         self.predicate = predicate
 
     def __eq__(self, other: Any) -> bool:

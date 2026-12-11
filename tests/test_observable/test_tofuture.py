@@ -19,11 +19,11 @@ created = ReactiveTest.created
 
 
 class TestToFuture(unittest.TestCase):
-    def test_await_success(self):
+    def test_await_success(self) -> None:
         loop = asyncio.new_event_loop()
         result = None
 
-        async def go():
+        async def go() -> None:
             nonlocal result
             source = reactivex.return_value(42)
             result = await source
@@ -31,11 +31,11 @@ class TestToFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert result == 42
 
-    def test_await_success_on_sequence(self):
+    def test_await_success_on_sequence(self) -> None:
         loop = asyncio.new_event_loop()
         result = None
 
-        async def go():
+        async def go() -> None:
             nonlocal result
             source = reactivex.from_([40, 41, 42])
             result = await source
@@ -43,12 +43,12 @@ class TestToFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert result == 42
 
-    def test_await_error(self):
+    def test_await_error(self) -> None:
         loop = asyncio.new_event_loop()
         error = Exception("error")
         result = None
 
-        async def go():
+        async def go() -> None:
             nonlocal result
             source = reactivex.throw(error)
             try:
@@ -59,11 +59,11 @@ class TestToFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert result == error
 
-    def test_await_empty_observable(self):
+    def test_await_empty_observable(self) -> None:
         loop = asyncio.new_event_loop()
         result = None
 
-        async def go():
+        async def go() -> None:
             nonlocal result
             source = reactivex.empty()
             result = await source
@@ -72,11 +72,11 @@ class TestToFuture(unittest.TestCase):
             SequenceContainsNoElementsError, loop.run_until_complete, go()
         )
 
-    def test_await_with_delay(self):
+    def test_await_with_delay(self) -> None:
         loop = asyncio.new_event_loop()
         result = None
 
-        async def go():
+        async def go() -> None:
             nonlocal result
             source = reactivex.return_value(42).pipe(ops.delay(0.1))
             result = await source
@@ -84,10 +84,10 @@ class TestToFuture(unittest.TestCase):
         loop.run_until_complete(go())
         assert result == 42
 
-    def test_cancel(self):
+    def test_cancel(self) -> None:
         loop = asyncio.new_event_loop()
 
-        async def go():
+        async def go() -> None:
             source = reactivex.return_value(42)
             fut = next(source.__await__())
             # This used to raise an InvalidStateError before we got
@@ -97,16 +97,16 @@ class TestToFuture(unittest.TestCase):
 
         self.assertRaises(asyncio.CancelledError, loop.run_until_complete, go())
 
-    def test_dispose_on_cancel(self):
+    def test_dispose_on_cancel(self) -> None:
         loop = asyncio.new_event_loop()
         sub: Subject[int] = Subject()
 
-        async def using_sub():
+        async def using_sub() -> None:
             # Since the subject never completes, this await statement
             # will never be complete either. We wait forever.
             await reactivex.using(lambda: sub, lambda s: cast(Observable[int], s))
 
-        async def go():
+        async def go() -> None:
             await asyncio.wait_for(using_sub(), 0.1)
 
         self.assertRaises(asyncio.TimeoutError, loop.run_until_complete, go())

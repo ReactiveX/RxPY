@@ -15,7 +15,7 @@ class Recorded(Generic[_T]):
         time: float,
         value: Union[Notification[_T], "OnNextPredicate[_T]", "OnErrorPredicate[_T]"],
         # comparer: Optional[typing.Comparer[_T]] = None,
-    ):
+    ) -> None:
         self.time = time
         self.value = value
         # self.comparer = comparer or default_comparer

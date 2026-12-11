@@ -8,7 +8,7 @@ class CompositeDisposable(abc.DisposableBase):
     """Represents a group of disposable resources that are disposed
     together"""
 
-    def __init__(self, *args: Any):
+    def __init__(self, *args: Any) -> None:
         if args and isinstance(args[0], list):
             self.disposable: list[abc.DisposableBase] = args[0]
         else:

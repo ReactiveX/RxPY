@@ -1,6 +1,7 @@
 import unittest
 
 import reactivex
+from reactivex import Observable
 from reactivex import operators as ops
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -23,29 +24,29 @@ def _raise(ex: Exception) -> None:
 
 
 class TestRepeat(unittest.TestCase):
-    def test_repeat_value_count_zero(self):
+    def test_repeat_value_count_zero(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.repeat_value(42, 0)
 
         results = scheduler.start(create)
 
         assert results.messages == [on_completed(200)]
 
-    def test_repeat_value_count_one(self):
+    def test_repeat_value_count_one(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.repeat_value(42, 1)
 
         results = scheduler.start(create)
         assert results.messages == [on_next(200, 42), on_completed(200)]
 
-    def test_repeat_value_count_ten(self):
+    def test_repeat_value_count_ten(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.repeat_value(42, 10)
 
         results = scheduler.start(create)
@@ -63,19 +64,19 @@ class TestRepeat(unittest.TestCase):
             on_completed(200),
         ]
 
-    def test_repeat_value_count_dispose(self):
+    def test_repeat_value_count_dispose(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.repeat_value(42, 10)
 
         results = scheduler.start(create, disposed=200)
         assert results.messages == []
 
-    def test_repeat_value(self):
+    def test_repeat_value(self) -> None:
         scheduler = TestScheduler()
 
-        def create():
+        def create() -> Observable[int]:
             return reactivex.repeat_value(42, -1)
 
         results = scheduler.start(create, disposed=201)
@@ -88,7 +89,7 @@ class TestRepeat(unittest.TestCase):
             on_next(200, 42),
         ]
 
-    def test_repeat_observable_basic(self):
+    def test_repeat_observable_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(200, 3), on_next(150, 2), on_completed(250)
@@ -113,7 +114,7 @@ class TestRepeat(unittest.TestCase):
             subscribe(950, 1000),
         ]
 
-    def test_repeat_observable_infinite(self):
+    def test_repeat_observable_infinite(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3)
@@ -123,7 +124,7 @@ class TestRepeat(unittest.TestCase):
         assert results.messages == [on_next(300, 1), on_next(350, 2), on_next(400, 3)]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_repeat_observable_error(self):
+    def test_repeat_observable_error(self) -> None:
         results = None
         scheduler = TestScheduler()
         ex = "ex"
@@ -140,7 +141,7 @@ class TestRepeat(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_repeat_observable_throws(self):
+    def test_repeat_observable_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.return_value(11).pipe(ops.repeat())
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)
@@ -169,7 +170,7 @@ class TestRepeat(unittest.TestCase):
         # with self.assertRaises(RxException):
         #     xss.subscribe(scheduler=scheduler4)
 
-    def test_repeat_observable_repeat_count_basic(self):
+    def test_repeat_observable_repeat_count_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(5, 1), on_next(10, 2), on_next(15, 3), on_completed(20)
@@ -194,7 +195,7 @@ class TestRepeat(unittest.TestCase):
             subscribe(240, 260),
         ]
 
-    def test_repeat_observable_repeat_count_dispose(self):
+    def test_repeat_observable_repeat_count_dispose(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(5, 1), on_next(10, 2), on_next(15, 3), on_completed(20)
@@ -209,7 +210,7 @@ class TestRepeat(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 220), subscribe(220, 231)]
 
-    def test_repeat_observable_repeat_count_infinite(self):
+    def test_repeat_observable_repeat_count_infinite(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
             on_next(100, 1), on_next(150, 2), on_next(200, 3)
@@ -219,7 +220,7 @@ class TestRepeat(unittest.TestCase):
         assert results.messages == [on_next(300, 1), on_next(350, 2), on_next(400, 3)]
         assert xs.subscriptions == [subscribe(200, 1000)]
 
-    def test_repeat_observable_repeat_count_error(self):
+    def test_repeat_observable_repeat_count_error(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(
@@ -235,7 +236,7 @@ class TestRepeat(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 450)]
 
-    def test_repeat_observable_repeat_count_throws(self):
+    def test_repeat_observable_repeat_count_throws(self) -> None:
         scheduler1 = TestScheduler()
         xs = reactivex.return_value(1).pipe(ops.repeat(3))
         xs.subscribe(lambda x: _raise(Exception("ex")), scheduler=scheduler1)
