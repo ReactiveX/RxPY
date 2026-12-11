@@ -31,7 +31,9 @@ class PyGameScheduler(PeriodicScheduler):
         """
 
         super().__init__()
-        self._pygame = pygame  # TODO not used, refactor to actually use pygame?
+        # Accepted for symmetry with the other main-loop schedulers and kept for
+        # API compatibility. Scheduling is driven by run(), which needs no pygame calls.
+        self._pygame = pygame
         self._lock = threading.Lock()
         self._queue: PriorityQueue[ScheduledItem] = PriorityQueue()
 
