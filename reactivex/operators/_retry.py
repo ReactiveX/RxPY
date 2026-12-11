@@ -41,10 +41,7 @@ def retry_(
     ) -> abc.DisposableBase:
         # Create a fresh generator on every subscription so that the retry
         # budget is not shared across resubscriptions (e.g. via repeat()).
-        if retry_count is None:
-            gen = infinite()
-        else:
-            gen = range(retry_count)
+        gen = infinite() if retry_count is None else range(retry_count)
 
         return reactivex.catch_with_iterable(source for _ in gen).subscribe(
             observer, scheduler=scheduler_

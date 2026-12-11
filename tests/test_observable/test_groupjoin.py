@@ -924,8 +924,7 @@ class TestGroup_join(unittest.TestCase):
             def left_duration_mapper(x: TimeInterval[int]) -> Observable[Any]:
                 if x.value >= 0:
                     raise Exception(ex)
-                else:
-                    return reactivex.empty()
+                return reactivex.empty()
 
             def mapper(
                 x_yy: tuple[TimeInterval[int], Observable[TimeInterval[str]]],
@@ -979,8 +978,7 @@ class TestGroup_join(unittest.TestCase):
             def right_duration_mapper(y: TimeInterval[str]) -> Observable[Any]:
                 if len(y.value) >= 0:
                     raise Exception(ex)
-                else:
-                    return reactivex.empty()
+                return reactivex.empty()
 
             def mapper(
                 x_yy: tuple[TimeInterval[int], Observable[TimeInterval[str]]],

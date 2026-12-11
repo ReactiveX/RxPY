@@ -131,8 +131,7 @@ class TestFirst(unittest.TestCase):
             def predicate(x: int) -> bool:
                 if x < 4:
                     return False
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(ops.first(predicate))
 

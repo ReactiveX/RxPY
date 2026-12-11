@@ -54,8 +54,8 @@ class TestUsing(unittest.TestCase):
 
         assert disp[0] == _d[0]
         assert results.messages == [on_next(300, 200), on_completed(400)]
-        assert 1 == create_invoked[0]
-        assert 1 == dispose_invoked[0]
+        assert create_invoked[0] == 1
+        assert dispose_invoked[0] == 1
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 400)]
         assert disp[0] is None
@@ -160,8 +160,8 @@ class TestUsing(unittest.TestCase):
 
         assert disp[0] == _d[0]
         assert results.messages == [on_next(300, 200)]
-        assert 1 == create_invoked[0]
-        assert 1 == dispose_invoked[0]
+        assert create_invoked[0] == 1
+        assert dispose_invoked[0] == 1
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 1000)]
         assert disp[0] is not None
@@ -187,8 +187,8 @@ class TestUsing(unittest.TestCase):
         results = scheduler.start(create)
 
         assert results.messages == [on_error(200, ex)]
-        assert 0 == create_invoked[0]
-        assert 1 == dispose_invoked[0]
+        assert create_invoked[0] == 0
+        assert dispose_invoked[0] == 1
 
     def test_using_throw_resource_usage(self) -> None:
         scheduler = TestScheduler()

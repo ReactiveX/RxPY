@@ -158,7 +158,7 @@ class TestScanMethodChaining:
         source: Observable[int] = rx.of(1, 2, 3)
 
         def accumulator(acc: list[int], x: int) -> list[int]:
-            return acc + [x]
+            return [*acc, x]
 
         result: Observable[list[int]] = source.scan(accumulator, [])
 

@@ -166,8 +166,7 @@ class TestOnErrorResumeNext(unittest.TestCase):
         def factory(ex: Exception | None) -> HotObservable[int]:
             assert str(ex) == "ex"
             msgs2 = [on_next(240, 4), on_completed(250)]
-            o2 = scheduler.create_hot_observable(msgs2)
-            return o2
+            return scheduler.create_hot_observable(msgs2)
 
         def create() -> Observable[int]:
             return reactivex.on_error_resume_next(o1, factory)

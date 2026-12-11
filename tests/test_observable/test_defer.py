@@ -34,7 +34,7 @@ class TestDefer(unittest.TestCase):
 
         results = scheduler.start(create)
         assert results.messages == [on_next(300, 200), on_completed(400)]
-        assert 1 == invoked[0]
+        assert invoked[0] == 1
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 400)]
 
@@ -58,7 +58,7 @@ class TestDefer(unittest.TestCase):
         results = scheduler.start(create)
 
         assert results.messages == [on_next(300, 200), on_error(400, ex)]
-        assert 1 == invoked[0]
+        assert invoked[0] == 1
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 400)]
 
@@ -82,7 +82,7 @@ class TestDefer(unittest.TestCase):
 
         results = scheduler.start(create)
         assert results.messages == [on_next(300, 200), on_next(400, 1)]
-        assert 1 == invoked[0]
+        assert invoked[0] == 1
         assert xs[0] is not None
         assert xs[0].subscriptions == [subscribe(200, 1000)]
 
@@ -101,4 +101,4 @@ class TestDefer(unittest.TestCase):
         results = scheduler.start(create)
 
         assert results.messages == [on_error(200, ex)]
-        assert 1 == invoked[0]
+        assert invoked[0] == 1

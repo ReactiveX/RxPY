@@ -201,4 +201,4 @@ def pipe(__value: Any, *fns: Callable[[Any], Any]) -> Any:
     return compose(*fns)(__value)
 
 
-__all__ = ["pipe", "compose"]
+__all__ = ["compose", "pipe"]

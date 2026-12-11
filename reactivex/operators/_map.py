@@ -79,7 +79,7 @@ def map_indexed_(
 
     return source.pipe(
         ops.zip_with_iterable(infinite()),
-        ops.starmap_indexed(_mapper_indexed),  # type: ignore
+        ops.starmap_indexed(_mapper_indexed),
     )
 
 

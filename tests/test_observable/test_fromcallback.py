@@ -35,7 +35,7 @@ class TestFromCallback(unittest.TestCase):
             self.assertEqual(r, True)
 
         def on_error(err: Exception) -> None:
-            assert False
+            raise AssertionError()
 
         def on_completed() -> None:
             assert True
@@ -52,7 +52,7 @@ class TestFromCallback(unittest.TestCase):
             self.assertEqual(r, "file.txt")
 
         def on_error(err: Exception) -> None:
-            assert False
+            raise AssertionError()
 
         def on_completed() -> None:
             assert True
@@ -69,7 +69,7 @@ class TestFromCallback(unittest.TestCase):
             self.assertEqual(r, 1)
 
         def on_error(err: Exception) -> None:
-            assert False
+            raise AssertionError()
 
         def on_completed() -> None:
             assert True

@@ -25,7 +25,7 @@ class TestMin(unittest.TestCase):
             return xs.pipe(ops.min())
 
         res = scheduler.start(create=create).messages
-        assert 1 == len(res)
+        assert len(res) == 1
         assert isinstance(res[0].value, OnError) and res[0].value.exception
         assert res[0].time == 250
 

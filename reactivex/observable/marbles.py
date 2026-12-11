@@ -1,3 +1,4 @@
+import contextlib
 import re
 import threading
 from collections.abc import Mapping
@@ -20,14 +21,7 @@ pattern_comma_error = r"(,)"
 # element: match | or # or one or more characters which are not - | # ( ) ,
 pattern_element = r"(#|\||[^-,()#\|]+)"
 
-pattern = r"|".join(
-    [
-        pattern_group,
-        pattern_ticks,
-        pattern_comma_error,
-        pattern_element,
-    ]
-)
+pattern = f"{pattern_group}|{pattern_ticks}|{pattern_comma_error}|{pattern_element}"
 tokens = re.compile(pattern)
 
 
@@ -67,11 +61,8 @@ def hot(
                 observers.append(observer)
 
         def dispose() -> None:
-            with lock:
-                try:
-                    observers.remove(observer)
-                except ValueError:
-                    pass
+            with lock, contextlib.suppress(ValueError):
+                observers.remove(observer)
 
         return Disposable(dispose)
 
@@ -153,12 +144,11 @@ def _map_element(
 ) -> tuple[typing.RelativeTime, Notification[Any]]:
     if element == "|":
         return (time, notification.OnCompleted())
-    elif element == "#":
+    if element == "#":
         return (time, notification.OnError(error))
-    else:
-        value = _try_number(element)
-        value = lookup.get(value, value)
-        return (time, notification.OnNext(value))
+    value = _try_number(element)
+    value = lookup.get(value, value)
+    return (time, notification.OnNext(value))
 
 
 class _StopGuard:

@@ -212,8 +212,7 @@ class TestCount(unittest.TestCase):
             def predicate(x: int) -> bool:
                 if x == 3:
                     raise Exception(ex)
-                else:
-                    return True
+                return True
 
             return xs.pipe(_.count(predicate))
 

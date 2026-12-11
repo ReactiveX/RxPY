@@ -44,7 +44,7 @@ class PeriodicSchedulerBase(ABC):
 
 __all__ = [
     "PeriodicSchedulerBase",
+    "RelativeTime",
     "ScheduledPeriodicAction",
     "ScheduledSingleOrPeriodicAction",
-    "RelativeTime",
 ]

@@ -1,6 +1,7 @@
 import logging
 from collections.abc import MutableMapping
 from threading import Thread, current_thread, local
+from typing import ClassVar
 from weakref import WeakKeyDictionary
 
 from .trampoline import Trampoline
@@ -20,9 +21,9 @@ class CurrentThreadScheduler(TrampolineScheduler):
     key dictionary.
     """
 
-    _global: MutableMapping[type, MutableMapping[Thread, "CurrentThreadScheduler"]] = (
-        WeakKeyDictionary()
-    )
+    _global: ClassVar[
+        MutableMapping[type, MutableMapping[Thread, "CurrentThreadScheduler"]]
+    ] = WeakKeyDictionary()
 
     @classmethod
     def singleton(cls) -> "CurrentThreadScheduler":

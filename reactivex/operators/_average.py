@@ -53,13 +53,12 @@ def average_(
 
     seed = AverageValue(sum=0, count=0)
 
-    ret = source.pipe(
+    return source.pipe(
         operators.map(key_mapper_),
         operators.scan(accumulator, seed),
         operators.last(),
         operators.map(mapper),
     )
-    return ret
 
 
 __all__ = ["average_"]

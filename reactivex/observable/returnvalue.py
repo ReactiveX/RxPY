@@ -62,4 +62,4 @@ def from_callable_(
     return Observable(subscribe)
 
 
-__all__ = ["return_value_", "from_callable_"]
+__all__ = ["from_callable_", "return_value_"]

@@ -146,8 +146,7 @@ class TestLastOrDefault(unittest.TestCase):
             def predicate(x: int) -> bool:
                 if x < 4:
                     return x % 2 == 1
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(_.last_or_default(0, predicate))
 

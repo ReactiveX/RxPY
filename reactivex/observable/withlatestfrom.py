@@ -37,7 +37,7 @@ def with_latest_from_(
             def on_next(value: Any) -> None:
                 with parent.lock:
                     if all(value is not NO_VALUE for value in values):
-                        result = (value,) + tuple(values)
+                        result = (value, *values)
                         observer.on_next(result)
 
             children_subscription = [
@@ -48,7 +48,7 @@ def with_latest_from_(
             )
             parent_subscription.disposable = disp
 
-            return [parent_subscription] + children_subscription
+            return [parent_subscription, *children_subscription]
 
         return CompositeDisposable(subscribeall(parent, *sources))
 

@@ -123,4 +123,4 @@ def buffer_with_count_(
     )
 
 
-__all__ = ["buffer_", "buffer_with_count_", "buffer_when_", "buffer_toggle_"]
+__all__ = ["buffer_", "buffer_toggle_", "buffer_when_", "buffer_with_count_"]

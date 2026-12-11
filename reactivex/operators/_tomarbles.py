@@ -87,4 +87,4 @@ def stringify(value: Any) -> str:
     return string
 
 
-__all__ = ["to_marbles", "stringify"]
+__all__ = ["stringify", "to_marbles"]

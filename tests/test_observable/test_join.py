@@ -806,8 +806,7 @@ class TestJoin(unittest.TestCase):
             def left_duration_mapper(x: TimeInterval) -> Observable[Any]:
                 if x.value >= 0:
                     raise Exception(ex)
-                else:
-                    return reactivex.empty()
+                return reactivex.empty()
 
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy
@@ -860,8 +859,7 @@ class TestJoin(unittest.TestCase):
             def right_duration_mapper(y: TimeInterval) -> Observable[Any]:
                 if len(y.value) >= 0:
                     raise Exception(ex)
-                else:
-                    return reactivex.empty()
+                return reactivex.empty()
 
             def mapper(xy: tuple[TimeInterval, TimeInterval]) -> str:
                 x, y = xy

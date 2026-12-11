@@ -101,7 +101,7 @@ def merge_(
     """
 
     if max_concurrent is None:
-        sources_ = tuple([source]) + sources
+        sources_ = (source, *sources)
         return reactivex.merge(*sources_)
 
     def subscribe(

@@ -201,7 +201,7 @@ class TestRetry(unittest.TestCase):
             _raise(Exception("ex"))
 
         xss = reactivex.create(fail_subscribe).pipe(ops.retry(100))
-        with pytest.raises(Exception):
+        with pytest.raises(Exception, match="ex"):
             xss.subscribe()
 
     def test_retry_with_count_combined_with_repeat(self) -> None:

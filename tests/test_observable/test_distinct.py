@@ -141,8 +141,7 @@ class TestDistinctUntilChanged(unittest.TestCase):
             def key_mapper(x: int) -> int:
                 if not x:
                     raise Exception(ex)
-                else:
-                    return math.floor(x / 2.0)
+                return math.floor(x / 2.0)
 
             return xs.pipe(ops.distinct(key_mapper))
 

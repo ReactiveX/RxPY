@@ -79,8 +79,7 @@ class TestToDict(unittest.TestCase):
             def key_mapper(x: int) -> int:
                 if x < 4:
                     return x * 2
-                else:
-                    raise ex
+                raise ex
 
             return xs.pipe(ops.to_dict(key_mapper, lambda x: x * 4))
 
@@ -107,8 +106,7 @@ class TestToDict(unittest.TestCase):
         def value_mapper(x: int) -> int:
             if x < 4:
                 return x * 4
-            else:
-                raise ex
+            raise ex
 
         def create() -> Observable[dict[int, int]]:
             return xs.pipe(ops.to_dict(lambda x: x * 2, value_mapper))

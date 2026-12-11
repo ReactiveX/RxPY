@@ -30,7 +30,7 @@ class TestToDict(unittest.TestCase):
             return xs.pipe(ops.to_set())
 
         results = scheduler.start(create)
-        assert results.messages == [on_next(660, set([2, 3, 4, 5])), on_completed(660)]
+        assert results.messages == [on_next(660, {2, 3, 4, 5}), on_completed(660)]
 
         assert xs.subscriptions == [subscribe(200, 660)]
 

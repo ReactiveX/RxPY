@@ -896,7 +896,7 @@ class TestFlatMap(unittest.TestCase):
         ]
 
         assert xs.subscriptions == [subscribe(200, 600)]
-        assert 4 == len(inners)
+        assert len(inners) == 4
 
 
 if __name__ == "__main__":

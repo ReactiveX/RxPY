@@ -153,8 +153,7 @@ class TestLast(unittest.TestCase):
             def predicate(x: int) -> bool:
                 if x < 4:
                     return x % 2 == 1
-                else:
-                    raise Exception(ex)
+                raise Exception(ex)
 
             return xs.pipe(_.last(predicate))
 

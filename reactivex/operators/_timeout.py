@@ -98,10 +98,7 @@ def timeout_(
         case of a timeout.
     """
     other = other or throw(Exception("Timeout"))
-    if is_future(other):
-        obs = from_future(other)
-    else:
-        obs = other
+    obs = from_future(other) if is_future(other) else other
 
     def subscribe(
         observer: abc.ObserverBase[_T],

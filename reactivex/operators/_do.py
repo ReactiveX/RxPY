@@ -326,9 +326,9 @@ __all__ = [
     "do_",
     "do_action_",
     "do_after_next",
+    "do_after_terminate",
     "do_finally",
     "do_on_dispose",
     "do_on_subscribe",
     "do_on_terminate",
-    "do_after_terminate",
 ]

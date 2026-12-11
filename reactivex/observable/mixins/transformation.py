@@ -414,7 +414,6 @@ class TransformationMixin(Generic[_T]):
     @overload
     def starmap(self: TransformationMixin[_T]) -> Observable[_T]:
         """Identity overload when no mapper provided."""
-        ...
 
     @overload
     def starmap(
@@ -422,7 +421,6 @@ class TransformationMixin(Generic[_T]):
         mapper: Callable[[Unpack[_Ts]], _B],
     ) -> Observable[_B]:
         """Typed overload with variadic generics."""
-        ...
 
     def starmap(self, mapper: Any = None) -> Observable[Any]:
         """Unpack arguments from tuples and apply to mapper function.

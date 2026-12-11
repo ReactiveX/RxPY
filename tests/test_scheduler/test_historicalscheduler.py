@@ -11,7 +11,7 @@ from reactivex.scheduler import HistoricalScheduler
 def assert_equals(first: Sequence[Any], second: Sequence[Any]) -> None:
     if len(first) != len(second):
         print(f"len({len(first)}) != len({len(second)})")
-        assert False
+        raise AssertionError()
 
     for i in range(len(first)):
         f = first[i]
@@ -24,8 +24,7 @@ def assert_equals(first: Sequence[Any], second: Sequence[Any]) -> None:
 
 def time(days: int) -> datetime:
     dt = datetime(year=1979, month=10, day=31, hour=4, minute=30, second=15, tzinfo=UTC)
-    dt = dt + timedelta(days=days)
-    return dt
+    return dt + timedelta(days=days)
 
 
 def from_days(days: int) -> timedelta:
