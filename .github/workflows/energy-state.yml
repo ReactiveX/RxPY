@@ -18,7 +18,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Diff mode reads the base revision of every changed file.
           fetch-depth: 0
@@ -26,7 +26,7 @@ jobs:
       # Blocking result: a changed file scores worse than on the base branch.
       - name: Run energy state diff
         id: diff
-        uses: cardamomcode/energy-state-analyzer@v2.1.0
+        uses: cardamomcode/energy-state-analyzer@a36a20f8a0f93daa1363505cb8b54b0f6b7c10f4 # v2.1.0
         with:
           base-ref: origin/${{ github.base_ref }}
           version: ${{ env.ESA_VERSION }}
@@ -46,7 +46,7 @@ jobs:
           fi
 
       - name: Upload energy state diff
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: energy-state-diff
           path: ${{ runner.temp }}/energy-state-diff
@@ -57,7 +57,7 @@ jobs:
       # base branch) blocks. Add the scan exit code to the final step once it is.
       - name: Scan library
         id: scan
-        uses: cardamomcode/energy-state-analyzer@v2.1.0
+        uses: cardamomcode/energy-state-analyzer@a36a20f8a0f93daa1363505cb8b54b0f6b7c10f4 # v2.1.0
         with:
           path: reactivex
           version: ${{ env.ESA_VERSION }}
