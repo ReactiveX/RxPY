@@ -1,8 +1,11 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from typing import Any
 
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 from reactivex.testing.marbles import marbles_testing
 
@@ -60,6 +63,70 @@ class TestBuffer(unittest.TestCase):
         assert xs.subscriptions == [subscribe(200, 590)]
 
         assert ys.subscriptions == [subscribe(200, 590)]
+
+    def test_buffer_feedback_during_boundary(self) -> None:
+        source: Subject[int] = Subject()
+        boundaries: Subject[None] = Subject()
+        buffers: list[list[int]] = []
+
+        def receive(batch: list[int]) -> None:
+            buffers.append(batch)
+            if batch == [1]:
+                source.on_next(2)
+                source.on_completed()
+
+        source.pipe(ops.buffer(boundaries)).subscribe(receive)
+        source.on_next(1)
+        boundaries.on_next(None)
+
+        assert buffers == [[1], [2]]
+
+    def test_buffer_keeps_queued_value_when_subscriber_raises(self) -> None:
+        source: Subject[int] = Subject()
+        boundaries: Subject[None] = Subject()
+        buffers: list[list[int]] = []
+
+        def receive(batch: list[int]) -> None:
+            buffers.append(batch)
+            if batch == [1]:
+                source.on_next(2)
+                raise ValueError("boom")
+
+        source.pipe(ops.buffer(boundaries)).subscribe(receive)
+        source.on_next(1)
+        with self.assertRaisesRegex(ValueError, "boom"):
+            boundaries.on_next(None)
+        source.on_next(3)
+        source.on_completed()
+
+        assert buffers == [[1], [2, 3]]
+
+    def test_buffer_value_during_concurrent_boundary(self) -> None:
+        source: Subject[int] = Subject()
+        boundaries: Subject[None] = Subject()
+        buffers: list[list[int]] = []
+        closing = Event()
+        release = Event()
+
+        def receive(batch: list[int]) -> None:
+            buffers.append(batch)
+            if batch == [1]:
+                closing.set()
+                assert release.wait(timeout=5)
+
+        source.pipe(ops.buffer(boundaries)).subscribe(receive)
+        source.on_next(1)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            boundary = pool.submit(boundaries.on_next, None)
+            try:
+                assert closing.wait(timeout=5)
+                source.on_next(2)
+            finally:
+                release.set()
+            boundary.result(timeout=5)
+        source.on_completed()
+
+        assert buffers == [[1], [2]]
 
     def test_buffer_closeboundaries(self) -> None:
         scheduler = TestScheduler()

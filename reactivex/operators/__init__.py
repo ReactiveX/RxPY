@@ -161,6 +161,8 @@ def buffer(
         [       buffer()        ]
         ---1-----2,3---4,5------|
 
+    Values received while a boundary closes a buffer go into the next buffer.
+
     Examples:
         >>> res = buffer(reactivex.interval(1.0))
 
@@ -4194,6 +4196,9 @@ def window(
                  +3--4-|
            +1--2-|
         +--|
+
+    A boundary closes the current window and opens the next one before
+    values received during that transition are delivered.
 
     Examples:
         >>> res = window(reactivex.interval(1.0))
