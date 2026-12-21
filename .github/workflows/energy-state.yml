@@ -26,7 +26,7 @@ jobs:
       # Blocking result: a changed file scores worse than on the base branch.
       - name: Run energy state diff
         id: diff
-        uses: cardamomcode/energy-state-analyzer@a36a20f8a0f93daa1363505cb8b54b0f6b7c10f4 # v2.1.0
+        uses: cardamomcode/energy-state-analyzer@037599e87db1596f5450c4be2e176d1e86b855fd # v2.4.0
         with:
           base-ref: origin/${{ github.base_ref }}
           version: ${{ env.ESA_VERSION }}
@@ -57,7 +57,7 @@ jobs:
       # base branch) blocks. Add the scan exit code to the final step once it is.
       - name: Scan library
         id: scan
-        uses: cardamomcode/energy-state-analyzer@a36a20f8a0f93daa1363505cb8b54b0f6b7c10f4 # v2.1.0
+        uses: cardamomcode/energy-state-analyzer@037599e87db1596f5450c4be2e176d1e86b855fd # v2.4.0
         with:
           path: reactivex
           version: ${{ env.ESA_VERSION }}
