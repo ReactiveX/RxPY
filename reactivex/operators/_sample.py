@@ -1,3 +1,4 @@
+from threading import Lock
 from typing import Any, TypeVar, cast
 
 import reactivex
@@ -14,17 +15,24 @@ def sample_observable(
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        at_end = False
+        gate = Lock()
+        source_done = False
+        sampler_done = False
         has_value = False
         value: _T = cast(_T, None)
 
-        def sample_subscribe(_: Any = None) -> None:
-            nonlocal has_value
+        def sample_subscribe(_: Any = None, *, final: bool = False) -> None:
+            nonlocal has_value, sampler_done
             if has_value:
                 has_value = False
                 observer.on_next(value)
 
-            if at_end:
+            # Deliver the last sample before the source can complete the result.
+            with gate:
+                if final:
+                    sampler_done = True
+                complete = source_done
+            if complete:
                 observer.on_completed()
 
         def on_next(new_value: _T) -> None:
@@ -33,8 +41,12 @@ def sample_observable(
             value = new_value
 
         def on_completed() -> None:
-            nonlocal at_end
-            at_end = True
+            nonlocal source_done
+            with gate:
+                source_done = True
+                complete = sampler_done
+            if complete:
+                observer.on_completed()
 
         return CompositeDisposable(
             source.subscribe(
@@ -43,7 +55,7 @@ def sample_observable(
             sampler.subscribe(
                 sample_subscribe,
                 observer.on_error,
-                sample_subscribe,
+                lambda: sample_subscribe(final=True),
                 scheduler=scheduler,
             ),
         )
