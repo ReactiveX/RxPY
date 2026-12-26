@@ -77,10 +77,16 @@ def map_indexed_(
 
     _mapper_indexed = mapper_indexed or cast(typing.MapperIndexed[_T1, _T2], _identity)
 
-    return source.pipe(
-        ops.zip_with_iterable(infinite()),
-        ops.starmap_indexed(_mapper_indexed),
-    )
+    def subscribe(
+        obv: abc.ObserverBase[_T2], scheduler: abc.SchedulerBase | None = None
+    ) -> abc.DisposableBase:
+        # A new generator for each subscription, so that every index starts at 0.
+        return source.pipe(
+            ops.zip_with_iterable(infinite()),
+            ops.starmap_indexed(_mapper_indexed),
+        ).subscribe(obv, scheduler=scheduler)
+
+    return Observable(subscribe)
 
 
 __all__ = ["map_", "map_indexed_"]
