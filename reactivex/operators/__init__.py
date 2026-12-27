@@ -163,6 +163,11 @@ def buffer(
 
     Values received while a boundary closes a buffer go into the next buffer.
 
+    Values and boundaries are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
+
     Examples:
         >>> res = buffer(reactivex.interval(1.0))
 
@@ -4199,6 +4204,11 @@ def window(
 
     A boundary closes the current window and opens the next one before
     values received during that transition are delivered.
+
+    Values and boundaries are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
 
     Examples:
         >>> res = window(reactivex.interval(1.0))
