@@ -46,6 +46,10 @@ build = [
     "editables>=0.5,<1",
 ]
 
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [tool.uv]
 default-groups = ["test", "build"]
 # Build with the locked "build" group instead of resolving hatchling afresh each time.
@@ -62,10 +66,6 @@ include = [
     "reactivex",
     "reactivex/py.typed",
 ]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
 
 [tool.ruff]
 line-length = 88
