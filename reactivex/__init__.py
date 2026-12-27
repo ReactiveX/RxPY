@@ -431,8 +431,8 @@ def for_in(
         sequences.
     """
 
-    mapped: Iterable[Observable[_T2]] = map(mapper, values)
-    return concat_with_iterable(mapped)
+    # A new `map` for each subscription, since it can only be iterated once.
+    return defer(lambda _: concat_with_iterable(map(mapper, values)))
 
 
 @overload
