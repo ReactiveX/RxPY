@@ -1,3 +1,9 @@
-# Test files are not analyzed: strict typing makes typed test callbacks look like
-# interchangeable primitives, and test code is not part of the shipped library.
+# Only the shipped library is analyzed.
+
+# Strict typing makes typed test callbacks look like interchangeable primitives.
 tests
+
+# Demo code, notebooks (with vendored JavaScript) and the Sphinx configuration.
+examples
+notebooks
+docs

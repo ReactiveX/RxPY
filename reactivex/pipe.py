@@ -1,3 +1,5 @@
+# The overloads need one parameter per operator to type the whole chain.
+# esa-ignore-file: parameters
 from collections.abc import Callable
 from functools import reduce
 from typing import Any, TypeVar, overload
