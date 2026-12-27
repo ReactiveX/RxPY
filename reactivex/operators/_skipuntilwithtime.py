@@ -28,7 +28,8 @@ def skip_until_with_time_(
         Args:
             start_time: Time to start taking elements from the source
                 sequence. If this value is less than or equal to
-                `datetime.utcnow`, no elements will be skipped.
+                `datetime.now(timezone.utc)`, no elements will be
+                skipped.
 
         Returns:
             An observable sequence with the elements skipped until the

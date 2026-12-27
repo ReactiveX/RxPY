@@ -209,6 +209,8 @@ class Observable(
     ) -> _D: ...
 
     @overload
+    # One parameter per operator, to type the whole chain.
+    # esa-ignore: parameters
     def pipe(
         self,
         __op1: Callable[[Observable[_T_out]], _A],
@@ -219,6 +221,7 @@ class Observable(
     ) -> _E: ...
 
     @overload
+    # esa-ignore: parameters
     def pipe(
         self,
         __op1: Callable[[Observable[_T_out]], _A],
@@ -230,6 +233,7 @@ class Observable(
     ) -> _F: ...
 
     @overload
+    # esa-ignore: parameters
     def pipe(
         self,
         __op1: Callable[[Observable[_T_out]], _A],
