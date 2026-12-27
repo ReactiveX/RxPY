@@ -200,6 +200,11 @@ def buffer_when(
         [      buffer_when()      ]
         +-------1,2-----3,4,5---6-|
 
+    Values and closings are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
+
     Examples:
         >>> res = buffer_when(lambda: reactivex.timer(0.5))
 
@@ -341,6 +346,11 @@ def buffer_with_time_or_count(
         --1-2-3-4-5-6------|
         [     buffer()     ]
         ------1,2,3-4,5,6--|
+
+    Values and closings are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
 
     Examples:
         >>> # 5s or 50 items in an array
@@ -4246,6 +4256,11 @@ def window_when(
               +2--3-|
         +----1|
 
+    Values and closings are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
+
     Examples:
         >>> res = window(lambda: reactivex.timer(0.5))
 
@@ -4361,6 +4376,11 @@ def window_with_time_or_count(
     scheduler: abc.SchedulerBase | None = None,
 ) -> Callable[[Observable[_T]], Observable[Observable[_T]]]:
     """Close each window when its time or item count limit is reached.
+
+    Values and closings are delivered one at a time, in arrival order. Those
+    that arrive during a delivery are queued without a size limit. They may be
+    delivered on the thread that is already delivering, so an exception from a
+    subscriber can be raised there too.
 
     Args:
         timespan: Maximum duration of each window.

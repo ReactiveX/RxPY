@@ -149,40 +149,59 @@ def window_when_(
 
         observer.on_next(add_ref(window, r))
 
+        enqueue = serialize_callbacks()
+
         def on_next(value: _T) -> None:
-            window.on_next(value)
+            # Look up the window when the value is delivered, since the current
+            # one may still be closing.
+            enqueue(lambda: window.on_next(value))
 
         def on_error(error: Exception) -> None:
-            window.on_error(error)
-            observer.on_error(error)
+            def fail() -> None:
+                window.on_error(error)
+                observer.on_error(error)
+
+            enqueue(fail)
 
         def on_completed() -> None:
-            window.on_completed()
-            observer.on_completed()
+            def complete() -> None:
+                window.on_completed()
+                observer.on_completed()
+
+            enqueue(complete)
 
         d.add(source.subscribe(on_next, on_error, on_completed, scheduler=scheduler))
 
-        def create_window_on_completed() -> None:
+        def open_window() -> None:
+            nonlocal window
+            window = Subject()
+            try:
+                observer.on_next(add_ref(window, r))
+            finally:
+                subscribe_to_closing()
+
+        def close_window() -> None:
+            if window.is_stopped:
+                return
+            try:
+                window.on_completed()
+            finally:
+                open_window()
+
+        def subscribe_to_closing() -> None:
             try:
                 window_close = closing_mapper()
             except Exception as exception:
                 on_error(exception)
                 return
 
-            def on_completed() -> None:
-                nonlocal window
-                window.on_completed()
-                window = Subject()
-                observer.on_next(add_ref(window, r))
-                create_window_on_completed()
-
             m1 = SingleAssignmentDisposable()
             m.disposable = m1
             m1.disposable = window_close.pipe(ops.take(1)).subscribe(
-                noop, on_error, on_completed, scheduler=scheduler
+                noop, on_error, lambda: enqueue(close_window), scheduler=scheduler
             )
 
-        create_window_on_completed()
+        subscribe_to_closing()
         return r
 
     return Observable(subscribe)
