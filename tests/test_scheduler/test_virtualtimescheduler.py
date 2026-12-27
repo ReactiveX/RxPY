@@ -81,6 +81,35 @@ class TestVirtualTimeScheduler(unittest.TestCase):
             scheduler.advance_to(scheduler._clock - 1)  # type: ignore[operator]
 
 
+@pytest.mark.parametrize("method", ["start", "advance_to", "advance_by"])
+def test_virtual_scheduler_can_resume_after_action_raises(method: str) -> None:
+    scheduler = VirtualTimeScheduler()
+    completed: list[int] = []
+    error = RuntimeError("scheduled action failed")
+
+    def fail(_: abc.SchedulerBase, __: Any) -> None:
+        raise error
+
+    def record(_: abc.SchedulerBase, __: Any) -> None:
+        completed.append(2)
+
+    scheduler.schedule_absolute(1, fail)
+    scheduler.schedule_absolute(2, record)
+
+    with pytest.raises(RuntimeError) as exc_info:
+        if method == "start":
+            scheduler.start()
+        else:
+            getattr(scheduler, method)(10)
+    assert exc_info.value is error
+    assert scheduler.clock == 1
+    assert completed == []
+
+    scheduler.start()
+    assert completed == [2]
+    assert scheduler.clock == 2
+
+
 def test_datetime_clock_advances_when_spinning() -> None:
     """More than MAX_SPINNING items at one instant must not hang on a datetime clock."""
     start = datetime(2000, 1, 1)

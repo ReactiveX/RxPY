@@ -128,18 +128,19 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
         spinning: int = 0
 
-        while True:
-            with self._lock:
-                taken = self._take_next(spinning)
-            if taken is None:
-                break
-            item, spinning = taken
+        try:
+            while True:
+                with self._lock:
+                    taken = self._take_next(spinning)
+                if taken is None:
+                    break
+                item, spinning = taken
 
-            if not item.is_cancelled():
-                item.invoke()
-            spinning += 1
-
-        self.stop()
+                if not item.is_cancelled():
+                    item.invoke()
+                spinning += 1
+        finally:
+            self.stop()
 
     def _take_next(self, spinning: int) -> tuple[ScheduledItem, int] | None:
         """Dequeue the next item and advance the clock. Called under the
@@ -211,14 +212,19 @@ class VirtualTimeScheduler(PeriodicScheduler):
 
             self._is_enabled = True
 
-        while True:
-            with self._lock:
-                item = self._take_due(dt)
-            if item is None:
-                break
+        try:
+            while True:
+                with self._lock:
+                    item = self._take_due(dt)
+                if item is None:
+                    break
 
-            if not item.is_cancelled():
-                item.invoke()
+                if not item.is_cancelled():
+                    item.invoke()
+        except BaseException:
+            with self._lock:
+                self._is_enabled = False
+            raise
 
         with self._lock:
             self._is_enabled = False
