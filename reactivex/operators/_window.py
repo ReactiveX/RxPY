@@ -172,23 +172,29 @@ def window_when_(
 
         d.add(source.subscribe(on_next, on_error, on_completed, scheduler=scheduler))
 
-        def open_window() -> None:
-            nonlocal window
-            window = Subject()
-            try:
-                observer.on_next(add_ref(window, r))
-            finally:
-                subscribe_to_closing()
-
         def close_window() -> None:
+            nonlocal window
             if window.is_stopped:
                 return
             try:
                 window.on_completed()
             finally:
-                open_window()
+                window = Subject()
+                observer.on_next(add_ref(window, r))
+
+        def on_closing() -> None:
+            try:
+                enqueue(close_window)
+            finally:
+                # Subscribe now, even if the close is still queued. Otherwise a
+                # hot closing could signal unnoticed, and the subscription could
+                # be made on the thread that happens to deliver the queue.
+                subscribe_to_closing()
 
         def subscribe_to_closing() -> None:
+            # Closings that signal synchronously would otherwise never end.
+            if m.is_disposed or window.is_stopped:
+                return
             try:
                 window_close = closing_mapper()
             except Exception as exception:
@@ -198,7 +204,7 @@ def window_when_(
             m1 = SingleAssignmentDisposable()
             m.disposable = m1
             m1.disposable = window_close.pipe(ops.take(1)).subscribe(
-                noop, on_error, lambda: enqueue(close_window), scheduler=scheduler
+                noop, on_error, on_closing, scheduler=scheduler
             )
 
         subscribe_to_closing()

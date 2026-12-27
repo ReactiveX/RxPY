@@ -2,11 +2,13 @@
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+from threading import Event, get_ident
+from typing import Any
 
 import pytest
 
-from reactivex import Observable
+import reactivex
+from reactivex import Observable, abc, typing
 from reactivex import operators as ops
 from reactivex.subject import Subject
 from reactivex.testing import TestScheduler
@@ -182,3 +184,183 @@ def test_closing_mapper_error_follows_queued_values() -> None:
     closings.on_next(None)
 
     assert events == [1, error, error]
+
+
+def test_closings_sent_while_a_value_is_delivered_are_all_kept() -> None:
+    source: Subject[int] = Subject()
+    closings: Subject[None] = Subject()
+    buffers: list[list[int]] = []
+
+    def feed_back(value: int) -> None:
+        if value == 1:
+            closings.on_next(None)
+            source.on_next(2)
+            closings.on_next(None)
+            source.on_next(3)
+
+    def to_buffer(window: Observable[int]) -> Observable[list[int]]:
+        return window.pipe(ops.do_action(feed_back), ops.to_list())
+
+    source.pipe(ops.window_when(lambda: closings), ops.flat_map(to_buffer)).subscribe(
+        buffers.append
+    )
+    source.on_next(1)
+    source.on_completed()
+
+    assert buffers == [[1], [2], [3]]
+
+
+def test_closing_is_not_observed_before_the_next_window_opens() -> None:
+    source: Subject[int] = Subject()
+    closings: Subject[None] = Subject()
+    buffers: list[list[int]] = []
+
+    def receive(batch: list[int]) -> None:
+        buffers.append(batch)
+        if batch == [1]:
+            source.on_next(2)
+            closings.on_next(None)
+            source.on_next(3)
+
+    source.pipe(ops.buffer_when(lambda: closings)).subscribe(receive)
+    source.on_next(1)
+    closings.on_next(None)
+    source.on_completed()
+
+    assert buffers == [[1], [2, 3]]
+
+
+class TooManyCalls(BaseException):
+    """Aborts an endless loop; not an `Exception`, so nothing handles it."""
+
+
+def test_synchronous_closings_do_not_hang_the_initial_subscribe() -> None:
+    source: Subject[int] = Subject()
+    windows: list[Observable[int]] = []
+    calls = 0
+
+    def closing_mapper() -> Observable[None]:
+        nonlocal calls
+        calls += 1
+        if calls > 5000:
+            raise TooManyCalls
+        return reactivex.empty()
+
+    source.pipe(ops.window_when(closing_mapper), ops.take(3)).subscribe(windows.append)
+
+    assert len(windows) == 3
+
+
+@pytest.mark.parametrize("closing", [reactivex.empty(), reactivex.just(None)])
+def test_synchronous_closings_stop_when_disposed(closing: Observable[None]) -> None:
+    source: Subject[int] = Subject()
+    first: Subject[None] = Subject()
+    windows: list[Observable[int]] = []
+    calls = 0
+
+    def closing_mapper() -> Observable[None]:
+        nonlocal calls
+        calls += 1
+        if calls > 5000:
+            raise TooManyCalls
+        return first if calls == 1 else closing
+
+    source.pipe(ops.window_when(closing_mapper), ops.take(3)).subscribe(windows.append)
+    first.on_next(None)
+
+    assert len(windows) == 3
+    assert calls == 2
+
+
+def test_next_closing_is_subscribed_on_the_thread_that_closed() -> None:
+    source: Subject[int] = Subject()
+    closings: Subject[None] = Subject()
+    threads: list[int] = []
+    delivering = Event()
+    release = Event()
+
+    def closing_mapper() -> Observable[None]:
+        threads.append(get_ident())
+        return closings
+
+    def receive(_: int) -> None:
+        delivering.set()
+        assert release.wait(timeout=2)
+
+    source.pipe(ops.window_when(closing_mapper), ops.merge_all()).subscribe(receive)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        result = pool.submit(source.on_next, 1)
+        assert delivering.wait(timeout=2)
+        closings.on_next(None)
+        release.set()
+        result.result(timeout=5)
+
+    assert threads == [get_ident()] * 2
+
+
+class RecordingScheduler(TestScheduler):
+    """Records which thread starts each timer."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.threads: list[int] = []
+
+    def schedule_relative(
+        self,
+        duetime: typing.RelativeTime,
+        action: typing.ScheduledAction[Any],
+        state: Any = None,
+    ) -> abc.DisposableBase:
+        self.threads.append(get_ident())
+        return super().schedule_relative(duetime, action, state)
+
+
+def test_next_timer_is_started_on_the_thread_that_closed() -> None:
+    scheduler = RecordingScheduler()
+    source: Subject[int] = Subject()
+    opened: list[Observable[int]] = []
+    delivering = Event()
+    release = Event()
+
+    def receive(_: int) -> None:
+        delivering.set()
+        assert release.wait(timeout=2)
+
+    source.pipe(
+        ops.window_with_time_or_count(10, 100, scheduler),
+        ops.do_action(opened.append),
+        ops.merge_all(),
+    ).subscribe(receive)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        result = pool.submit(source.on_next, 1)
+        assert delivering.wait(timeout=2)
+        # Two spans pass before the first tick is delivered, but only one
+        # window is waiting to be closed.
+        scheduler.advance_by(20)
+        release.set()
+        result.result(timeout=5)
+
+    assert set(scheduler.threads) == {get_ident()}
+    assert len(opened) == 2
+
+    scheduler.advance_by(10)
+    assert len(opened) == 3
+
+
+def test_timer_firing_while_count_closes_does_not_close_the_next_window() -> None:
+    scheduler = TestScheduler()
+    source: Subject[int] = Subject()
+    buffers: list[list[int]] = []
+
+    def receive(batch: list[int]) -> None:
+        buffers.append(batch)
+        if batch == [1]:
+            scheduler.advance_by(10)
+
+    operator = ops.buffer_with_time_or_count(10, 1, scheduler)
+    source.pipe(operator).subscribe(receive)
+    source.on_next(1)
+    assert buffers == [[1]]
+
+    scheduler.advance_by(10)
+    assert buffers == [[1], []]

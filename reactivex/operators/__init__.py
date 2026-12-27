@@ -205,6 +205,9 @@ def buffer_when(
     delivered on the thread that is already delivering, so an exception from a
     subscriber can be raised there too.
 
+    The next closing observable is subscribed to on the thread that closed the
+    buffer. What it emits while that buffer is still closing may be missed.
+
     Examples:
         >>> res = buffer_when(lambda: reactivex.timer(0.5))
 
@@ -4260,6 +4263,9 @@ def window_when(
     that arrive during a delivery are queued without a size limit. They may be
     delivered on the thread that is already delivering, so an exception from a
     subscriber can be raised there too.
+
+    The next closing observable is subscribed to on the thread that closed the
+    window. What it emits while that window is still closing may be missed.
 
     Examples:
         >>> res = window(lambda: reactivex.timer(0.5))
