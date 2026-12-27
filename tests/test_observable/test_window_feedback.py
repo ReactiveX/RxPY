@@ -230,6 +230,79 @@ def test_closing_is_not_observed_before_the_next_window_opens() -> None:
     assert buffers == [[1], [2, 3]]
 
 
+def test_windows_keep_closing_after_a_signal_during_a_queued_close() -> None:
+    source: Subject[int] = Subject()
+    closings: Subject[None] = Subject()
+    buffers: list[list[int]] = []
+
+    def close_on_first(value: int) -> None:
+        if value == 1:
+            closings.on_next(None)
+
+    def to_buffer(window: Observable[int]) -> Observable[list[int]]:
+        return window.pipe(ops.do_action(close_on_first), ops.to_list())
+
+    def receive(batch: list[int]) -> None:
+        buffers.append(batch)
+        if batch == [1]:
+            # The first window has stopped, but the next is not open yet.
+            closings.on_next(None)
+
+    source.pipe(ops.window_when(lambda: closings), ops.flat_map(to_buffer)).subscribe(
+        receive
+    )
+    source.on_next(1)
+    for value in (2, 3):
+        source.on_next(value)
+        closings.on_next(None)
+    source.on_completed()
+
+    assert buffers == [[1], [], [2], [3], []]
+
+
+def test_windows_keep_closing_after_a_signal_from_another_thread() -> None:
+    source: Subject[int] = Subject()
+    closings: Subject[None] = Subject()
+    buffers: list[list[int]] = []
+    delivering = Event()
+    close_queued = Event()
+    closing = Event()
+    signalled = Event()
+
+    def wait_on_first(value: int) -> None:
+        if value == 1:
+            delivering.set()
+            assert close_queued.wait(timeout=2)
+
+    def to_buffer(window: Observable[int]) -> Observable[list[int]]:
+        return window.pipe(ops.do_action(wait_on_first), ops.to_list())
+
+    def receive(batch: list[int]) -> None:
+        buffers.append(batch)
+        if batch == [1]:
+            closing.set()
+            assert signalled.wait(timeout=2)
+
+    source.pipe(ops.window_when(lambda: closings), ops.flat_map(to_buffer)).subscribe(
+        receive
+    )
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        result = pool.submit(source.on_next, 1)
+        assert delivering.wait(timeout=2)
+        closings.on_next(None)
+        close_queued.set()
+        assert closing.wait(timeout=2)
+        closings.on_next(None)
+        signalled.set()
+        result.result(timeout=5)
+    for value in (2, 3):
+        source.on_next(value)
+        closings.on_next(None)
+    source.on_completed()
+
+    assert buffers == [[1], [], [2], [3], []]
+
+
 class TooManyCalls(BaseException):
     """Aborts an endless loop; not an `Exception`, so nothing handles it."""
 

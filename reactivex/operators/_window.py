@@ -150,6 +150,7 @@ def window_when_(
         observer.on_next(add_ref(window, r))
 
         enqueue = serialize_callbacks()
+        ended = False
 
         def on_next(value: _T) -> None:
             # Look up the window when the value is delivered, since the current
@@ -158,6 +159,8 @@ def window_when_(
 
         def on_error(error: Exception) -> None:
             def fail() -> None:
+                nonlocal ended
+                ended = True
                 window.on_error(error)
                 observer.on_error(error)
 
@@ -165,6 +168,8 @@ def window_when_(
 
         def on_completed() -> None:
             def complete() -> None:
+                nonlocal ended
+                ended = True
                 window.on_completed()
                 observer.on_completed()
 
@@ -174,7 +179,7 @@ def window_when_(
 
         def close_window() -> None:
             nonlocal window
-            if window.is_stopped:
+            if ended:
                 return
             try:
                 window.on_completed()
@@ -193,7 +198,7 @@ def window_when_(
 
         def subscribe_to_closing() -> None:
             # Closings that signal synchronously would otherwise never end.
-            if m.is_disposed or window.is_stopped:
+            if m.is_disposed or ended:
                 return
             try:
                 window_close = closing_mapper()
