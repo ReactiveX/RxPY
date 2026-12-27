@@ -5,6 +5,7 @@ from typing import Any, NoReturn
 from reactivex import Observable, abc, create, empty, return_value, throw
 from reactivex.disposable import SerialDisposable
 from reactivex.operators import map, map_indexed
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -490,6 +491,20 @@ class TestSelect(unittest.TestCase):
         ]
         assert xs.subscriptions == [subscribe(200, 290)]
         assert invoked[0] == 3
+
+    def test_map_with_index_restarts_for_each_subscription(self) -> None:
+        source: Subject[str] = Subject()
+        indexed = source.pipe(map_indexed(lambda x, i: (x, i)))
+        first: list[tuple[str, int]] = []
+        second: list[tuple[str, int]] = []
+
+        indexed.subscribe(first.append)
+        source.on_next("a")
+        indexed.subscribe(second.append)
+        source.on_next("b")
+
+        assert first == [("a", 0), ("b", 1)]
+        assert second == [("b", 0)]
 
 
 if __name__ == "__main__":
