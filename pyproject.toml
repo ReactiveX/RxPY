@@ -40,9 +40,20 @@ test = [
     "coveralls>=4.0.2,<5",
     "pre-commit>=4.3.0,<5",
 ]
+# The build backend, locked so that uv.lock pins it by hash. Editable installs need editables.
+build = [
+    "hatchling>=1.33.0,<2",
+    "editables>=0.5,<1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [tool.uv]
-default-groups = ["test"]
+default-groups = ["test", "build"]
+# Build with the locked "build" group instead of resolving hatchling afresh each time.
+no-build-isolation-package = ["reactivex"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -55,10 +66,6 @@ include = [
     "reactivex",
     "reactivex/py.typed",
 ]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
 
 [tool.ruff]
 line-length = 88

@@ -4,9 +4,7 @@ on:
   push:
     branches: [master]
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 jobs:
   # On every push to master that is NOT a release commit, ask EasyBuild.ShipIt
@@ -17,10 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     if: "!startsWith(github.event.head_commit.message, 'chore: release ')"
     timeout-minutes: 10
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open or update the release PR
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          # ShipIt pushes the release branch with these credentials.
+          persist-credentials: true
 
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -31,6 +34,12 @@ jobs:
       # to keep uv.lock's recorded project version in step with pyproject.toml.
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # The newest uv whose SHA-256 is bundled with the pinned action.
+          version: latest-known
+          require-checksums: true
+          # Never restore a cache that other workflows can write to.
+          enable-cache: false
 
       - name: Restore .NET tools
         run: dotnet tool restore
@@ -43,15 +52,21 @@ jobs:
   # When the "chore: release X.Y.Z" PR has been merged, publish to PyPI. The
   # version in pyproject.toml has already been written by ShipIt's command
   # updater (scripts/shipit_bump_version.sh), so we just build and publish.
-  release:
-    name: Release to PyPI
+  #
+  # The release is split so that no job holds more than it needs: the build runs
+  # the build backend without secrets, the publish job can authenticate to PyPI
+  # but has no checkout, and only the last job can write to the repository.
+  build:
+    name: Build distributions
     runs-on: ubuntu-latest
     if: "startsWith(github.event.head_commit.message, 'chore: release ')"
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -59,17 +74,64 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # The newest uv whose SHA-256 is bundled with the pinned action.
+          version: latest-known
+          require-checksums: true
+          # Never restore a cache that other workflows can write to.
+          enable-cache: false
+
+      # Installs hatchling from uv.lock, so its hashes are checked.
+      - name: Install build backend
+        run: uv sync --locked --only-group build --no-install-project
 
       - name: Build package
-        run: uv build --no-sources
+        run: uv build --no-sources --no-build-isolation --python .venv/bin/python
 
-      # Fail loudly on real publish errors (bad token, network, rejected
+      - name: Upload distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Release to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # exchanged for a short-lived PyPI token
+    environment:
+      name: pypi
+      url: https://pypi.org/project/reactivex/
+    steps:
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # The newest uv whose SHA-256 is bundled with the pinned action.
+          version: latest-known
+          require-checksums: true
+          # Never restore a cache that other workflows can write to.
+          enable-cache: false
+          ignore-empty-workdir: true
+
+      - name: Download distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist
+          path: dist/
+
+      # PyPI trusts this repository, workflow file and environment (trusted
+      # publishing), so there is no stored token; renaming any of them breaks it.
+      #
+      # Fail loudly on real publish errors (authentication, network, rejected
       # metadata); only a genuine "already exists" is treated as success so
       # that re-running the job on an already-published version is a no-op.
       - name: Publish to PyPI
         run: |
           set -o pipefail
-          if uv publish --token "${{ secrets.PYPI_API_TOKEN }}" 2>&1 | tee publish.log; then
+          if uv publish --trusted-publishing always 2>&1 | tee publish.log; then
             echo "Published to PyPI."
           elif grep -qiE 'already exist' publish.log; then
             echo "Version already present on PyPI; nothing to publish."
@@ -77,6 +139,21 @@ jobs:
             echo "::error::uv publish failed"
             exit 1
           fi
+
+  # ShipIt does not tag releases, so do it here once the publish succeeded.
+  github-release:
+    name: Tag and create GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the tag and create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          # The tag is pushed with these credentials.
+          persist-credentials: true
 
       - name: Read released version
         id: version
@@ -88,10 +165,9 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      # ShipIt does not tag releases, so do it here once the publish succeeded.
       - name: Tag and create GitHub release
         run: |
-          TAG="v${{ steps.version.outputs.version }}"
+          TAG="v$VERSION"
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
             echo "Tag $TAG already exists; skipping."
             exit 0
@@ -102,10 +178,11 @@ jobs:
           git push origin "$TAG"
           # PEP 440 pre-releases (5.0.0rc1, 5.1.0b2, ...) are marked as such.
           PRERELEASE=""
-          if echo "${{ steps.version.outputs.version }}" | grep -qE '(a|b|rc)[0-9]+$'; then
+          if echo "$VERSION" | grep -qE '(a|b|rc)[0-9]+$'; then
             PRERELEASE="--prerelease"
           fi
           gh release create "$TAG" --title "$TAG" $PRERELEASE \
             --notes "See [CHANGELOG.md](https://github.com/ReactiveX/RxPY/blob/master/CHANGELOG.md) for details."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}

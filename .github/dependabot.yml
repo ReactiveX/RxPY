@@ -3,12 +3,17 @@ version: 2
 # Dependabot's NuGet updater requires a .NET project file.
 updates:
   - package-ecosystem: "uv"
-    directory: "/"
+    directories:
+      - "/"
+      - "/docs"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "05:00"
       timezone: "Europe/Oslo"
+    # Let a new release age before proposing it; security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
@@ -26,6 +31,9 @@ updates:
       day: "monday"
       time: "05:00"
       timezone: "Europe/Oslo"
+    # Let a new release age before proposing it; security updates are not delayed.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     commit-message:
       prefix: "ci"
