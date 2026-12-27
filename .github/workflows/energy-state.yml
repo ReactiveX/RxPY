@@ -6,7 +6,7 @@ on:
 
 env:
   # The npm release the action runs; keep in step with the `analyze` recipe in the Justfile.
-  ESA_VERSION: "2.1.0"
+  ESA_VERSION: "2.6.1"
 
 jobs:
   report:
@@ -26,7 +26,7 @@ jobs:
       # Blocking result: a changed file scores worse than on the base branch.
       - name: Run energy state diff
         id: diff
-        uses: cardamomcode/energy-state-analyzer@037599e87db1596f5450c4be2e176d1e86b855fd # v2.4.0
+        uses: cardamomcode/energy-state-analyzer@1ca4160ffdf0229063d4dddea0bee0d4a82cc46e # v2.6.1
         with:
           base-ref: origin/${{ github.base_ref }}
           version: ${{ env.ESA_VERSION }}
@@ -57,7 +57,7 @@ jobs:
       # base branch) blocks. Add the scan exit code to the final step once it is.
       - name: Scan library
         id: scan
-        uses: cardamomcode/energy-state-analyzer@037599e87db1596f5450c4be2e176d1e86b855fd # v2.4.0
+        uses: cardamomcode/energy-state-analyzer@1ca4160ffdf0229063d4dddea0bee0d4a82cc46e # v2.6.1
         with:
           path: reactivex
           version: ${{ env.ESA_VERSION }}
