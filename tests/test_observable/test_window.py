@@ -3,6 +3,7 @@ import unittest
 import reactivex
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 from reactivex.testing.mockobserver import MockObserver
 
@@ -16,6 +17,25 @@ created = ReactiveTest.created
 
 
 class TestWindow(unittest.TestCase):
+    def test_window_boundary_waits_for_value_delivery(self) -> None:
+        source: Subject[int] = Subject()
+        boundaries: Subject[None] = Subject()
+        events: list[str] = []
+
+        def receive(value: int) -> None:
+            boundaries.on_next(None)
+            events.append(f"received {value}")
+
+        def opened(window: Observable[int]) -> None:
+            events.append("open")
+            window.subscribe(receive, on_completed=lambda: events.append("close"))
+
+        source.pipe(ops.window(boundaries)).subscribe(opened)
+        source.on_next(1)
+        source.on_completed()
+
+        assert events == ["open", "received 1", "close", "open", "close"]
+
     def test_window_when_basic(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(

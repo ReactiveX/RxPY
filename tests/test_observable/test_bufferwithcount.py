@@ -10,6 +10,7 @@ from reactivex import operators as ops
 from reactivex.notification import Notification
 from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
+from reactivex.typing import Action
 
 on_next = ReactiveTest.on_next
 on_completed = ReactiveTest.on_completed
@@ -118,7 +119,7 @@ class TestBufferWithCount(unittest.TestCase):
         other = threading.Thread(target=source.on_next, args=(2,))
         raced = False
 
-        class RacingDeque(deque[Notification[int]]):
+        class RacingDeque(deque[Action]):
             def __bool__(self) -> bool:
                 nonlocal raced
                 has_items = len(self) > 0
@@ -131,7 +132,7 @@ class TestBufferWithCount(unittest.TestCase):
 
                 return has_items
 
-        module = importlib.import_module("reactivex.operators._windowwithcount")
+        module = importlib.import_module("reactivex.internal.concurrency")
         with mock.patch.object(module, "deque", RacingDeque):
             source.pipe(ops.buffer_with_count(1)).subscribe(buffers.append)
 
