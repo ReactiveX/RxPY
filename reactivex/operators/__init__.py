@@ -1006,6 +1006,189 @@ def do_action(
     return do_action_(on_next, on_error, on_completed)
 
 
+def do_after_next(
+    after_next: typing.OnNext[_T],
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action with each element after it has been emitted
+    downstream.
+
+    .. marble::
+        :alt: do_after_next
+
+        ----1---2---3---4---|
+        [do_after_next(i: foo())]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_after_next(print))
+
+    Args:
+        after_next: Action to invoke with each element after it has been
+            emitted. If it raises, the exception is emitted as an error.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_after_next_
+
+    return do_after_next_(after_next)
+
+
+def do_after_terminate(
+    after_terminate: typing.Action,
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action when the source completes or fails, after the
+    notification has been emitted downstream.
+
+    .. marble::
+        :alt: do_after_terminate
+
+        ----1---2---3---4---|
+        [do_after_terminate(foo)]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_after_terminate(lambda: print("terminated")))
+
+    Args:
+        after_terminate: Action to invoke after the source's completion or
+            error has been emitted. The sequence is over by then, so an
+            exception it raises is not sent to the observer.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_after_terminate_
+
+    return do_after_terminate_(after_terminate)
+
+
+def do_finally(
+    on_finally: typing.Action,
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action once per subscription, after the source completes
+    or fails, or when the subscription is disposed.
+
+    .. marble::
+        :alt: do_finally
+
+        ----1---2---3---4---|
+        [    do_finally(foo)    ]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_finally(lambda: print("done")))
+
+    Args:
+        on_finally: Action to invoke after termination or disposal.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_finally_
+
+    return do_finally_(on_finally)
+
+
+def do_on_dispose(
+    on_dispose: typing.Action,
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action when the subscription is disposed before the
+    source has terminated.
+
+    The action does not run when the source completes or fails. Use
+    :func:`do_finally` to cover those cases too.
+
+    .. marble::
+        :alt: do_on_dispose
+
+        ----1---2---3---4---|
+        [   do_on_dispose(foo)  ]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_on_dispose(lambda: print("disposed")))
+
+    Args:
+        on_dispose: Action to invoke on disposal.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_on_dispose_
+
+    return do_on_dispose_(on_dispose)
+
+
+def do_on_subscribe(
+    on_subscribe: typing.Action,
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action on each subscription, before subscribing to the
+    source.
+
+    .. marble::
+        :alt: do_on_subscribe
+
+        ----1---2---3---4---|
+        [  do_on_subscribe(foo) ]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_on_subscribe(lambda: print("subscribed")))
+
+    Args:
+        on_subscribe: Action to invoke on subscription. If it raises, the
+            exception is emitted as an error.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_on_subscribe_
+
+    return do_on_subscribe_(on_subscribe)
+
+
+def do_on_terminate(
+    on_terminate: typing.Action,
+) -> Callable[[Observable[_T]], Observable[_T]]:
+    """Invokes an action when the source completes or fails, before the
+    notification is emitted downstream.
+
+    .. marble::
+        :alt: do_on_terminate
+
+        ----1---2---3---4---|
+        [  do_on_terminate(foo) ]
+        ----1---2---3---4---|
+
+    Example:
+        >>> res = source.pipe(do_on_terminate(lambda: print("terminating")))
+
+    Args:
+        on_terminate: Action to invoke before the source's completion or
+            error is emitted. If it raises, its exception is emitted
+            instead.
+
+    Returns:
+        An operator function that takes the source observable and
+        returns the source sequence with the side-effecting behavior
+        applied.
+    """
+    from ._do import do_on_terminate_
+
+    return do_on_terminate_(on_terminate)
+
+
 def do_while(
     condition: Predicate[Observable[_T]],
 ) -> Callable[[Observable[_T]], Observable[_T]]:
@@ -4575,6 +4758,12 @@ __all__ = [
     "distinct_until_changed",
     "do",
     "do_action",
+    "do_after_next",
+    "do_after_terminate",
+    "do_finally",
+    "do_on_dispose",
+    "do_on_subscribe",
+    "do_on_terminate",
     "do_while",
     "element_at",
     "element_at_or_default",
