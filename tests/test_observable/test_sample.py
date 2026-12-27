@@ -45,6 +45,38 @@ class TestSample(unittest.TestCase):
             on_completed(400),
         ]
 
+    def test_sample_sampler_completes_first(self) -> None:
+        scheduler = TestScheduler()
+        source = scheduler.create_hot_observable(
+            on_next(210, 1), on_next(230, 2), on_completed(240)
+        )
+        sampler = scheduler.create_hot_observable(on_completed(220))
+
+        results = scheduler.start(lambda: source.pipe(ops.sample(sampler)))
+
+        assert results.messages == [on_next(220, 1), on_completed(240)]
+        assert source.subscriptions == [subscribe(200, 240)]
+        assert sampler.subscriptions == [subscribe(200, 220)]
+
+    def test_sample_source_completes_first(self) -> None:
+        scheduler = TestScheduler()
+        source = scheduler.create_hot_observable(on_next(210, 1), on_completed(220))
+        sampler = scheduler.create_hot_observable(on_completed(230))
+
+        results = scheduler.start(lambda: source.pipe(ops.sample(sampler)))
+
+        assert results.messages == [on_next(230, 1), on_completed(230)]
+
+    def test_sample_source_error_after_sampler_completes(self) -> None:
+        scheduler = TestScheduler()
+        error = RxException()
+        source = scheduler.create_hot_observable(on_error(230, error))
+        sampler = scheduler.create_hot_observable(on_completed(220))
+
+        results = scheduler.start(lambda: source.pipe(ops.sample(sampler)))
+
+        assert results.messages == [on_error(230, error)]
+
     def test_sample_error_in_flight(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
