@@ -41,9 +41,20 @@ def on_error_resume_next_(
         subscription = SerialDisposable()
         cancelable = SerialDisposable()
 
+        def schedule_next(
+            scheduler: abc.SchedulerBase, state: Exception | None = None
+        ) -> None:
+            # The action may schedule its successor before schedule() returns.
+            pending = SingleAssignmentDisposable()
+            cancelable.disposable = pending
+            pending.disposable = scheduler.schedule(action, state)
+
         def action(
             scheduler: abc.SchedulerBase, state: Exception | None = None
         ) -> None:
+            if cancelable.is_disposed:
+                return
+
             try:
                 source = next(sources_)
             except StopIteration:
@@ -58,13 +69,13 @@ def on_error_resume_next_(
             subscription.disposable = d
 
             def on_resume(state: Exception | None = None) -> None:
-                scheduler.schedule(action, state)
+                schedule_next(scheduler, state)
 
             d.disposable = current.subscribe(
                 observer.on_next, on_resume, on_resume, scheduler=scheduler
             )
 
-        cancelable.disposable = scheduler.schedule(action)
+        schedule_next(scheduler)
         return CompositeDisposable(subscription, cancelable)
 
     return Observable(subscribe)

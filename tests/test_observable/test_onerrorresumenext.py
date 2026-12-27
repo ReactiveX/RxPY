@@ -119,6 +119,20 @@ class TestOnErrorResumeNext(unittest.TestCase):
 
         assert results.messages == [on_next(210, 2), on_completed(230)]
 
+    def test_dispose_cancels_pending_resume(self) -> None:
+        for terminal in (on_error(220, "ex"), on_completed(220)):
+            scheduler = TestScheduler()
+            source = scheduler.create_hot_observable(on_next(210, 1), terminal)
+            fallback = scheduler.create_cold_observable(on_next(10, 2))
+
+            # At 220 the source terminates, then disposal runs before the queued resume.
+            results = scheduler.start(
+                lambda: reactivex.on_error_resume_next(source, fallback), disposed=220
+            )
+
+            assert results.messages == [on_next(210, 1)]
+            assert fallback.subscriptions == []
+
     def test_on_error_resume_next_single_source_throws(self) -> None:
         ex = "ex"
         scheduler = TestScheduler()
