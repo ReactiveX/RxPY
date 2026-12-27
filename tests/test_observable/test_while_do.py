@@ -35,6 +35,18 @@ class TestWhile(unittest.TestCase):
         assert results.messages == [on_completed(200)]
         assert xs.subscriptions == []
 
+    def test_while_rechecks_condition_on_each_subscription(self) -> None:
+        decisions = iter([False, True, False])
+        source = reactivex.just(42).pipe(ops.while_do(lambda _: next(decisions)))
+        first: list[int | str] = []
+        second: list[int | str] = []
+
+        source.subscribe(first.append, on_completed=lambda: first.append("done"))
+        source.subscribe(second.append, on_completed=lambda: second.append("done"))
+
+        assert first == ["done"]
+        assert second == [42, "done"]
+
     def test_while_always_true(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_cold_observable(

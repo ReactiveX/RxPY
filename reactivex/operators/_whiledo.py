@@ -4,7 +4,7 @@ from typing import TypeVar, Union
 
 import reactivex
 from reactivex import Observable
-from reactivex.internal.utils import infinite, is_future
+from reactivex.internal.utils import is_future
 from reactivex.typing import AnyFuture, Predicate
 
 _T = TypeVar("_T")
@@ -26,8 +26,11 @@ def while_do_(
             condition holds.
         """
         obs = reactivex.from_future(source) if is_future(source) else source
-        it = itertools.takewhile(condition, (obs for _ in infinite()))
-        return reactivex.concat_with_iterable(it)
+        return reactivex.defer(
+            lambda _: reactivex.concat_with_iterable(
+                itertools.takewhile(condition, itertools.repeat(obs))
+            )
+        )
 
     return while_do
 
