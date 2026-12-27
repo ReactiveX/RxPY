@@ -149,40 +149,70 @@ def window_when_(
 
         observer.on_next(add_ref(window, r))
 
+        enqueue = serialize_callbacks()
+        ended = False
+
         def on_next(value: _T) -> None:
-            window.on_next(value)
+            # Look up the window when the value is delivered, since the current
+            # one may still be closing.
+            enqueue(lambda: window.on_next(value))
 
         def on_error(error: Exception) -> None:
-            window.on_error(error)
-            observer.on_error(error)
+            def fail() -> None:
+                nonlocal ended
+                ended = True
+                window.on_error(error)
+                observer.on_error(error)
+
+            enqueue(fail)
 
         def on_completed() -> None:
-            window.on_completed()
-            observer.on_completed()
+            def complete() -> None:
+                nonlocal ended
+                ended = True
+                window.on_completed()
+                observer.on_completed()
+
+            enqueue(complete)
 
         d.add(source.subscribe(on_next, on_error, on_completed, scheduler=scheduler))
 
-        def create_window_on_completed() -> None:
+        def close_window() -> None:
+            nonlocal window
+            if ended:
+                return
+            try:
+                window.on_completed()
+            finally:
+                window = Subject()
+                observer.on_next(add_ref(window, r))
+
+        def on_closing() -> None:
+            try:
+                enqueue(close_window)
+            finally:
+                # Subscribe now, even if the close is still queued. Otherwise a
+                # hot closing could signal unnoticed, and the subscription could
+                # be made on the thread that happens to deliver the queue.
+                subscribe_to_closing()
+
+        def subscribe_to_closing() -> None:
+            # Closings that signal synchronously would otherwise never end.
+            if m.is_disposed or ended:
+                return
             try:
                 window_close = closing_mapper()
             except Exception as exception:
                 on_error(exception)
                 return
 
-            def on_completed() -> None:
-                nonlocal window
-                window.on_completed()
-                window = Subject()
-                observer.on_next(add_ref(window, r))
-                create_window_on_completed()
-
             m1 = SingleAssignmentDisposable()
             m.disposable = m1
             m1.disposable = window_close.pipe(ops.take(1)).subscribe(
-                noop, on_error, on_completed, scheduler=scheduler
+                noop, on_error, on_closing, scheduler=scheduler
             )
 
-        create_window_on_completed()
+        subscribe_to_closing()
         return r
 
     return Observable(subscribe)
