@@ -583,6 +583,9 @@ def from_iterable(
         [   from_iterable(1,2,3)    ]
         ---1--2--3--|
 
+    A generator is closed when the subscription ends, also when it is
+    disposed early, so that its cleanup code runs. It cannot be resumed
+    afterwards. Other iterators are left as they are.
 
     Example:
         >>> reactivex.from_iterable([1,2,3])

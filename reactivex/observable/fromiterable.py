@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Generator, Iterable
 from typing import Any, TypeVar
 
 from reactivex import Observable, abc
@@ -12,6 +12,10 @@ def from_iterable_(
     iterable: Iterable[_T], scheduler: abc.SchedulerBase | None = None
 ) -> Observable[_T]:
     """Converts an iterable to an observable sequence.
+
+    A generator is closed when the subscription ends, also when it is
+    disposed early, so that its cleanup code runs. It cannot be resumed
+    afterwards. Other iterators are left as they are.
 
     Example:
         >>> from_iterable([1,2,3])
@@ -35,17 +39,23 @@ def from_iterable_(
         def action(_: abc.SchedulerBase, __: Any = None) -> None:
             nonlocal disposed
 
-            while not disposed:
-                try:
-                    value = next(iterator)
-                except StopIteration:
-                    observer.on_completed()
-                    break
-                except Exception as error:
-                    observer.on_error(error)
-                    break
+            try:
+                while not disposed:
+                    try:
+                        value = next(iterator)
+                    except StopIteration:
+                        observer.on_completed()
+                        break
+                    except Exception as error:
+                        observer.on_error(error)
+                        break
 
-                observer.on_next(value)
+                    observer.on_next(value)
+            finally:
+                # Closed here, not in dispose(): a generator cannot be closed
+                # while it runs, and dispose() may come from another thread.
+                if isinstance(iterator, Generator):
+                    iterator.close()
 
         def dispose() -> None:
             nonlocal disposed
