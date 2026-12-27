@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: [master]
 
+permissions: {}
+
 env:
   # The npm release the action runs; keep in step with the `analyze` recipe in the Justfile.
   ESA_VERSION: "2.6.1"
@@ -22,6 +24,7 @@ jobs:
         with:
           # Diff mode reads the base revision of every changed file.
           fetch-depth: 0
+          persist-credentials: false
 
       # Blocking result: a changed file scores worse than on the base branch.
       - name: Run energy state diff
@@ -75,7 +78,10 @@ jobs:
       # Deferred so both reports are always produced and uploaded first.
       - name: Fail on blocking findings
         if: steps.diff.outputs.exit-code != '0'
+        env:
+          DIFF_EXIT_CODE: ${{ steps.diff.outputs.exit-code }}
+          SCAN_EXIT_CODE: ${{ steps.scan.outputs.exit-code }}
         run: |
-          echo "diff exit code: ${{ steps.diff.outputs.exit-code }}"
-          echo "scan exit code: ${{ steps.scan.outputs.exit-code }} (report-only)"
+          echo "diff exit code: $DIFF_EXIT_CODE"
+          echo "scan exit code: $SCAN_EXIT_CODE (report-only)"
           exit 1

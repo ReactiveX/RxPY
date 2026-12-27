@@ -5,12 +5,14 @@ on:
     types: [opened, edited, synchronize, reopened]
     branches: [master]
 
-permissions:
-  pull-requests: read
+permissions: {}
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
     steps:
       - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
         env:
