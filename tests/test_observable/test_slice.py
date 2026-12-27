@@ -1,5 +1,7 @@
 import unittest
 
+import pytest
+
 from reactivex.observable.observable import Observable
 from reactivex.testing import ReactiveTest, TestScheduler
 
@@ -273,3 +275,29 @@ class TestSlice(unittest.TestCase):
             on_completed(415),
         ]
         assert xs.subscriptions == [subscribe(200, 415)]
+
+
+@pytest.mark.parametrize(
+    "index, expected",
+    [
+        (0, [on_next(210, 1), on_completed(210)]),
+        (2, [on_next(230, 3), on_completed(230)]),
+        (3, [on_completed(250)]),
+        (-1, [on_next(250, 3), on_completed(250)]),
+        (-2, [on_next(250, 2), on_completed(250)]),
+        (-3, [on_next(250, 1), on_completed(250)]),
+        (-4, [on_completed(250)]),
+    ],
+)
+def test_index(index: int, expected: list[object]) -> None:
+    scheduler = TestScheduler()
+    xs = scheduler.create_hot_observable(
+        on_next(210, 1),
+        on_next(220, 2),
+        on_next(230, 3),
+        on_completed(250),
+    )
+
+    results = scheduler.start(lambda: xs[index])
+
+    assert results.messages == expected
