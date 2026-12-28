@@ -1,4 +1,4 @@
-from collections.abc import Generator, Iterable
+from collections.abc import Generator, Iterable, Iterator
 from typing import Any, TypeVar
 
 from reactivex import Observable, abc
@@ -6,6 +6,15 @@ from reactivex.disposable import CompositeDisposable, Disposable
 from reactivex.scheduler import CurrentThreadScheduler
 
 _T = TypeVar("_T")
+
+
+def _close_created_generator(iterable: Iterable[_T], iterator: Iterator[_T]) -> None:
+    """Close the iterator if it is a generator created by the iterable.
+
+    A generator passed in is its own iterator, and belongs to the caller.
+    """
+    if iterator is not iterable and isinstance(iterator, Generator):
+        iterator.close()
 
 
 def from_iterable_(
@@ -56,13 +65,9 @@ def from_iterable_(
 
                     observer.on_next(value)
             finally:
-                # Only close a generator created by iter() above. A generator
-                # passed in is its own iterator, and belongs to the caller.
-                #
                 # Closed here, not in dispose(): a generator cannot be closed
                 # while it runs, and dispose() may come from another thread.
-                if iterator is not iterable and isinstance(iterator, Generator):
-                    iterator.close()
+                _close_created_generator(iterable, iterator)
 
         def dispose() -> None:
             nonlocal disposed
