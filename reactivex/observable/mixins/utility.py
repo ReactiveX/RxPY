@@ -378,6 +378,142 @@ class UtilityMixin(Generic[_T]):
         """
         return self.do_action(on_next, on_error, on_completed)
 
+    def do_after_next(self, after_next: typing.OnNext[_T]) -> Observable[_T]:
+        """Invokes an action with each element after it has been emitted
+        downstream.
+
+        Examples:
+            Fluent style:
+            >>> result = source.do_after_next(print)
+
+            Equivalent pipe style:
+            >>> from reactivex import operators as ops
+            >>> result = source.pipe(ops.do_after_next(print))
+
+        Args:
+            after_next: Action to invoke with each element after it has been
+                emitted. If it raises, the exception is emitted as an error.
+
+        Returns:
+            The source sequence with the side-effecting behavior applied.
+
+        See Also:
+            - :func:`do_after_next <reactivex.operators.do_after_next>`
+        """
+        from reactivex import operators as ops
+
+        return self._as_observable().pipe(ops.do_after_next(after_next))
+
+    def do_after_terminate(self, after_terminate: typing.Action) -> Observable[_T]:
+        """Invokes an action when the source completes or fails, after the
+        notification has been emitted downstream.
+
+        Examples:
+            Fluent style:
+            >>> result = source.do_after_terminate(lambda: print("terminated"))
+
+            Equivalent pipe style:
+            >>> from reactivex import operators as ops
+            >>> result = source.pipe(
+            ...     ops.do_after_terminate(lambda: print("terminated"))
+            ... )
+
+        Args:
+            after_terminate: Action to invoke after the source's completion or
+                error has been emitted. The sequence is over by then, so an
+                exception it raises is not sent to the observer.
+
+        Returns:
+            The source sequence with the side-effecting behavior applied.
+
+        See Also:
+            - :func:`do_after_terminate <reactivex.operators.do_after_terminate>`
+        """
+        from reactivex import operators as ops
+
+        return self._as_observable().pipe(ops.do_after_terminate(after_terminate))
+
+    def do_on_dispose(self, on_dispose: typing.Action) -> Observable[_T]:
+        """Invokes an action when the subscription is disposed before the
+        source has terminated.
+
+        The action does not run when the source completes or fails. Use
+        :meth:`finally_action` to cover those cases too.
+
+        Examples:
+            Fluent style:
+            >>> result = source.do_on_dispose(lambda: print("disposed"))
+
+            Equivalent pipe style:
+            >>> from reactivex import operators as ops
+            >>> result = source.pipe(ops.do_on_dispose(lambda: print("disposed")))
+
+        Args:
+            on_dispose: Action to invoke on disposal.
+
+        Returns:
+            The source sequence with the side-effecting behavior applied.
+
+        See Also:
+            - :func:`do_on_dispose <reactivex.operators.do_on_dispose>`
+        """
+        from reactivex import operators as ops
+
+        return self._as_observable().pipe(ops.do_on_dispose(on_dispose))
+
+    def do_on_subscribe(self, on_subscribe: typing.Action) -> Observable[_T]:
+        """Invokes an action on each subscription, before subscribing to the
+        source.
+
+        Examples:
+            Fluent style:
+            >>> result = source.do_on_subscribe(lambda: print("subscribed"))
+
+            Equivalent pipe style:
+            >>> from reactivex import operators as ops
+            >>> result = source.pipe(ops.do_on_subscribe(lambda: print("subscribed")))
+
+        Args:
+            on_subscribe: Action to invoke on subscription. If it raises, the
+                exception is emitted as an error.
+
+        Returns:
+            The source sequence with the side-effecting behavior applied.
+
+        See Also:
+            - :func:`do_on_subscribe <reactivex.operators.do_on_subscribe>`
+        """
+        from reactivex import operators as ops
+
+        return self._as_observable().pipe(ops.do_on_subscribe(on_subscribe))
+
+    def do_on_terminate(self, on_terminate: typing.Action) -> Observable[_T]:
+        """Invokes an action when the source completes or fails, before the
+        notification is emitted downstream.
+
+        Examples:
+            Fluent style:
+            >>> result = source.do_on_terminate(lambda: print("terminating"))
+
+            Equivalent pipe style:
+            >>> from reactivex import operators as ops
+            >>> result = source.pipe(ops.do_on_terminate(lambda: print("terminating")))
+
+        Args:
+            on_terminate: Action to invoke before the source's completion or
+                error is emitted. If it raises, its exception is emitted
+                instead.
+
+        Returns:
+            The source sequence with the side-effecting behavior applied.
+
+        See Also:
+            - :func:`do_on_terminate <reactivex.operators.do_on_terminate>`
+        """
+        from reactivex import operators as ops
+
+        return self._as_observable().pipe(ops.do_on_terminate(on_terminate))
+
     def do_while(self, condition: typing.Predicate[Observable[_T]]) -> Observable[_T]:
         """Repeat source as long as condition holds.
 
@@ -439,10 +575,11 @@ class UtilityMixin(Generic[_T]):
         return self._as_observable().pipe(ops.while_do(condition))
 
     def finally_action(self, action: typing.Action) -> Observable[_T]:
-        """Invoke action after termination.
+        """Invoke action after termination or disposal.
 
         Invokes a specified action after the source observable sequence
-        terminates gracefully or exceptionally.
+        terminates gracefully or exceptionally, or when the subscription is
+        disposed. The action runs once per subscription.
 
         Examples:
             Fluent style:
@@ -453,7 +590,8 @@ class UtilityMixin(Generic[_T]):
             >>> result = source.pipe(ops.finally_action(lambda: print("Cleanup")))
 
         Args:
-            action: Action to invoke after the source terminates.
+            action: Action to invoke after the source terminates or the
+                subscription is disposed.
 
         Returns:
             Source sequence with the action-invoking termination behavior

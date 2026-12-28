@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import Any, TypeVar
 
 from reactivex import Observable, abc, typing
-from reactivex.disposable import CompositeDisposable
+from reactivex.disposable import Disposable
 from reactivex.internal import curry_flip
 
 _T = TypeVar("_T")
@@ -97,102 +97,139 @@ def do_(observer: abc.ObserverBase[_T]) -> Callable[[Observable[_T]], Observable
     return do_action_(observer.on_next, observer.on_error, observer.on_completed)
 
 
-def do_after_next(
+@curry_flip
+def do_after_next_(
     source: Observable[_T], after_next: typing.OnNext[_T]
 ) -> Observable[_T]:
-    """Invokes an action with each element after it has been emitted downstream.
-    This can be helpful for debugging, logging, and other side effects.
+    """Invokes an action with each element after it has been emitted
+    downstream.
 
-    after_next -- Action to invoke on each element after it has been emitted
+    Examples:
+        >>> res = source.pipe(do_after_next(print))
+
+    Args:
+        source: Source observable.
+        after_next: Action to invoke with each element after it has
+            been emitted.
+
+    Returns:
+        The source sequence with the side-effecting behavior applied.
     """
 
     def subscribe(
         observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
         def on_next(value: _T) -> None:
+            observer.on_next(value)
             try:
-                observer.on_next(value)
                 after_next(value)
-            except Exception as e:
-                observer.on_error(e)
+            except Exception as error:
+                observer.on_error(error)
 
-        return source.subscribe(on_next, observer.on_error, observer.on_completed)
+        return source.subscribe(
+            on_next, observer.on_error, observer.on_completed, scheduler=scheduler
+        )
 
     return Observable(subscribe)
 
 
-def do_on_subscribe(
-    source: Observable[Any], on_subscribe: typing.Action
-) -> Observable[Any]:
-    """Invokes an action on subscription.
+@curry_flip
+def do_on_subscribe_(
+    source: Observable[_T], on_subscribe: typing.Action
+) -> Observable[_T]:
+    """Invokes an action on each subscription, before subscribing to the
+    source.
 
-    This can be helpful for debugging, logging, and other side effects
-    on the start of an operation.
+    Examples:
+        >>> res = source.pipe(do_on_subscribe(lambda: print("subscribed")))
 
     Args:
-        on_subscribe: Action to invoke on subscription
+        source: Source observable.
+        on_subscribe: Action to invoke on subscription.
+
+    Returns:
+        The source sequence with the side-effecting behavior applied.
     """
 
     def subscribe(
-        observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
+        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
         on_subscribe()
-        return source.subscribe(
-            observer.on_next,
-            observer.on_error,
-            observer.on_completed,
-            scheduler=scheduler,
-        )
+        return source.subscribe(observer, scheduler=scheduler)
 
     return Observable(subscribe)
 
 
-def do_on_dispose(
-    source: Observable[Any], on_dispose: typing.Action
-) -> Observable[Any]:
-    """Invokes an action on disposal.
+@curry_flip
+def do_on_dispose_(source: Observable[_T], on_dispose: typing.Action) -> Observable[_T]:
+    """Invokes an action when the subscription is disposed before the
+    source has terminated.
 
-     This can be helpful for debugging, logging, and other side effects
-     on the disposal of an operation.
+    Examples:
+        >>> res = source.pipe(do_on_dispose(lambda: print("disposed")))
 
     Args:
-        on_dispose: Action to invoke on disposal
+        source: Source observable.
+        on_dispose: Action to invoke on disposal.
+
+    Returns:
+        The source sequence with the side-effecting behavior applied.
     """
 
-    class OnDispose(abc.DisposableBase):
-        def dispose(self) -> None:
-            on_dispose()
-
     def subscribe(
-        observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
+        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        composite_disposable = CompositeDisposable()
-        composite_disposable.add(OnDispose())
+        terminated = False
+
+        # Termination disposes the subscription too, so it is recorded first.
+        def on_error(error: Exception) -> None:
+            nonlocal terminated
+            terminated = True
+            observer.on_error(error)
+
+        def on_completed() -> None:
+            nonlocal terminated
+            terminated = True
+            observer.on_completed()
+
         subscription = source.subscribe(
-            observer.on_next,
-            observer.on_error,
-            observer.on_completed,
-            scheduler=scheduler,
+            observer.on_next, on_error, on_completed, scheduler=scheduler
         )
-        composite_disposable.add(subscription)
-        return composite_disposable
+
+        def dispose() -> None:
+            try:
+                if not terminated:
+                    on_dispose()
+            finally:
+                subscription.dispose()
+
+        return Disposable(dispose)
 
     return Observable(subscribe)
 
 
-def do_on_terminate(
-    source: Observable[Any], on_terminate: typing.Action
-) -> Observable[Any]:
-    """Invokes an action on an on_complete() or on_error() event.
-     This can be helpful for debugging, logging, and other side effects
-     when completion or an error terminates an operation.
+@curry_flip
+def do_on_terminate_(
+    source: Observable[_T], on_terminate: typing.Action
+) -> Observable[_T]:
+    """Invokes an action when the source completes or fails, before the
+    notification is emitted downstream.
 
+    Examples:
+        >>> res = source.pipe(do_on_terminate(lambda: print("terminating")))
 
-    on_terminate -- Action to invoke when on_complete or throw is called
+    Args:
+        source: Source observable.
+        on_terminate: Action to invoke before the source's completion
+            or error is emitted. If it raises, its exception is emitted
+            instead.
+
+    Returns:
+        The source sequence with the side-effecting behavior applied.
     """
 
     def subscribe(
-        observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
+        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
         def on_completed() -> None:
             try:
@@ -202,48 +239,13 @@ def do_on_terminate(
             else:
                 observer.on_completed()
 
-        def on_error(exception: Exception) -> None:
+        def on_error(error: Exception) -> None:
             try:
                 on_terminate()
             except Exception as err:
                 observer.on_error(err)
             else:
-                observer.on_error(exception)
-
-        return source.subscribe(
-            observer.on_next, on_error, on_completed, scheduler=scheduler
-        )
-
-    return Observable(subscribe)
-
-
-def do_after_terminate(
-    source: Observable[Any], after_terminate: typing.Action
-) -> Observable[Any]:
-    """Invokes an action after an on_complete() or on_error() event.
-     This can be helpful for debugging, logging, and other side effects
-     when completion or an error terminates an operation
-
-
-    on_terminate -- Action to invoke after on_complete or throw is called
-    """
-
-    def subscribe(
-        observer: abc.ObserverBase[Any], scheduler: abc.SchedulerBase | None = None
-    ) -> abc.DisposableBase:
-        def on_completed() -> None:
-            observer.on_completed()
-            try:
-                after_terminate()
-            except Exception as err:
-                observer.on_error(err)
-
-        def on_error(exception: Exception) -> None:
-            observer.on_error(exception)
-            try:
-                after_terminate()
-            except Exception as err:
-                observer.on_error(err)
+                observer.on_error(error)
 
         return source.subscribe(
             observer.on_next, on_error, on_completed, scheduler=scheduler
@@ -253,71 +255,39 @@ def do_after_terminate(
 
 
 @curry_flip
-def do_finally(
-    source: Observable[_T],
-    finally_action: typing.Action,
+def do_after_terminate_(
+    source: Observable[_T], after_terminate: typing.Action
 ) -> Observable[_T]:
-    """Invokes an action after an on_complete(), on_error(), or disposal
-    event occurs.
-
-    This can be helpful for debugging, logging, and other side effects
-    when completion, an error, or disposal terminates an operation.
-
-    Note this operator will strive to execute the finally_action once,
-    and prevent any redudant calls
+    """Invokes an action when the source completes or fails, after the
+    notification has been emitted downstream.
 
     Examples:
-        >>> res = source.pipe(do_finally(lambda: print("done")))
-        >>> res = do_finally(lambda: print("done"))(source)
+        >>> res = source.pipe(do_after_terminate(lambda: print("terminated")))
 
     Args:
         source: Source observable.
-        finally_action: Action to invoke after on_complete, on_error,
-            or disposal is called
+        after_terminate: Action to invoke after the source's completion
+            or error has been emitted. The sequence is over by then, so
+            an exception it raises is not sent to the observer.
 
     Returns:
-        An observable sequence with the finally action applied.
+        The source sequence with the side-effecting behavior applied.
     """
 
-    class OnDispose(abc.DisposableBase):
-        def __init__(self, was_invoked: list[bool]) -> None:
-            self.was_invoked = was_invoked
-
-        def dispose(self) -> None:
-            if not self.was_invoked[0]:
-                finally_action()
-                self.was_invoked[0] = True
-
     def subscribe(
-        observer: abc.ObserverBase[_T],
-        scheduler: abc.SchedulerBase | None = None,
+        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
     ) -> abc.DisposableBase:
-        was_invoked = [False]
-
-        def run_finally() -> None:
-            try:
-                if not was_invoked[0]:
-                    finally_action()
-                    was_invoked[0] = True
-            except Exception as err:
-                observer.on_error(err)
-
         def on_completed() -> None:
             observer.on_completed()
-            run_finally()
+            after_terminate()
 
-        def on_error(exception: Exception) -> None:
-            observer.on_error(exception)
-            run_finally()
+        def on_error(error: Exception) -> None:
+            observer.on_error(error)
+            after_terminate()
 
-        composite_disposable = CompositeDisposable()
-        composite_disposable.add(OnDispose(was_invoked))
-        subscription = source.subscribe(
+        return source.subscribe(
             observer.on_next, on_error, on_completed, scheduler=scheduler
         )
-        composite_disposable.add(subscription)
-
-        return composite_disposable
 
     return Observable(subscribe)
 
@@ -325,10 +295,9 @@ def do_finally(
 __all__ = [
     "do_",
     "do_action_",
-    "do_after_next",
-    "do_after_terminate",
-    "do_finally",
-    "do_on_dispose",
-    "do_on_subscribe",
-    "do_on_terminate",
+    "do_after_next_",
+    "do_after_terminate_",
+    "do_on_dispose_",
+    "do_on_subscribe_",
+    "do_on_terminate_",
 ]

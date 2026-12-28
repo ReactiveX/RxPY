@@ -295,6 +295,16 @@ Utility Operators
      - Register an action to take upon a variety of Observable lifecycle events.
    * - :func:`do_action <reactivex.operators.do_action>`
      - Run actions for source notifications without changing them.
+   * - :func:`do_after_next <reactivex.operators.do_after_next>`
+     - Run an action after each item has been emitted.
+   * - :func:`do_after_terminate <reactivex.operators.do_after_terminate>`
+     - Run an action after completion or an error has been emitted.
+   * - :func:`do_on_dispose <reactivex.operators.do_on_dispose>`
+     - Run an action when the subscription is disposed before the source terminates.
+   * - :func:`do_on_subscribe <reactivex.operators.do_on_subscribe>`
+     - Run an action on each subscription.
+   * - :func:`do_on_terminate <reactivex.operators.do_on_terminate>`
+     - Run an action before completion or an error is emitted.
    * - :func:`finally_action <reactivex.operators.finally_action>`
      - Run an action when the subscription terminates or is disposed.
    * - :func:`materialize <reactivex.operators.materialize>`
