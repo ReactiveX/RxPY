@@ -1,7 +1,7 @@
 import io
 import threading
 import unittest
-from collections.abc import Generator, Iterator
+from collections.abc import Callable, Generator, Iterator
 from typing import NoReturn
 
 import reactivex
@@ -28,11 +28,37 @@ def _raise(ex: Exception) -> NoReturn:
     raise RxException(ex)
 
 
-def _numbers(log: list[str]) -> Generator[int, None, None]:
-    try:
-        yield from range(10)
-    finally:
-        log.append("closed")
+class _Numbers:
+    """An iterable that creates a new generator each time."""
+
+    def __init__(self, log: list[str]) -> None:
+        self.log = log
+        # Keeps the generators alive, so that only close() can end them early.
+        self.generators: list[Generator[int, None, None]] = []
+
+    def _generate(self) -> Generator[int, None, None]:
+        try:
+            yield from range(4)
+        finally:
+            self.log.append("closed")
+
+    def __iter__(self) -> Iterator[int]:
+        generator = self._generate()
+        self.generators.append(generator)
+        return generator
+
+
+def _fail_once_on(value: int) -> Callable[[int], int]:
+    failed = False
+
+    def mapper(x: int) -> int:
+        nonlocal failed
+        if x == value and not failed:
+            failed = True
+            raise ValueError(x)
+        return x
+
+    return mapper
 
 
 class TestFromIterable(unittest.TestCase):
@@ -110,48 +136,70 @@ class TestFromIterable(unittest.TestCase):
         assert len(errors) == 1
         assert isinstance(errors[0], RxException)
 
-    def test_generator_is_closed_when_disposed_early(self) -> None:
+    def test_created_generator_is_closed_when_disposed_early(self) -> None:
         log: list[str] = []
-        generator = _numbers(log)
-        reactivex.from_iterable(generator).pipe(ops.take(2)).subscribe(
+        reactivex.from_iterable(_Numbers(log)).pipe(ops.take(2)).subscribe(
             lambda x: log.append(str(x))
         )
         assert log == ["0", "1", "closed"]
-        assert next(generator, None) is None
 
-    def test_generator_is_closed_when_observer_throws(self) -> None:
+    def test_created_generator_is_closed_when_observer_throws(self) -> None:
         log: list[str] = []
-        generator = _numbers(log)
         with self.assertRaises(RxException):
-            reactivex.from_iterable(generator).subscribe(
+            reactivex.from_iterable(_Numbers(log)).subscribe(
                 lambda x: _raise(Exception("ex"))
             )
         assert log == ["closed"]
 
-    def test_generator_is_closed_when_disposed_from_another_thread(self) -> None:
+    def test_created_generator_restarts_on_retry(self) -> None:
+        log: list[str] = []
+        reactivex.from_iterable(_Numbers(log)).pipe(
+            ops.map(_fail_once_on(2)), ops.retry(2)
+        ).subscribe(lambda x: log.append(str(x)))
+        assert log == ["0", "1", "closed", "0", "1", "2", "3", "closed"]
+
+    def test_created_generator_is_closed_when_disposed_from_another_thread(
+        self,
+    ) -> None:
         running = threading.Event()
         disposed_ = threading.Event()
         closed = threading.Event()
 
-        def generate() -> Iterator[int]:
-            try:
-                yield 0
-                running.set()
-                # Dispose while the generator runs, when it cannot be closed.
-                disposed_.wait(5)
-                yield 1
-            finally:
-                closed.set()
+        class Blocking:
+            def __iter__(self) -> Iterator[int]:
+                try:
+                    yield 0
+                    running.set()
+                    # Dispose while the generator runs, when it cannot be closed.
+                    disposed_.wait(5)
+                    yield 1
+                finally:
+                    closed.set()
 
-        generator = generate()
         subscription = reactivex.from_iterable(
-            generator, NewThreadScheduler()
+            Blocking(), NewThreadScheduler()
         ).subscribe()
         assert running.wait(5)
         subscription.dispose()
         assert not closed.is_set()
         disposed_.set()
         assert closed.wait(5)
+
+    def test_generator_passed_in_is_not_closed(self) -> None:
+        log: list[str] = []
+        generator = iter(_Numbers(log))
+        reactivex.from_iterable(generator).pipe(ops.take(2)).subscribe(
+            lambda x: log.append(str(x))
+        )
+        assert log == ["0", "1"]
+        assert next(generator) == 2
+
+    def test_generator_passed_in_continues_on_retry(self) -> None:
+        received: list[int] = []
+        reactivex.from_iterable(iter(_Numbers([]))).pipe(
+            ops.map(_fail_once_on(2)), ops.retry(2)
+        ).subscribe(received.append)
+        assert received == [0, 1, 3]
 
     def test_other_iterators_are_not_closed(self) -> None:
         file = io.StringIO("a\nb\nc\n")
