@@ -1,5 +1,5 @@
 ---
-last_commit_released: a01cd388b4892c2f5a2502f5415d97053d9f18eb
+last_commit_released: 8205d2fe33f1eaa859ad0ce6c4808653ba86e7aa
 name: reactivex
 updaters:
   - command: ./scripts/shipit_bump_version.sh {version}
@@ -14,6 +14,28 @@ conventional-commit messages.
 
 PyPI uses PEP 440 (`5.0.0rc1`), while ShipIt records SemVer (`5.0.0-rc.1`) in
 this file; the release script normalizes between them.
+
+## 6.2.0 - 2026-12-28
+
+### 🚀 Features
+
+* *(operators)* Add do_* operators for lifecycle side effects (#934) ([3ae14571](https://github.com/ReactiveX/RxPY/commit/3ae14571988c9268b16d4ece491d1b83799126ba))
+
+### 🐞 Bug Fixes
+
+* Create a fresh for_in iterator for each subscription (#929) ([30376780](https://github.com/ReactiveX/RxPY/commit/3037678019cb332a9155532b893ea7a4e6f29cde))
+* *(observable)* Cancel pending on_error_resume_next subscriptions (#924) ([72ad9406](https://github.com/ReactiveX/RxPY/commit/72ad9406ad81ae76d6942d2af34e6d266e077d10))
+* *(observable)* Return the last element for index -1 (#936) ([08604c2e](https://github.com/ReactiveX/RxPY/commit/08604c2ec8c90cf44486e0670f700809b06eb4ca))
+* *(observable)* Close generators created by from_iterable when the subscription ends (#935) ([697b1f1a](https://github.com/ReactiveX/RxPY/commit/697b1f1aecf84e006a0ec89303e80b5e5858cd44))
+* *(operators)* Keep values sent while a boundary closes a buffer (#922) ([5eb4f0fa](https://github.com/ReactiveX/RxPY/commit/5eb4f0fac3ca024f262ca88af2fba909df609c7c))
+* *(operators)* Let interrupts stop window and buffer delivery (#927) ([e690a44a](https://github.com/ReactiveX/RxPY/commit/e690a44ae9e71070012c44749875144a8c450325))
+* *(operators)* Keep values sent while window_when or window_with_time_or_count closes (#928) ([e83a2e4f](https://github.com/ReactiveX/RxPY/commit/e83a2e4ff44474cb7f73545337109a49e6fae670))
+* *(operators)* Restart indexes for each map_indexed subscription (#925) ([fa9c5ec8](https://github.com/ReactiveX/RxPY/commit/fa9c5ec80a1519c2f4d97ffd9f6afe7dabad39b9))
+* *(operators)* Complete sample when a finite sampler finishes first (#923) ([cd360e27](https://github.com/ReactiveX/RxPY/commit/cd360e27b888220ebde33ff46d3d77d0ff8b5959))
+* *(operators)* Recheck the while_do condition on each subscription (#937) ([d1e0392f](https://github.com/ReactiveX/RxPY/commit/d1e0392f48e31c961c6b00909820b643a5eddbe8))
+* *(scheduler)* Recover virtual time after an action raises (#919) ([dd4ab82e](https://github.com/ReactiveX/RxPY/commit/dd4ab82e82beab4ad1771827f9f4fbadb071dc46))
+
+<strong><small>[View changes on Github](https://github.com/ReactiveX/RxPY/compare/a01cd388b4892c2f5a2502f5415d97053d9f18eb..8205d2fe33f1eaa859ad0ce6c4808653ba86e7aa)</small></strong>
 
 ## 6.1.2 - 2026-12-11
 

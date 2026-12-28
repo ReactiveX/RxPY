@@ -649,7 +649,7 @@ wheels = [
 
 [[package]]
 name = "reactivex"
-version = "6.1.2"
+version = "6.2.0"
 source = { editable = "." }
 default-groups = ["build", "test"]
 dependencies = [
