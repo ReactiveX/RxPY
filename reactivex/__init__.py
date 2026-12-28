@@ -583,6 +583,22 @@ def from_iterable(
         [   from_iterable(1,2,3)    ]
         ---1--2--3--|
 
+    Each subscription iterates over the iterable anew. If its ``__iter__``
+    is a generator function, the generator is closed when the subscription
+    ends, also when it is disposed early, so that its cleanup code runs.
+
+    A generator object passed in directly is not closed, since it belongs to
+    the caller. It is its own iterator, so a new subscription continues where
+    the previous one stopped.
+
+    To clean up resources and support resubscription, pass an iterable that
+    creates a new generator each time:
+
+        >>> class Lines:
+        ...     def __iter__(self):
+        ...         with open("data.txt") as file:
+        ...             yield from file
+        >>> res = reactivex.from_iterable(Lines())
 
     Example:
         >>> reactivex.from_iterable([1,2,3])
