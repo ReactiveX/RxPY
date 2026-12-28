@@ -433,37 +433,12 @@ class UtilityMixin(Generic[_T]):
 
         return self._as_observable().pipe(ops.do_after_terminate(after_terminate))
 
-    def do_finally(self, on_finally: typing.Action) -> Observable[_T]:
-        """Invokes an action once per subscription, after the source completes
-        or fails, or when the subscription is disposed.
-
-        Examples:
-            Fluent style:
-            >>> result = source.do_finally(lambda: print("done"))
-
-            Equivalent pipe style:
-            >>> from reactivex import operators as ops
-            >>> result = source.pipe(ops.do_finally(lambda: print("done")))
-
-        Args:
-            on_finally: Action to invoke after termination or disposal.
-
-        Returns:
-            The source sequence with the side-effecting behavior applied.
-
-        See Also:
-            - :func:`do_finally <reactivex.operators.do_finally>`
-        """
-        from reactivex import operators as ops
-
-        return self._as_observable().pipe(ops.do_finally(on_finally))
-
     def do_on_dispose(self, on_dispose: typing.Action) -> Observable[_T]:
         """Invokes an action when the subscription is disposed before the
         source has terminated.
 
         The action does not run when the source completes or fails. Use
-        :meth:`do_finally` to cover those cases too.
+        :meth:`finally_action` to cover those cases too.
 
         Examples:
             Fluent style:
@@ -600,10 +575,11 @@ class UtilityMixin(Generic[_T]):
         return self._as_observable().pipe(ops.while_do(condition))
 
     def finally_action(self, action: typing.Action) -> Observable[_T]:
-        """Invoke action after termination.
+        """Invoke action after termination or disposal.
 
         Invokes a specified action after the source observable sequence
-        terminates gracefully or exceptionally.
+        terminates gracefully or exceptionally, or when the subscription is
+        disposed. The action runs once per subscription.
 
         Examples:
             Fluent style:
@@ -614,7 +590,8 @@ class UtilityMixin(Generic[_T]):
             >>> result = source.pipe(ops.finally_action(lambda: print("Cleanup")))
 
         Args:
-            action: Action to invoke after the source terminates.
+            action: Action to invoke after the source terminates or the
+                subscription is disposed.
 
         Returns:
             Source sequence with the action-invoking termination behavior

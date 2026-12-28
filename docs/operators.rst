@@ -299,8 +299,6 @@ Utility Operators
      - Run an action after each item has been emitted.
    * - :func:`do_after_terminate <reactivex.operators.do_after_terminate>`
      - Run an action after completion or an error has been emitted.
-   * - :func:`do_finally <reactivex.operators.do_finally>`
-     - Run an action once, after termination or disposal.
    * - :func:`do_on_dispose <reactivex.operators.do_on_dispose>`
      - Run an action when the subscription is disposed before the source terminates.
    * - :func:`do_on_subscribe <reactivex.operators.do_on_subscribe>`

@@ -74,7 +74,6 @@ def test_do_after_next_leaves_observer_errors_alone() -> None:
     [
         ops.do_after_next(lambda _: None),
         ops.do_after_terminate(lambda: None),
-        ops.do_finally(lambda: None),
         ops.do_on_dispose(lambda: None),
         ops.do_on_subscribe(lambda: None),
         ops.do_on_terminate(lambda: None),
@@ -120,7 +119,6 @@ def test_do_on_subscribe_action_error_is_emitted() -> None:
     [
         (ops.do_on_terminate, ["action", "end"]),
         (ops.do_after_terminate, ["end", "action"]),
-        (ops.do_finally, ["end", "action"]),
         (ops.do_on_dispose, ["end"]),
     ],
 )
@@ -143,7 +141,6 @@ def test_order_on_termination(
     [
         (ops.do_on_terminate, []),
         (ops.do_after_terminate, []),
-        (ops.do_finally, ["action"]),
         (ops.do_on_dispose, ["action"]),
     ],
 )
@@ -173,8 +170,7 @@ def test_do_on_terminate_action_error_replaces_the_notification(
     assert log == [ActionError]
 
 
-@pytest.mark.parametrize("operator", [ops.do_after_terminate, ops.do_finally])
-def test_action_error_after_termination_is_raised(operator: ActionOperator) -> None:
+def test_do_after_terminate_action_error_is_raised() -> None:
     log: list[Any] = []
     calls: list[Any] = []
 
@@ -183,17 +179,14 @@ def test_action_error_after_termination_is_raised(operator: ActionOperator) -> N
         raise ActionError
 
     source: Subject[int] = Subject()
-    record(source.pipe(operator(action)), log)
+    record(source.pipe(ops.do_after_terminate(action)), log)
     with pytest.raises(ActionError):
         source.on_completed()
     assert log == ["completed"]
     assert calls == ["action"]
 
 
-@pytest.mark.parametrize("operator", [ops.do_finally, ops.do_on_dispose])
-def test_action_error_on_disposal_still_disposes_the_source(
-    operator: ActionOperator,
-) -> None:
+def test_do_on_dispose_action_error_still_disposes_the_source() -> None:
     disposed: list[bool] = []
 
     def subscribe_(
@@ -201,7 +194,7 @@ def test_action_error_on_disposal_still_disposes_the_source(
     ) -> abc.DisposableBase:
         return Disposable(lambda: disposed.append(True))
 
-    subscription = Observable(subscribe_).pipe(operator(fail)).subscribe()
+    subscription = Observable(subscribe_).pipe(ops.do_on_dispose(fail)).subscribe()
     with pytest.raises(ActionError):
         subscription.dispose()
     assert disposed == [True]
@@ -215,9 +208,14 @@ def test_fluent_methods_match_the_operators() -> None:
         .do_after_next(lambda x: log.append(f"after {x}"))
         .do_on_terminate(lambda: log.append("on terminate"))
         .do_after_terminate(lambda: log.append("after terminate"))
-        .do_finally(lambda: log.append("finally"))
         .do_on_dispose(lambda: log.append("dispose"))
     )
     record(source, log)
-    assert log[:5] == ["subscribe", 1, "after 1", "on terminate", "completed"]
-    assert sorted(log[5:]) == ["after terminate", "finally"]
+    assert log == [
+        "subscribe",
+        1,
+        "after 1",
+        "on terminate",
+        "completed",
+        "after terminate",
+    ]

@@ -1067,35 +1067,6 @@ def do_after_terminate(
     return do_after_terminate_(after_terminate)
 
 
-def do_finally(
-    on_finally: typing.Action,
-) -> Callable[[Observable[_T]], Observable[_T]]:
-    """Invokes an action once per subscription, after the source completes
-    or fails, or when the subscription is disposed.
-
-    .. marble::
-        :alt: do_finally
-
-        ----1---2---3---4---|
-        [    do_finally(foo)    ]
-        ----1---2---3---4---|
-
-    Example:
-        >>> res = source.pipe(do_finally(lambda: print("done")))
-
-    Args:
-        on_finally: Action to invoke after termination or disposal.
-
-    Returns:
-        An operator function that takes the source observable and
-        returns the source sequence with the side-effecting behavior
-        applied.
-    """
-    from ._do import do_finally_
-
-    return do_finally_(on_finally)
-
-
 def do_on_dispose(
     on_dispose: typing.Action,
 ) -> Callable[[Observable[_T]], Observable[_T]]:
@@ -1103,7 +1074,7 @@ def do_on_dispose(
     source has terminated.
 
     The action does not run when the source completes or fails. Use
-    :func:`do_finally` to cover those cases too.
+    :func:`finally_action` to cover those cases too.
 
     .. marble::
         :alt: do_on_dispose
@@ -1380,7 +1351,11 @@ def filter_indexed(
 
 def finally_action(action: typing.Action) -> Callable[[Observable[_T]], Observable[_T]]:
     """Invokes a specified action after the source observable sequence
-    terminates gracefully or exceptionally.
+    terminates gracefully or exceptionally, or when the subscription is
+    disposed.
+
+    The action runs once per subscription. This is the counterpart of
+    ``doFinally`` in RxJava.
 
     .. marble::
         :alt: finally_action
@@ -1395,7 +1370,7 @@ def finally_action(action: typing.Action) -> Callable[[Observable[_T]], Observab
 
     Args:
         action: Action to invoke after the source observable sequence
-            terminates.
+            terminates or the subscription is disposed.
 
     Returns:
         An operator function that takes an observable source and
@@ -4760,7 +4735,6 @@ __all__ = [
     "do_action",
     "do_after_next",
     "do_after_terminate",
-    "do_finally",
     "do_on_dispose",
     "do_on_subscribe",
     "do_on_terminate",

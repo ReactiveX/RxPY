@@ -292,65 +292,11 @@ def do_after_terminate_(
     return Observable(subscribe)
 
 
-@curry_flip
-def do_finally_(source: Observable[_T], on_finally: typing.Action) -> Observable[_T]:
-    """Invokes an action once per subscription, after the source completes
-    or fails, or when the subscription is disposed.
-
-    Examples:
-        >>> res = source.pipe(do_finally(lambda: print("done")))
-
-    Args:
-        source: Source observable.
-        on_finally: Action to invoke after termination or disposal.
-
-    Returns:
-        The source sequence with the side-effecting behavior applied.
-    """
-
-    def subscribe(
-        observer: abc.ObserverBase[_T], scheduler: abc.SchedulerBase | None = None
-    ) -> abc.DisposableBase:
-        # A Disposable runs its action at most once, also across threads.
-        finalizer = Disposable(on_finally)
-
-        def on_completed() -> None:
-            try:
-                observer.on_completed()
-            finally:
-                finalizer.dispose()
-
-        def on_error(error: Exception) -> None:
-            try:
-                observer.on_error(error)
-            finally:
-                finalizer.dispose()
-
-        try:
-            subscription = source.subscribe(
-                observer.on_next, on_error, on_completed, scheduler=scheduler
-            )
-        except Exception:
-            finalizer.dispose()
-            raise
-
-        def dispose() -> None:
-            try:
-                subscription.dispose()
-            finally:
-                finalizer.dispose()
-
-        return Disposable(dispose)
-
-    return Observable(subscribe)
-
-
 __all__ = [
     "do_",
     "do_action_",
     "do_after_next_",
     "do_after_terminate_",
-    "do_finally_",
     "do_on_dispose_",
     "do_on_subscribe_",
     "do_on_terminate_",
