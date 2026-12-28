@@ -369,9 +369,10 @@ class Observable(
             >>> result = source[1:10]
             >>> result = source[1:-2]
             >>> result = source[1:-1:2]
+            >>> result = source[-1]
 
         Args:
-            key: Slice object
+            key: Slice object, or the index of a single element
 
         Returns:
             Sliced observable sequence.
@@ -383,7 +384,8 @@ class Observable(
         if isinstance(key, slice):
             start, stop, step = key.start, key.stop, key.step
         else:
-            start, stop, step = key, key + 1, 1
+            # The last element has no stop index: 0 is the start of the source.
+            start, stop, step = key, key + 1 or None, 1
 
         from ..operators._slice import slice_
 
