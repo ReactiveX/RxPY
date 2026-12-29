@@ -1,8 +1,9 @@
 import unittest
 from typing import Any
 
-from reactivex import Observable
+from reactivex import Observable, abc
 from reactivex import operators as ops
+from reactivex.disposable import Disposable
 from reactivex.notification import OnCompleted, OnError, OnNext
 from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
@@ -35,6 +36,39 @@ class TestFirst(unittest.TestCase):
                 source.on_next(1)
                 assert results == [1]
                 assert completed == [True]
+
+    def test_first_subscription_failure(self) -> None:
+        error = ValueError("setup")
+        errors: list[Exception] = []
+
+        def subscribe(
+            observer: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None
+        ) -> Disposable:
+            raise error
+
+        Observable[int](subscribe).pipe(ops.first()).subscribe(on_error=errors.append)
+        assert errors == [error]
+
+    def test_first_observer_failure_during_subscription(self) -> None:
+        error = ValueError("callback")
+        errors: list[Exception] = []
+
+        def subscribe(
+            observer: abc.ObserverBase[int], scheduler: abc.SchedulerBase | None
+        ) -> Disposable:
+            observer.on_next(1)
+            return Disposable()
+
+        def receive(value: int) -> None:
+            raise error
+
+        with self.assertRaises(ValueError) as raised:
+            Observable[int](subscribe).pipe(ops.first()).subscribe(
+                receive, errors.append
+            )
+
+        assert raised.exception is error
+        assert errors == []
 
     def test_first_async_empty(self) -> None:
         scheduler = TestScheduler()

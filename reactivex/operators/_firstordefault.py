@@ -4,6 +4,7 @@ from typing import TypeVar, cast
 from reactivex import Observable, abc, compose
 from reactivex import operators as ops
 from reactivex.internal.exceptions import SequenceContainsNoElementsError
+from reactivex.observer import AutoDetachObserver
 from reactivex.typing import Predicate
 
 _T = TypeVar("_T")
@@ -25,18 +26,29 @@ def first_or_default_async_(
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
             found = False
+            callback_failed = False
 
             def on_next(x: _T) -> None:
-                nonlocal found
+                nonlocal found, callback_failed
                 if found:
                     return
 
                 # The subscriber may synchronously notify the source again.
                 found = True
-                observer.on_next(x)
-                observer.on_completed()
+                try:
+                    observer.on_next(x)
+                    observer.on_completed()
+                except Exception:
+                    # Both subscribe layers can mistake a callback failure for a
+                    # setup error. Stop the downstream observer before unwinding.
+                    callback_failed = True
+                    if isinstance(observer, AutoDetachObserver):
+                        observer.dispose()
+                    raise
 
             def on_error(error: Exception) -> None:
+                if callback_failed:
+                    raise error
                 if not found:
                     observer.on_error(error)
 
