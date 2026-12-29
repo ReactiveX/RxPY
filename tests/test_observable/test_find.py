@@ -1,8 +1,11 @@
 import unittest
 from typing import Any, NoReturn
 
+import pytest
+
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -93,3 +96,40 @@ class TestFind(unittest.TestCase):
         res = scheduler.start(create)
 
         assert res.messages == [on_error(210, ex)]
+
+
+@pytest.mark.parametrize("yield_index", [False, True])
+@pytest.mark.parametrize("notification", ["next", "completed", "error"])
+def test_find_ignores_reentrant_notifications_after_match(
+    yield_index: bool, notification: str
+) -> None:
+    source = Subject[int]()
+    predicate_calls: list[tuple[int, int]] = []
+    events: list[tuple[str, int | Exception | None]] = []
+
+    def predicate(value: int, index: int, _: Observable[int]) -> bool:
+        predicate_calls.append((value, index))
+        return value > 0
+
+    def on_result(value: int | None) -> None:
+        events.append(("next", value))
+        if len(events) != 1:
+            return
+        if notification == "next":
+            source.on_next(20)
+        elif notification == "completed":
+            source.on_completed()
+        else:
+            source.on_error(ValueError("reentrant error"))
+
+    operator = ops.find_index if yield_index else ops.find
+    source.pipe(operator(predicate)).subscribe(
+        on_result,
+        lambda error: events.append(("error", error)),
+        lambda: events.append(("completed", None)),
+    )
+    source.on_next(0)
+    source.on_next(10)
+
+    assert events == [("next", 1 if yield_index else 10), ("completed", None)]
+    assert predicate_calls == [(0, 0), (10, 1)]
