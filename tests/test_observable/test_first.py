@@ -3,6 +3,8 @@ from typing import Any
 
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.notification import OnCompleted, OnError, OnNext
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -15,6 +17,25 @@ created = ReactiveTest.created
 
 
 class TestFirst(unittest.TestCase):
+    def test_first_reentrant_notifications(self) -> None:
+        for notification in (OnNext(2), OnCompleted[int](), OnError[int](ValueError())):
+            with self.subTest(notification=notification):
+                source: Subject[int] = Subject()
+                results: list[int] = []
+                completed: list[bool] = []
+
+                def receive(value: int) -> None:
+                    results.append(value)
+                    if value == 1:
+                        notification.accept(source)
+
+                source.pipe(ops.first()).subscribe(
+                    receive, on_completed=lambda: completed.append(True)
+                )
+                source.on_next(1)
+                assert results == [1]
+                assert completed == [True]
+
     def test_first_async_empty(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(on_next(150, 1), on_completed(250))
