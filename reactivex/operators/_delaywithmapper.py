@@ -106,8 +106,12 @@ def delay_with_mapper_(
             if not sub_delay:
                 start()
             else:
-                subscription.disposable = sub_delay.subscribe(
-                    lambda _: start(), observer.on_error, start, scheduler=scheduler
+                # The delay can open synchronously. Reserve its slot before
+                # subscribing so its return value cannot replace the source.
+                gate = SingleAssignmentDisposable()
+                subscription.disposable = gate
+                gate.disposable = sub_delay.pipe(ops.take(1)).subscribe(
+                    on_error=observer.on_error, on_completed=start, scheduler=scheduler
                 )
 
             return CompositeDisposable(subscription, delays)

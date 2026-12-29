@@ -229,6 +229,20 @@ class TestDelayWithMapper(unittest.TestCase):
 
         assert captured["scheduler"] is expected
 
+    def test_synchronous_subscription_delay_starts_source_once(self) -> None:
+        from reactivex import empty, from_iterable
+
+        scheduler = TestScheduler()
+        source = scheduler.create_hot_observable(on_next(210, 42), on_completed(220))
+        gate = from_iterable([True], scheduler=ImmediateScheduler())
+
+        result = scheduler.start(
+            lambda: source.pipe(ops.delay_with_mapper(gate, lambda _: empty()))
+        )
+
+        assert source.subscriptions == [subscribe(200, 220)]
+        assert result.messages == [on_next(210, 42), on_completed(220)]
+
     def test_delay_with_mapper_synchronous_value_and_completion(self) -> None:
         self.check_synchronous_duration([0])
 
