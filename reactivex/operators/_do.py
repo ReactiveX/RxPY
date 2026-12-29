@@ -15,7 +15,7 @@ def _tap(
 ) -> Callable[..., None]:
     """Run ``action`` before ``forward``; failures are reported to the observer
     (and the notification is still forwarded)."""
-    if not action:
+    if action is None:
         return forward
 
     def tapped(*args: Any) -> None:

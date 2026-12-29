@@ -15,6 +15,23 @@ created = ReactiveTest.created
 
 
 class TestDo(unittest.TestCase):
+    def test_do_action_accepts_falsey_callable(self) -> None:
+        class Sink(list[int]):
+            def __call__(self, value: int) -> None:
+                self.append(value)
+
+        sink = Sink()
+        downstream: list[int] = []
+        without_action: list[int] = []
+        source = reactivex.of(1, 2)
+
+        source.pipe(_.do_action(on_next=sink)).subscribe(downstream.append)
+        source.pipe(_.do_action(on_next=None)).subscribe(without_action.append)
+
+        self.assertEqual(downstream, [1, 2])
+        self.assertEqual(without_action, [1, 2])
+        self.assertEqual(sink, [1, 2])
+
     def test_do_should_see_all_values(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
