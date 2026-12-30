@@ -40,6 +40,19 @@ def test_slice_matches_list_bounds(
     assert completed == [True]
 
 
+@pytest.mark.parametrize("syntax", ["pipe", "fluent", "subscript"])
+@pytest.mark.parametrize("start, stop", [(0, None), (-5, 8)])
+def test_slice_rejects_zero_step(syntax: str, start: int, stop: int | None) -> None:
+    source = reactivex.from_iterable(range(10))
+    with pytest.raises(ValueError, match="slice step cannot be zero"):
+        if syntax == "pipe":
+            source.pipe(ops.slice(start, stop, 0))
+        elif syntax == "fluent":
+            source.slice(start, stop, 0)
+        else:
+            source[start:stop:0]
+
+
 def test_slice_mixed_bounds_waits_for_source_end() -> None:
     scheduler = TestScheduler()
     source = scheduler.create_hot_observable(
