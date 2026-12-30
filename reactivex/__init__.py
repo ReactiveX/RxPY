@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import AsyncIterable, Callable, Iterable, Mapping
 from typing import (
     Any,
     TypeVar,
@@ -525,6 +525,38 @@ def from_callable(
     from .observable.returnvalue import from_callable_
 
     return from_callable_(supplier, scheduler)
+
+
+def from_aiter(
+    iterable: AsyncIterable[_T], scheduler: abc.SchedulerBase | None = None
+) -> Observable[_T]:
+    """Emit the values of an async iterable on an asyncio event loop.
+
+    Pass an AsyncIOScheduler here or when subscribing. The scheduler passed
+    here takes precedence. Each subscription requests an iterator, so use a
+    fresh async generator for each independent traversal.
+
+    Disposing cancels a pending read. An async generator created by
+    ``__aiter__`` is closed on early exit. A generator passed directly is
+    not explicitly closed, but cancelling a pending read may still end it.
+
+    Example:
+        >>> import asyncio
+        >>> import reactivex as rx
+        >>> from reactivex import operators as ops
+        >>> from reactivex.scheduler.eventloop import AsyncIOScheduler
+        >>> async def values():
+        ...     yield 1
+        ...     yield 2
+        >>> async def main():
+        ...     scheduler = AsyncIOScheduler(asyncio.get_running_loop())
+        ...     return await rx.from_aiter(values(), scheduler).pipe(ops.to_list())
+        >>> asyncio.run(main())
+        [1, 2]
+    """
+    from .observable.fromaiter import from_aiter_
+
+    return from_aiter_(iterable, scheduler)
 
 
 def from_callback(
@@ -1430,6 +1462,7 @@ __all__ = [
     "defer",
     "empty",
     "fork_join",
+    "from_aiter",
     "from_callable",
     "from_callback",
     "from_future",
