@@ -1,3 +1,4 @@
+from collections import deque
 from collections.abc import Callable, Iterable
 from typing import Any, TypeVar
 
@@ -19,7 +20,7 @@ class _SequenceSide:
     ) -> None:
         self.observer = observer
         self.compare = compare
-        self.queue: list[Any] = []
+        self.queue: deque[Any] = deque()
         self.done = False
         self.other: _SequenceSide
 
@@ -29,7 +30,7 @@ class _SequenceSide:
 
     def on_next(self, x: Any) -> None:
         if self.other.queue:
-            v = self.other.queue.pop(0)
+            v = self.other.queue.popleft()
             try:
                 equal = self.compare(x, v)
             except Exception as e:
