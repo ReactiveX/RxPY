@@ -55,6 +55,9 @@ def slice_(
     _stop: int = maxsize if stop is None else stop
     _step: int = 1 if step is None else step
 
+    if _step == 0:
+        raise ValueError("slice step cannot be zero")
+
     if _step < 0:
         # Reversing events is not supported
         raise TypeError("Negative step not supported.")
