@@ -1,3 +1,4 @@
+from threading import current_thread
 from typing import Any, TypeVar
 
 from reactivex import Observable, abc
@@ -49,9 +50,21 @@ def subscribe_on_(
         d.disposable = m
 
         def action(scheduler: abc.SchedulerBase, state: Any | None = None) -> None:
-            d.disposable = ScheduledDisposable(
-                scheduler, source.subscribe(observer, scheduler=scheduler)
+            subscription = SingleAssignmentDisposable()
+            thread = current_thread()
+
+            def on_next(value: _T) -> None:
+                observer.on_next(value)
+
+                # A source that emits all its values in one action, such as
+                # from_iterable, blocks the thread that the disposal waits for.
+                if d.is_disposed and current_thread() is thread:
+                    subscription.dispose()
+
+            subscription.disposable = source.subscribe(
+                on_next, observer.on_error, observer.on_completed, scheduler=scheduler
             )
+            d.disposable = ScheduledDisposable(scheduler, subscription)
 
         m.disposable = scheduler.schedule(action)
         return d
