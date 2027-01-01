@@ -4,6 +4,7 @@ from typing import NoReturn
 
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -565,3 +566,28 @@ class TestSequenceEqual(unittest.TestCase):
 
         assert res.messages == [on_error(310, ex)]
         assert xs.subscriptions == [subscribe(200, 310)]
+
+
+def _compare_backlog(left_first: bool) -> list[bool]:
+    left: Subject[int] = Subject()
+    right: Subject[int] = Subject()
+    events: list[bool] = []
+    left.pipe(ops.sequence_equal(right, lambda a, b: a + 1 == b)).subscribe(
+        events.append
+    )
+    sides = [(left, 0), (right, 1)]
+    if not left_first:
+        sides.reverse()
+    for source, offset in sides:
+        for value in range(1024):
+            source.on_next(value + offset)
+        source.on_completed()
+    return events
+
+
+def test_boundary_fifo_left_first() -> None:
+    assert _compare_backlog(True) == [True]
+
+
+def test_boundary_fifo_right_first() -> None:
+    assert _compare_backlog(False) == [True]
