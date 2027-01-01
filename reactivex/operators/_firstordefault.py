@@ -4,33 +4,69 @@ from typing import TypeVar, cast
 from reactivex import Observable, abc, compose
 from reactivex import operators as ops
 from reactivex.internal.exceptions import SequenceContainsNoElementsError
+from reactivex.observer import AutoDetachObserver
 from reactivex.typing import Predicate
 
 _T = TypeVar("_T")
 
 
+def _subscribe_first(
+    source: Observable[_T],
+    observer: abc.ObserverBase[_T],
+    scheduler: abc.SchedulerBase | None,
+    on_empty: Callable[[abc.ObserverBase[_T]], None],
+) -> abc.DisposableBase:
+    found = False
+    callback_failed = False
+
+    def on_next(x: _T) -> None:
+        nonlocal found, callback_failed
+        if found:
+            return
+
+        # The subscriber may synchronously notify the source again.
+        found = True
+        try:
+            observer.on_next(x)
+            observer.on_completed()
+        except Exception:
+            # Both subscribe layers can mistake a callback failure for a
+            # setup error. Stop the downstream observer before unwinding.
+            callback_failed = True
+            if isinstance(observer, AutoDetachObserver):
+                observer.dispose()
+            raise
+
+    def on_error(error: Exception) -> None:
+        if callback_failed:
+            raise error
+        if not found:
+            observer.on_error(error)
+
+    def on_completed() -> None:
+        if found:
+            return
+        on_empty(observer)
+
+    return source.subscribe(on_next, on_error, on_completed, scheduler=scheduler)
+
+
 def first_or_default_async_(
     has_default: bool = False, default_value: _T | None = None
 ) -> Callable[[Observable[_T]], Observable[_T]]:
+    def on_empty(observer: abc.ObserverBase[_T]) -> None:
+        if not has_default:
+            observer.on_error(SequenceContainsNoElementsError())
+        else:
+            observer.on_next(cast(_T, default_value))
+            observer.on_completed()
+
     def first_or_default_async(source: Observable[_T]) -> Observable[_T]:
         def subscribe(
             observer: abc.ObserverBase[_T],
             scheduler: abc.SchedulerBase | None = None,
         ) -> abc.DisposableBase:
-            def on_next(x: _T) -> None:
-                observer.on_next(x)
-                observer.on_completed()
-
-            def on_completed() -> None:
-                if not has_default:
-                    observer.on_error(SequenceContainsNoElementsError())
-                else:
-                    observer.on_next(cast(_T, default_value))
-                    observer.on_completed()
-
-            return source.subscribe(
-                on_next, observer.on_error, on_completed, scheduler=scheduler
-            )
+            return _subscribe_first(source, observer, scheduler, on_empty)
 
         return Observable(subscribe)
 
