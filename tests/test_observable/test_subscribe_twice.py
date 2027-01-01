@@ -316,6 +316,7 @@ NOT_TESTED = {
     "to_future": "returns a future",
     "compose": "returns a function",
     "pipe": "returns whatever the last function returns",
+    "from_aiter": "needs an asyncio loop, covered by test_fromaiter.py",
     "from_future": "the future runs once",
     "hot": "emits at fixed times, whoever is subscribed",
     "never": "emits nothing to compare",
