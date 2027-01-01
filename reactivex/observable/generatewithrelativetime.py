@@ -103,7 +103,7 @@ class _Generator(Generic[_TState]):
             return
 
         if self.has_result:
-            assert self.time
+            assert self.time is not None
             self.mad.disposable = scheduler.schedule_relative(self.time, self.action)
         else:
             self.observer.on_completed()
