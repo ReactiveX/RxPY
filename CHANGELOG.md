@@ -1,5 +1,5 @@
 ---
-last_commit_released: 8205d2fe33f1eaa859ad0ce6c4808653ba86e7aa
+last_commit_released: 17085c488c7f768b746c8d0cabc1e47fa9fbabf8
 name: reactivex
 updaters:
   - command: ./scripts/shipit_bump_version.sh {version}
@@ -14,6 +14,22 @@ conventional-commit messages.
 
 PyPI uses PEP 440 (`5.0.0rc1`), while ShipIt records SemVer (`5.0.0-rc.1`) in
 this file; the release script normalizes between them.
+
+## 6.3.0 - 2027-01-01
+
+### 🐞 Bug Fixes
+
+* *(observable)* Accept a zero delay in generate_with_relative_time (#947) ([c9da80d7](https://github.com/ReactiveX/RxPY/commit/c9da80d7dee6541e6a288eb75dc7c19beec54fe7))
+* *(operators)* Keep the source active after a synchronous subscription delay (#939) ([c56a6ad2](https://github.com/ReactiveX/RxPY/commit/c56a6ad2681a1ac8bdadb94743c6f129295ad2c7))
+* *(operators)* Stop the source on dispose with subscribe_on (#946) ([0f57eb4a](https://github.com/ReactiveX/RxPY/commit/0f57eb4a27382cf8384d17c122939eaf4a9e4768))
+* *(operators)* Reject zero slice steps (#944) ([5a0d6d10](https://github.com/ReactiveX/RxPY/commit/5a0d6d1009b7cb118bcd903d31a53113b1c0df5a))
+* *(operators)* Complete first after reentrant source notifications (#942) ([17085c48](https://github.com/ReactiveX/RxPY/commit/17085c488c7f768b746c8d0cabc1e47fa9fbabf8))
+
+### ⚡ Performance Improvements
+
+* *(operators)* Drain sequence_equal backlogs with a deque (#945) ([e7e28562](https://github.com/ReactiveX/RxPY/commit/e7e285622c63a535a697442fb9952e1d5126ec6c))
+
+<strong><small>[View changes on Github](https://github.com/ReactiveX/RxPY/compare/8205d2fe33f1eaa859ad0ce6c4808653ba86e7aa..17085c488c7f768b746c8d0cabc1e47fa9fbabf8)</small></strong>
 
 ## 6.2.0 - 2026-12-28
 
