@@ -1,4 +1,5 @@
 import unittest
+from datetime import timedelta
 from typing import NoReturn, cast
 
 import reactivex
@@ -179,3 +180,36 @@ class TestGenerateWithRelativeTime(unittest.TestCase):
 
         results = scheduler.start(create, disposed=210)
         assert results.messages == [on_next(201, 0), on_next(203, 1), on_next(206, 2)]
+
+    def test_generate_timespan_zero(self) -> None:
+        scheduler = TestScheduler()
+
+        def create() -> Observable[int]:
+            initial = cast(int, 0)
+            return reactivex.generate_with_relative_time(
+                initial, lambda x: x <= 2, lambda x: x + 1, lambda x: x
+            )
+
+        results = scheduler.start(create)
+        assert results.messages == [
+            on_next(200, 0),
+            on_next(201, 1),
+            on_next(203, 2),
+            on_completed(203),
+        ]
+
+    def test_generate_timespan_zero_timedelta(self) -> None:
+        scheduler = TestScheduler()
+
+        def create() -> Observable[int]:
+            initial = cast(int, 0)
+            return reactivex.generate_with_relative_time(
+                initial, lambda x: x <= 1, lambda x: x + 1, lambda x: timedelta(0)
+            )
+
+        results = scheduler.start(create)
+        assert results.messages == [
+            on_next(200, 0),
+            on_next(200, 1),
+            on_completed(200),
+        ]
