@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import TypeVar
 
-from reactivex import Observable, abc
+from reactivex import Observable, Observer, abc
 from reactivex.internal import curry_flip
 
 _T = TypeVar("_T")
@@ -40,10 +40,11 @@ def find_value_(
             try:
                 should_run = predicate(x, index, source)
             except Exception as ex:
-                observer.on_error(ex)
+                upstream.on_error(ex)
                 return
 
             if should_run:
+                upstream.dispose()
                 observer.on_next(index if yield_index else x)
                 observer.on_completed()
             else:
@@ -53,9 +54,8 @@ def find_value_(
             observer.on_next(-1 if yield_index else None)
             observer.on_completed()
 
-        return source.subscribe(
-            on_next, observer.on_error, on_completed, scheduler=scheduler
-        )
+        upstream = Observer(on_next, observer.on_error, on_completed)
+        return source.subscribe(upstream, scheduler=scheduler)
 
     return Observable(subscribe)
 
