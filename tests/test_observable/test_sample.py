@@ -4,6 +4,7 @@ from typing import Any
 import reactivex
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 
 on_next = ReactiveTest.on_next
@@ -20,6 +21,44 @@ class RxException(Exception):
 
 
 class TestSample(unittest.TestCase):
+    def test_sample_reentrant_last_value(self) -> None:
+        source = Subject[int]()
+        sampler = Subject[None]()
+        events: list[int | str] = []
+
+        def receive(value: int) -> None:
+            events.append(value)
+            if value == 1:
+                source.on_next(2)
+                source.on_next(3)
+                source.on_completed()
+
+        source.pipe(ops.sample(sampler)).subscribe(
+            receive, on_completed=lambda: events.append("done")
+        )
+        source.on_next(1)
+        sampler.on_next(None)
+        assert events == [1]
+        sampler.on_next(None)
+        assert events == [1, 3, "done"]
+
+    def test_sample_reentrant_source_during_final_tick(self) -> None:
+        source = Subject[int]()
+        sampler = Subject[None]()
+        events: list[int | str] = []
+
+        def receive(value: int) -> None:
+            events.append(value)
+            source.on_next(2)
+            source.on_completed()
+
+        source.pipe(ops.sample(sampler)).subscribe(
+            receive, on_completed=lambda: events.append("done")
+        )
+        source.on_next(1)
+        sampler.on_completed()
+        assert events == [1, "done"]
+
     def test_sample_regular(self) -> None:
         scheduler = TestScheduler()
         xs = scheduler.create_hot_observable(
