@@ -1,5 +1,6 @@
+from collections import deque
 from threading import Lock
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 import reactivex
 from reactivex import Observable, abc, typing
@@ -18,27 +19,28 @@ def sample_observable(
         gate = Lock()
         source_done = False
         sampler_done = False
-        has_value = False
-        value: _T = cast(_T, None)
+        # Detach a whole sample before calling downstream. A concurrent
+        # or reentrant source update then belongs to the next tick.
+        pending = deque[_T](maxlen=1)
 
         def sample_subscribe(_: Any = None, *, final: bool = False) -> None:
-            nonlocal has_value, sampler_done
-            if has_value:
-                has_value = False
+            nonlocal sampler_done
+            try:
+                value = pending.pop()
+            except IndexError:
+                pass
+            else:
                 observer.on_next(value)
 
             # Deliver the last sample before the source can complete the result.
             with gate:
                 if final:
                     sampler_done = True
-                complete = source_done
+                # A callback can push a new value and complete the source.
+                # Only a final tick has no further opportunity to sample it.
+                complete = source_done and (final or not pending)
             if complete:
                 observer.on_completed()
-
-        def on_next(new_value: _T) -> None:
-            nonlocal has_value, value
-            has_value = True
-            value = new_value
 
         def on_completed() -> None:
             nonlocal source_done
@@ -50,7 +52,7 @@ def sample_observable(
 
         return CompositeDisposable(
             source.subscribe(
-                on_next, observer.on_error, on_completed, scheduler=scheduler
+                pending.append, observer.on_error, on_completed, scheduler=scheduler
             ),
             sampler.subscribe(
                 sample_subscribe,
