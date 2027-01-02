@@ -59,7 +59,7 @@ def take_last_with_time_(
             now = _scheduler.now
             while q:
                 _next = q.pop(0)
-                if now - _next[_INTERVAL] <= duration:
+                if now - _next[_INTERVAL] < duration:
                     observer.on_next(_next[_VALUE])
 
             observer.on_completed()
