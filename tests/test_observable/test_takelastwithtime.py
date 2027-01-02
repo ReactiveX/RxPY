@@ -3,6 +3,7 @@ from typing import Any
 
 from reactivex import Observable
 from reactivex import operators as ops
+from reactivex.subject import Subject
 from reactivex.testing import ReactiveTest, TestScheduler
 from reactivex.testing.hotobservable import HotObservable
 
@@ -159,3 +160,28 @@ class TestTakeLast(unittest.TestCase):
 
         assert res.messages == []
         assert xs.subscriptions == [subscribe(200, 1000)]
+
+
+def _split_tail(end: int) -> tuple[list[int], list[int]]:
+    source: Subject[int] = Subject()
+    scheduler = TestScheduler()
+    early: list[int] = []
+    late: list[int] = []
+    source.pipe(ops.skip_last_with_time(10, scheduler)).subscribe(early.append)
+    source.pipe(ops.take_last_with_time(10, scheduler)).subscribe(late.append)
+    source.on_next(1)
+    scheduler.advance_to(end)
+    source.on_completed()
+    return early, late
+
+
+def test_boundary_tail_at_cutoff() -> None:
+    assert _split_tail(10) == ([1], [])
+
+
+def test_boundary_tail_inside() -> None:
+    assert _split_tail(9) == ([], [1])
+
+
+def test_boundary_tail_outside() -> None:
+    assert _split_tail(11) == ([1], [])
